@@ -24,8 +24,9 @@ import me.Azz_9.screenshot_overhaul.client.config.Config;
 import me.Azz_9.screenshot_overhaul.client.config.SavableObject;
 import me.Azz_9.screenshot_overhaul.client.gui.components.SmoothScrollableWidget;
 import me.Azz_9.screenshot_overhaul.client.gui.components.gallery.headerWidget.SearchBar;
-import me.Azz_9.screenshot_overhaul.client.gui.components.screenshotGallery.ScreenshotGalleryWidget;
 import me.Azz_9.screenshot_overhaul.client.gui.focusSystem.FocusableScreen;
+import me.Azz_9.screenshot_overhaul.client.guiFlexLib.components.gallery.FilterMode;
+import me.Azz_9.screenshot_overhaul.client.guiFlexLib.components.gallery.SortMode;
 import me.Azz_9.screenshot_overhaul.client.screenshot.ScreenshotManager;
 
 public abstract class ScrollableGallery<T extends AbstractGalleryEntryWidget> extends SmoothScrollableWidget {
@@ -104,9 +105,9 @@ public abstract class ScrollableGallery<T extends AbstractGalleryEntryWidget> ex
 		return searchBar;
 	}
 
-	private @NonNull CycleButton<ScreenshotGalleryWidget.FilterMode> createFilterButton() {
-		return CycleButton.builder(ScreenshotGalleryWidget.FilterMode::getText, ScreenshotGalleryWidget.FilterMode.ALL)
-				.withValues(ScreenshotGalleryWidget.FilterMode.values())
+	private @NonNull CycleButton<FilterMode> createFilterButton() {
+		return CycleButton.builder(filterMode -> Component.translatable(filterMode.getTranslationKey()), FilterMode.ALL)
+				.withValues(FilterMode.values())
 				.create(getX() + SEARCH_BAR_WIDTH + PADDING * 2, getY() + PADDING,
 						FILTER_BUTTON_WIDTH, FILTER_BUTTON_HEIGHT,
 						Component.translatable("screenshot_overhaul.gallery_widget.filter"),
@@ -120,9 +121,9 @@ public abstract class ScrollableGallery<T extends AbstractGalleryEntryWidget> ex
 				);
 	}
 
-	private @NonNull CycleButton<ScreenshotGalleryWidget.SortMode> createSortButton() {
+	private @NonNull CycleButton<SortMode> createSortButton() {
 
-		return CycleButton.<SortMode>builder(SortMode::getText, sortConfig::getValue)
+		return CycleButton.<SortMode>builder(sortMode -> Component.translatable(sortMode.getTranslationKey()), sortConfig::getValue)
 				.withValues(SortMode.values())
 				.create(getX() + SEARCH_BAR_WIDTH + FILTER_BUTTON_WIDTH + PADDING * 3, getY() + PADDING,
 						SORT_BUTTON_WIDTH, SORT_BUTTON_HEIGHT, Component.translatable("screenshot_overhaul.gallery_widget.sort_by"), (button, sortMode) -> {
@@ -363,47 +364,5 @@ public abstract class ScrollableGallery<T extends AbstractGalleryEntryWidget> ex
 	}
 
 	public record LayoutCursor(int x, int y, int column) {
-	}
-
-	public enum SortMode {
-		DATE_DESC("screenshot_overhaul.gallery_widget.sort_mode.date_desc"),
-		DATE_ASC("screenshot_overhaul.gallery_widget.sort_mode.date_asc"),
-		WORLD_NAME_DESC("screenshot_overhaul.gallery_widget.sort_mode.world_name_desc"),
-		WORLD_NAME_ASC("screenshot_overhaul.gallery_widget.sort_mode.world_name_asc"),
-		SERVER_IP_DESC("screenshot_overhaul.gallery_widget.sort_mode.server_ip_desc"),
-		SERVER_IP_ASC("screenshot_overhaul.gallery_widget.sort_mode.server_ip_asc");
-
-		private final @NonNull String translationKey;
-
-		SortMode(@NonNull String translationKey) {
-			this.translationKey = translationKey;
-		}
-
-		public @NonNull String getTranslationKey() {
-			return translationKey;
-		}
-
-		public @NonNull Component getText() {
-			return Component.translatable(getTranslationKey());
-		}
-	}
-
-	public enum FilterMode {
-		ALL("screenshot_overhaul.gallery_widget.filter.all"),
-		FAVORITES("screenshot_overhaul.gallery_widget.filter.favorites");
-
-		private final @NonNull String translationKey;
-
-		FilterMode(@NonNull String translationKey) {
-			this.translationKey = translationKey;
-		}
-
-		public @NonNull String getTranslationKey() {
-			return translationKey;
-		}
-
-		public @NonNull Component getText() {
-			return Component.translatable(getTranslationKey());
-		}
 	}
 }

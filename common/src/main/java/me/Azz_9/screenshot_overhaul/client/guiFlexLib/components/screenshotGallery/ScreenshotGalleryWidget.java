@@ -1,0 +1,140 @@
+package me.Azz_9.screenshot_overhaul.client.guiFlexLib.components.screenshotGallery;
+
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.function.Consumer;
+
+import me.Azz_9.flex_lib.FlexLibCommon;
+import me.Azz_9.flex_lib.client.gui.components.button.FlexIconButton;
+import me.Azz_9.flex_lib.client.gui.events.EventType;
+import me.Azz_9.flex_lib.client.gui.screens.FlexScreen;
+import me.Azz_9.flex_lib.client.gui.style.Length;
+import me.Azz_9.screenshot_overhaul.client.CommonSprites;
+import me.Azz_9.screenshot_overhaul.client.config.Config;
+import me.Azz_9.screenshot_overhaul.client.guiFlexLib.components.gallery.ScrollableGallery;
+import me.Azz_9.screenshot_overhaul.client.guiFlexLib.components.screenshotGallery.content.ScreenshotEntryWidget;
+import me.Azz_9.screenshot_overhaul.client.screenshot.Screenshot;
+import me.Azz_9.screenshot_overhaul.client.screenshot.ScreenshotList;
+
+public class ScreenshotGalleryWidget extends ScrollableGallery<ScreenshotEntryWidget> {
+
+	private static final int THUMBNAIL_PRELOAD_RADIUS = 2;
+
+	// gallery content
+	private final @Nullable Consumer<List<ScreenshotEntryWidget>> onEntriesChanged;
+	private final @Nullable Consumer<Screenshot> onThumbnailClicked;
+	private final @NotNull Consumer<Screenshot> onDeleteRequested;
+
+	private final @NotNull AtomicBoolean refreshing = new AtomicBoolean(false);
+
+	public <T extends FlexScreen> ScreenshotGalleryWidget(
+			@Nullable Consumer<List<ScreenshotEntryWidget>> onEntriesChanged,
+			@Nullable Consumer<Screenshot> onThumbnailClicked,
+			@NotNull Consumer<Screenshot> onDeleteRequested,
+			@NotNull Class<T> screenClass
+	) {
+		super(Config.getInstance().screenshotSortOrder, Length.px(140), 16f / 9f);
+		this.onEntriesChanged = onEntriesChanged;
+		this.onThumbnailClicked = onThumbnailClicked;
+		this.onDeleteRequested = onDeleteRequested;
+
+		FlexIconButton settingsButton = FlexIconButton.basic20x20(CommonSprites.SETTINGS_SPRITE);
+		settingsButton.events().addEventListener(EventType.MOUSE_DOWN, _ -> {
+			System.out.println("settings"); // TODO
+		});
+		getTopBar().add(settingsButton);
+
+		ScreenshotList.whenScreenshotsLoaded((screenshots -> {
+			// make sure the player didn't leave the screen before building entries
+			if (FlexLibCommon.isInFlexScreenClass(screenClass)) {
+				batchUpdate(() -> {
+					buildEntries(screenshots);
+					searchAndFilter(getSearchBar().getValue(), getFilterButton().getValue());
+					sortEntries(getSortButton().getValue());
+				});
+			}
+		}));
+	}
+
+	/** The screenshot before {@code screenshot} among those shown in the gallery (not hidden by the search or the filter). */
+	public @Nullable Screenshot getPreviousVisibleScreenshot(final @NotNull Screenshot screenshot) {
+		List<ScreenshotEntryWidget> entries = getEntries();
+		for (int i = indexOf(screenshot) - 1; i >= 0; i--) {
+			if (entries.get(i).isShownInGallery()) return entries.get(i).getScreenshot();
+		}
+		return null;
+	}
+
+	/** The screenshot after {@code screenshot} among those shown in the gallery (not hidden by the search or the filter). */
+	public @Nullable Screenshot getNextVisibleScreenshot(final @NotNull Screenshot screenshot) {
+		List<ScreenshotEntryWidget> entries = getEntries();
+		int index = indexOf(screenshot);
+		if (index < 0) return null;
+		for (int i = index + 1; i < entries.size(); i++) {
+			if (entries.get(i).isShownInGallery()) return entries.get(i).getScreenshot();
+		}
+		return null;
+	}
+
+	/** Index of the entry of {@code screenshot}, or -1. */
+	public int indexOf(final @NotNull Screenshot screenshot) {
+		List<ScreenshotEntryWidget> entries = getEntries();
+		for (int i = 0; i < entries.size(); i++) {
+			if (entries.get(i).getScreenshot().equals(screenshot)) return i;
+		}
+		return -1;
+	}
+
+	/**
+	 * Removes the entry of {@code screenshot} from the gallery. Does not touch the file.
+	 *
+	 * @return the removed entry, to give to {@link #restoreEntry} if the deletion fails, or null if there was none
+	 */
+	public @Nullable ScreenshotEntryWidget removeEntry(final @NotNull Screenshot screenshot) {
+		int index = indexOf(screenshot);
+		if (index < 0) return null;
+
+		ScreenshotEntryWidget entry = getEntries().get(index);
+		removeEntry(entry);
+		if (onEntriesChanged != null) onEntriesChanged.accept(getEntries());
+		return entry;
+	}
+
+	/** Puts back an entry taken out by {@link #removeEntry}, keeping its pending edits, at its place in the order. */
+	public void restoreEntry(final @NotNull ScreenshotEntryWidget entry) {
+		batchUpdate(() -> {
+			addEntry(entry);
+			searchAndFilter(getSearchBar().getValue(), getFilterButton().getValue());
+			sortEntries(getSortButton().getValue());
+		});
+		if (onEntriesChanged != null) onEntriesChanged.accept(getEntries());
+	}
+
+	/** Loads the thumbnails of the entries around {@code screenshot}, so they are ready when the full view closes. */
+	public void preloadAround(final @NotNull Screenshot screenshot) {
+		List<ScreenshotEntryWidget> entries = getEntries();
+		int index = indexOf(screenshot);
+		if (index < 0) return;
+		for (int i = Math.max(0, index - THUMBNAIL_PRELOAD_RADIUS); i <= Math.min(entries.size() - 1, index + THUMBNAIL_PRELOAD_RADIUS); i++) {
+			entries.get(i).triggerLoad();
+		}
+	}
+
+	private void buildEntries(@NotNull List<Screenshot> screenshots) {
+		List<ScreenshotEntryWidget> newEntries = new ArrayList<>();
+		for (Screenshot screenshot : screenshots) {
+			newEntries.add(new ScreenshotEntryWidget(
+					getAspectRatio(),
+					screenshot,
+					onThumbnailClicked,
+					onDeleteRequested
+			));
+		}
+		setEntries(newEntries);
+		if (onEntriesChanged != null) onEntriesChanged.accept(getEntries());
+	}
+}

@@ -19,8 +19,8 @@ import me.Azz_9.screenshot_overhaul.ScreenshotLogger;
 import me.Azz_9.screenshot_overhaul.api.SettingsContext;
 import me.Azz_9.screenshot_overhaul.client.config.option.options.*;
 import me.Azz_9.screenshot_overhaul.client.gui.components.config.ConfigTabContent;
-import me.Azz_9.screenshot_overhaul.client.gui.components.gallery.ScrollableGallery;
 import me.Azz_9.screenshot_overhaul.client.gui.screen.SettingsScreen;
+import me.Azz_9.screenshot_overhaul.client.guiFlexLib.components.gallery.SortMode;
 import me.Azz_9.screenshot_overhaul.client.screenshot.ScreenshotFileNameParser;
 import me.Azz_9.screenshot_overhaul.compat.CompatManager;
 import me.Azz_9.screenshot_overhaul.utils.PathUtils;
@@ -61,8 +61,8 @@ public final class Config {
 	public final @NonNull ConfigObject<Integer> verticalAngle = ConfigObject.withApplier(10, "screenshot_overhaul.config.vertical_angle", Integer.class, integer -> integer != null ? Mth.clamp(integer, -180, 180) : 10);
 	public final @NonNull ConfigObject<Integer> startingHorizontalAngle = ConfigObject.withApplier(0, "screenshot_overhaul.config.starting_horizontal_angle", Integer.class, integer -> integer != null ? Mth.clamp(integer, 0, 360) : 0);
 
-	public final @NonNull SavableObject<ScrollableGallery.SortMode> screenshotSortOrder = SavableObject.nonNull(ScrollableGallery.SortMode.DATE_DESC, ScrollableGallery.SortMode.class);
-	public final @NonNull SavableObject<ScrollableGallery.SortMode> panoramaSortOrder = SavableObject.nonNull(ScrollableGallery.SortMode.DATE_DESC, ScrollableGallery.SortMode.class);
+	public final @NonNull SavableObject<SortMode> screenshotSortOrder = SavableObject.nonNull(SortMode.DATE_DESC, SortMode.class);
+	public final @NonNull SavableObject<SortMode> panoramaSortOrder = SavableObject.nonNull(SortMode.DATE_DESC, SortMode.class);
 
 	public final @NonNull SavableObject<UUID> selectedPanoramaUUID = SavableObject.nullable(null, UUID.class);
 

@@ -26,6 +26,8 @@
 	"screenshot_overhaul.gallery_widget.sort_mode.server_ip_desc": "Server IP desc",
 	"screenshot_overhaul.gallery_widget.open_screenshot_folder": "Open screenshot folder",
 	"screenshot_overhaul.gallery_widget.entry.name_already_taken": "There is already a file with the same name in this location",
+	"screenshot_overhaul.gallery_widget.separator.no_world": "No world",
+	"screenshot_overhaul.gallery_widget.separator.no_server": "No server",
 
 	"screenshot_overhaul.panorama_gallery.reset": "Reset to default",
 
