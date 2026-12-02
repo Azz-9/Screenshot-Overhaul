@@ -18,7 +18,7 @@ dependencies {
 	if (includeIrisAndSodium) {
 		implementation "maven.modrinth:iris:${project.iris_shader_version}-neoforge"
 	} else {
-		compileOnly "maven.modrinth:iris:1.10.9+26.1-neoforge"
+		compileOnly "maven.modrinth:iris:${project.iris_shader_version}-neoforge"
 	}
 
 	if (includeIrisAndSodium) {
