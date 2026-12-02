@@ -171,9 +171,9 @@ public class ScreenshotGalleryScreen extends AbstractSavableScreen {
 	}
 
 	@Override
-	public void extractAfterChildren(@NonNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float deltaTicks) {
-		if (fullView != null) fullView.extractRenderState(graphics, mouseX, mouseY, deltaTicks);
-		super.extractAfterChildren(graphics, mouseX, mouseY, deltaTicks);
+	public void extractAfterChildren(@NonNull GuiGraphicsExtractor graphics) {
+		if (fullView != null) fullView.extractRenderState(graphics);
+		super.extractAfterChildren(graphics);
 	}
 
 	/* ---------------- Inputs ---------------- */

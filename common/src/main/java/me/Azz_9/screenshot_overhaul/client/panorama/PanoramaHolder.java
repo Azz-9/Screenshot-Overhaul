@@ -4,8 +4,9 @@ import static me.Azz_9.screenshot_overhaul.CommonClass.MINECRAFT;
 
 import com.mojang.blaze3d.platform.NativeImage;
 
-import net.minecraft.client.renderer.texture.CubeMapTexture;
-import net.minecraft.client.renderer.texture.TextureContents;
+import net.minecraft.client.renderer.texture.CubemapTextureProvider;
+import net.minecraft.client.renderer.texture.ExternalTextureProvider;
+import net.minecraft.client.renderer.texture.TextureResources;
 import net.minecraft.resources.Identifier;
 
 import org.jspecify.annotations.NonNull;
@@ -14,6 +15,8 @@ import org.jspecify.annotations.Nullable;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.file.Files;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.Objects;
 import java.util.concurrent.atomic.AtomicReference;
 
@@ -28,6 +31,8 @@ public class PanoramaHolder {
 	private static final int[] ORDER = new int[]{1, 3, 5, 4, 0, 2};
 	private static final @NonNull AtomicReference<Thread> currentTask = new AtomicReference<>(null);
 	private static volatile @Nullable Panorama currentPanorama = null;
+	/** Textures created by the mod and registered in the TextureManager, which does not free them itself. Render thread only. */
+	private static final @NonNull Map<Identifier, TextureResources> ownedTextures = new HashMap<>();
 
 	public static void resetToDefaultAsync() {
 		Thread previous = currentTask.getAndSet(null);
@@ -36,28 +41,15 @@ public class PanoramaHolder {
 
 		Thread thread = new Thread(() -> {
 			try {
-				CubeMapTexture texture = new CubeMapTexture(PANORAMA_LOCATION);
+				if (Thread.interrupted()) return;
 
-				TextureContents contents;
-				try {
-					contents = texture.loadContents(MINECRAFT.getResourceManager());
-				} catch (IOException e) {
-					ScreenshotLogger.error("Failed to load vanilla panorama: {}", e.getMessage());
-					return;
-				}
-
-				if (Thread.interrupted()) {
-					contents.close();
-					return;
-				}
-
+				// Like vanilla CubeMap.registerTextures: the provider loads the vanilla panorama and reloads it with resource packs
 				MINECRAFT.execute(() -> {
-					texture.apply(contents);
-					MINECRAFT.getTextureManager().register(PANORAMA_LOCATION, texture);
+					MINECRAFT.getTextureManager().registerProvider(PANORAMA_LOCATION, new CubemapTextureProvider());
+					replaceOwned(PANORAMA_LOCATION, null);
 					currentPanorama = null;
 					Config.getInstance().selectedPanoramaUUID.setValue(null);
 				});
-
 			} finally {
 				currentTask.compareAndSet(Thread.currentThread(), null);
 			}
@@ -165,11 +157,24 @@ public class PanoramaHolder {
 	}
 
 	public static void register(@NonNull NativeImage[] images, @NonNull Identifier location) {
-		DynamicCubeMapTexture texture = new DynamicCubeMapTexture();
-		texture.upload(images);
-		MINECRAFT.getTextureManager().register(
+		TextureResources texture = DynamicCubeMapTexture.upload(images);
+		MINECRAFT.getTextureManager().registerProvider(
 				location,
-				texture
+				new ExternalTextureProvider(texture)
 		);
+		replaceOwned(location, texture);
+	}
+
+	/** Releases the texture registered at this location and frees it if it was created by the mod. */
+	public static void release(@NonNull Identifier location) {
+		MINECRAFT.getTextureManager().release(location);
+		replaceOwned(location, null);
+	}
+
+	private static void replaceOwned(@NonNull Identifier location, @Nullable TextureResources texture) {
+		TextureResources previous = texture == null ? ownedTextures.remove(location) : ownedTextures.put(location, texture);
+		if (previous != null && previous != texture) {
+			previous.close();
+		}
 	}
 }

@@ -68,7 +68,8 @@ public class ScreenshotThumbnailWidget extends AbstractThumbnailWidget {
 	// rendering
 
 	@Override
-	public void extractWidgetRenderState(@NonNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
+	public void extractWidgetRenderState(@NonNull GuiGraphicsExtractor graphics) {
+		float delta = graphics.partialTicks();
 		if (texture != null && texture.isClosed()) {
 			loaded = false;
 			texture = null;
@@ -116,7 +117,7 @@ public class ScreenshotThumbnailWidget extends AbstractThumbnailWidget {
 			graphics.disableScissor();
 		}
 
-		super.extractWidgetRenderState(graphics, mouseX, mouseY, delta);
+		super.extractWidgetRenderState(graphics);
 	}
 
 	private void updateAppearProgress(float dt) {

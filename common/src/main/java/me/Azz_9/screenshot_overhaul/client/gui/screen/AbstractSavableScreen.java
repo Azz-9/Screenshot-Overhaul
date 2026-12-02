@@ -112,7 +112,7 @@ public abstract class AbstractSavableScreen extends BaseScreen {
 	}
 
 	@Override
-	public void extractAfterChildren(@NonNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float deltaTicks) {
+	public void extractAfterChildren(@NonNull GuiGraphicsExtractor graphics) {
 		// Bottom-bar separator
 		graphics.fill(0, height - BOTTOM_BAR_HEIGHT, width, height - BOTTOM_BAR_HEIGHT + 1, Colors.GRAY);
 
@@ -121,7 +121,7 @@ public abstract class AbstractSavableScreen extends BaseScreen {
 		}
 
 		if (unsavedOverlay != null) {
-			unsavedOverlay.extractRenderState(graphics, mouseX, mouseY, deltaTicks);
+			unsavedOverlay.extractRenderState(graphics);
 		}
 	}
 
@@ -296,8 +296,8 @@ public abstract class AbstractSavableScreen extends BaseScreen {
 	 * control over which coord pair reaches the bottom bar (e.g. to suppress hover
 	 * while a foreground overlay is active).
 	 */
-	protected void renderBottomBarButtons(@NonNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float deltaTicks) {
-		if (cancelButton != null) cancelButton.extractRenderState(graphics, mouseX, mouseY, deltaTicks);
-		if (saveButton != null) saveButton.extractRenderState(graphics, mouseX, mouseY, deltaTicks);
+	protected void renderBottomBarButtons(@NonNull GuiGraphicsExtractor graphics) {
+		if (cancelButton != null) cancelButton.extractRenderState(graphics);
+		if (saveButton != null) saveButton.extractRenderState(graphics);
 	}
 }

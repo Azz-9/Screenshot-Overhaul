@@ -56,12 +56,12 @@ public abstract class ScreenMixin {
 	}
 
 	@Inject(method = "extractRenderStateWithTooltipAndSubtitles", at = @At("TAIL"))
-	private void extractPreviewRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta, CallbackInfo ci) {
+	private void extractPreviewRenderState(GuiGraphicsExtractor graphics, CallbackInfo ci) {
 		if (screenshot_overhaul$previewWidget != null) {
-			screenshot_overhaul$previewWidget.extractRenderState(graphics, mouseX, mouseY, delta);
+			screenshot_overhaul$previewWidget.extractRenderState(graphics);
 		}
 
-		CommonClass.screenRenderTailHook(graphics, mouseX, mouseY, delta);
+		CommonClass.screenRenderTailHook(graphics);
 	}
 
 	@Unique

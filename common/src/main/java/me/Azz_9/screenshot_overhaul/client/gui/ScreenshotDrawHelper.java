@@ -1,10 +1,10 @@
 package me.Azz_9.screenshot_overhaul.client.gui;
 
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.render.TextureSetup;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.state.gui.BlitRenderState;
-import net.minecraft.client.renderer.texture.DynamicTexture;
+import net.minecraft.client.renderer.texture.TextureResources;
 
 import org.joml.Matrix3x2f;
 import org.jspecify.annotations.NonNull;
@@ -36,14 +36,14 @@ public final class ScreenshotDrawHelper {
 			v = (texture.height() - regionH) / 2;
 		}
 
-		DynamicTexture backedTexture = texture.getTexture();
+		TextureResources backedTexture = texture.getTexture();
 
 		if (backedTexture == null) return;
 
 		((GuiGraphicsExtractorAccessor) graphics).guiRenderState().addGuiElement(
 				new BlitRenderState(
-						RenderPipelines.GUI_TEXTURED,
-						TextureSetup.singleTexture(backedTexture.getTextureView(), backedTexture.getSampler()),
+						GuiPipeline.TEXTURED,
+						TextureSetup.singleTexture(backedTexture.textureView(), backedTexture.sampler()),
 						new Matrix3x2f(graphics.pose()),
 						x, y, x + boxW, y + boxH,
 						(float) u / texture.width(), (float) (u + regionW) / texture.width(),
@@ -78,13 +78,13 @@ public final class ScreenshotDrawHelper {
 		int drawX = x + (boxW - drawW) / 2;
 		int drawY = y + (boxH - drawH) / 2;
 
-		DynamicTexture backedTexture = texture.getTexture();
+		TextureResources backedTexture = texture.getTexture();
 		if (backedTexture == null) return;
 
 		((GuiGraphicsExtractorAccessor) graphics).guiRenderState().addGuiElement(
 				new BlitRenderState(
-						RenderPipelines.GUI_TEXTURED,
-						TextureSetup.singleTexture(backedTexture.getTextureView(), backedTexture.getSampler()),
+						GuiPipeline.TEXTURED,
+						TextureSetup.singleTexture(backedTexture.textureView(), backedTexture.sampler()),
 						new Matrix3x2f(graphics.pose()),
 						drawX, drawY, drawX + drawW, drawY + drawH,
 						0.0f, 1.0f,   // U
@@ -101,13 +101,13 @@ public final class ScreenshotDrawHelper {
 
 	// Draw en conservant le ratio exact de l'image
 	public static void drawFit(@NonNull final GuiGraphicsExtractor graphics, @NonNull final ScreenshotTexture texture, int x, int y, int w, int h) {
-		DynamicTexture backedTexture = texture.getTexture();
+		TextureResources backedTexture = texture.getTexture();
 		if (backedTexture == null) return;
 
 		((GuiGraphicsExtractorAccessor) graphics).guiRenderState().addGuiElement(
 				new BlitRenderState(
-						RenderPipelines.GUI_TEXTURED,
-						TextureSetup.singleTexture(backedTexture.getTextureView(), backedTexture.getSampler()),
+						GuiPipeline.TEXTURED,
+						TextureSetup.singleTexture(backedTexture.textureView(), backedTexture.sampler()),
 						new Matrix3x2f(graphics.pose()),
 						x, y, x + w, y + h,
 						0.0f, 1.0f,

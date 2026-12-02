@@ -71,7 +71,7 @@ public class PanoramaThumbnailWidget extends AbstractThumbnailWidget {
 	}
 
 	@Override
-	public void extractWidgetRenderState(@NonNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
+	public void extractWidgetRenderState(@NonNull GuiGraphicsExtractor graphics) {
 		PanoramaTexture panoramaTexture = PanoramaTextureCache.getThumbnail(panorama);
 		PanoramaCubeMap cubeMap = panoramaTexture.getCubeMap();
 		if (!panoramaTexture.isReady() || cubeMap == null) {
@@ -99,7 +99,7 @@ public class PanoramaThumbnailWidget extends AbstractThumbnailWidget {
 			);
 		}
 
-		super.extractWidgetRenderState(graphics, mouseX, mouseY, delta);
+		super.extractWidgetRenderState(graphics);
 	}
 
 	// input
@@ -129,7 +129,7 @@ public class PanoramaThumbnailWidget extends AbstractThumbnailWidget {
 
 			if (didDrag) {
 				yaw = Mth.wrapDegrees(yaw + (float) dx * DRAG_SENSITIVITY);
-				pitch = Mth.clamp(pitch + (float) dy * -DRAG_SENSITIVITY, -PITCH_CLAMP, PITCH_CLAMP);
+				pitch = Math.clamp(pitch + (float) dy * -DRAG_SENSITIVITY, -PITCH_CLAMP, PITCH_CLAMP);
 				return true;
 			}
 		}

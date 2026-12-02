@@ -99,7 +99,9 @@ public abstract class ConfigOptionWidget<T> extends AbstractWidget {
 	// Rendering
 
 	@Override
-	protected void extractWidgetRenderState(@NonNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float deltaTicks) {
+	protected void extractWidgetRenderState(@NonNull GuiGraphicsExtractor graphics) {
+		int mouseX = graphics.mouseX();
+		int mouseY = graphics.mouseY();
 		boolean enabled = option.isDependencySatisfied();
 
 		// Determine label color
@@ -128,8 +130,8 @@ public abstract class ConfigOptionWidget<T> extends AbstractWidget {
 		resetButton.active = enabled && !option.getWorkingValue().equals(option.getDefaultValue());
 
 		// Render sub-widgets (they manage their own position)
-		controlWidget.extractRenderState(graphics, mouseX, mouseY, deltaTicks);
-		resetButton.extractRenderState(graphics, mouseX, mouseY, deltaTicks);
+		controlWidget.extractRenderState(graphics);
+		resetButton.extractRenderState(graphics);
 
 		// Tooltip (on control widget hover only)
 		if (enabled && controlWidget.isHovered()) {
@@ -251,7 +253,7 @@ public abstract class ConfigOptionWidget<T> extends AbstractWidget {
 	// Reset button factory
 
 	private @NonNull Button createResetButton(int x, int y) {
-		Button button = SpriteIconButton.CenteredIcon.builder(Component.translatable("screenshot_overhaul.settings.reset_to_default"), btn -> {
+		Button button = SpriteIconButton.builder(Component.translatable("screenshot_overhaul.settings.reset_to_default"), btn -> {
 					option.resetToDefault();
 					onValueReset();
 					refreshValidation();

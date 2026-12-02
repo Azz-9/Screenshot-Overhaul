@@ -7,10 +7,10 @@ import static me.Azz_9.screenshot_overhaul.client.CommonSprites.DELETE_SPRITE;
 import com.mojang.blaze3d.platform.cursor.CursorTypes;
 
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
@@ -42,7 +42,9 @@ public class ScreenshotPreviewWidget extends AbstractWidget {
 	}
 
 	@Override
-	protected void extractWidgetRenderState(@NonNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
+	protected void extractWidgetRenderState(@NonNull GuiGraphicsExtractor graphics) {
+		int mouseX = graphics.mouseX();
+		int mouseY = graphics.mouseY();
 		if (!ScreenshotPreview.isVisible()) {
 			this.visible = false;
 			return;
@@ -69,7 +71,7 @@ public class ScreenshotPreviewWidget extends AbstractWidget {
 		}
 
 		// Délègue le rendu au HUD
-		ScreenshotPreview.render(graphics, mouseX, mouseY, delta);
+		ScreenshotPreview.render(graphics, mouseX, mouseY, graphics.partialTicks());
 
 		float hoverProgress = ScreenshotPreview.getHoverProgress();
 		if (hoverProgress > 0f) {
@@ -152,7 +154,7 @@ public class ScreenshotPreviewWidget extends AbstractWidget {
 		int iconSize = Math.min(areaW, areaH) / 3;
 		int iconX = x + (areaW - iconSize) / 2;
 		int iconY = y + (areaH - iconSize) / 3;
-		graphics.blitSprite(RenderPipelines.GUI_TEXTURED, icon, iconX, iconY, iconSize, iconSize, ARGB.color(alpha, Colors.WHITE));
+		graphics.blitSprite(GuiPipeline.TEXTURED, icon, iconX, iconY, iconSize, iconSize, ARGB.color(alpha, Colors.WHITE));
 	}
 
 	private void renderLabel(@NonNull GuiGraphicsExtractor graphics, int x, int y, int areaW, int areaH, @NonNull Component text, float alpha) {

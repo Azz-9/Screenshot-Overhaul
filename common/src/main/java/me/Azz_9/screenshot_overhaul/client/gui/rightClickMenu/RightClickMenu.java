@@ -3,12 +3,12 @@ package me.Azz_9.screenshot_overhaul.client.gui.rightClickMenu;
 import static me.Azz_9.screenshot_overhaul.CommonClass.MINECRAFT;
 
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Renderable;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 
@@ -91,12 +91,12 @@ public class RightClickMenu extends SimpleParentWidget {
 	}
 
 	@Override
-	protected void extractWidgetRenderState(@NonNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
+	protected void extractWidgetRenderState(@NonNull GuiGraphicsExtractor graphics) {
 		if (visible) {
 			graphics.fill(getX() + SHADOW_OFFSET, getY() + SHADOW_OFFSET, getRight() + SHADOW_OFFSET, getBottom() + SHADOW_OFFSET, Colors.BLACK_SEMI_TRANSPARENT);
 			graphics.fill(getX(), getY(), getRight(), getBottom(), Colors.DARK_GRAY);
 			for (MenuItemWidget item : items) {
-				item.extractRenderState(graphics, mouseX, mouseY, delta);
+				item.extractRenderState(graphics);
 			}
 		}
 	}
@@ -138,9 +138,9 @@ public class RightClickMenu extends SimpleParentWidget {
 		}
 
 		@Override
-		protected void extractWidgetRenderState(@NonNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
+		protected void extractWidgetRenderState(@NonNull GuiGraphicsExtractor graphics) {
 			graphics.fill(getX(), getY(), getRight(), getBottom(), isHovered() ? Colors.GRAY : Colors.DARK_GRAY);
-			graphics.blitSprite(RenderPipelines.GUI_TEXTURED, icon, getX() + PADDING, getY() + PADDING, ICON_SIZE, ICON_SIZE);
+			graphics.blitSprite(GuiPipeline.TEXTURED, icon, getX() + PADDING, getY() + PADDING, ICON_SIZE, ICON_SIZE);
 			graphics.text(MINECRAFT.font, label, getX() + PADDING * 2 + ICON_SIZE, getY() + TEXT_OFFSET, Colors.WHITE);
 
 			handleCursor(graphics);

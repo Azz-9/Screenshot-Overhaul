@@ -120,7 +120,7 @@ public class MetadataEditorPanel extends SmoothScrollableWidget {
 	}
 
 	private @NonNull Button createCloseButton() {
-		Button closeButton = SpriteIconButton.CenteredIcon.builder(
+		Button closeButton = SpriteIconButton.builder(
 						Component.translatable("screenshot_overhaul.close"),
 						_ -> setVisible(false),
 						true
@@ -147,7 +147,9 @@ public class MetadataEditorPanel extends SmoothScrollableWidget {
 
 	// render
 	@Override
-	protected void extractWidgetRenderState(@NonNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float deltaTicks) {
+	protected void extractWidgetRenderState(@NonNull GuiGraphicsExtractor graphics) {
+		int mouseX = graphics.mouseX();
+		int mouseY = graphics.mouseY();
 		updateAnimationProgress();
 
 		Matrix3x2fStack matrices = graphics.pose();
@@ -158,7 +160,7 @@ public class MetadataEditorPanel extends SmoothScrollableWidget {
 
 		if (isMouseOver(mouseX, mouseY)) graphics.requestCursor(CursorTypes.ARROW);
 
-		super.extractWidgetRenderState(graphics, mouseX, mouseY, deltaTicks);
+		super.extractWidgetRenderState(graphics);
 
 		matrices.popMatrix();
 	}
@@ -391,7 +393,7 @@ public class MetadataEditorPanel extends SmoothScrollableWidget {
 			editBox.setPlaceholder(FIELD_PLACEHOLDER);
 			editBox.setValue(initialValue == null ? "" : initialValue.toString());
 
-			resetBtn = SpriteIconButton.CenteredIcon.builder(
+			resetBtn = SpriteIconButton.builder(
 							Component.translatable("screenshot_overhaul.reset"),
 							btn -> {
 								current[0] = initialValue;
@@ -464,8 +466,10 @@ public class MetadataEditorPanel extends SmoothScrollableWidget {
 		}
 
 		@Override
-		protected void extractWidgetRenderState(@NonNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float deltaTicks) {
-			super.extractWidgetRenderState(graphics, mouseX, mouseY, deltaTicks);
+		protected void extractWidgetRenderState(@NonNull GuiGraphicsExtractor graphics) {
+			int mouseX = graphics.mouseX();
+			int mouseY = graphics.mouseY();
+			super.extractWidgetRenderState(graphics);
 			renderFieldTooltip(graphics, editBox, tooltip, valid ? current[0] : null, mouseX, mouseY);
 		}
 
@@ -504,7 +508,7 @@ public class MetadataEditorPanel extends SmoothScrollableWidget {
 			editBox.setValue(initialValue == null ? "" : initialValue);
 			editBox.setPlaceholder(placeholder);
 
-			Button resetBtn = SpriteIconButton.CenteredIcon.builder(
+			Button resetBtn = SpriteIconButton.builder(
 							Component.translatable("screenshot_overhaul.reset"),
 							btn -> {
 								currentValue = initialValue;
@@ -540,8 +544,10 @@ public class MetadataEditorPanel extends SmoothScrollableWidget {
 		}
 
 		@Override
-		protected void extractWidgetRenderState(@NonNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float deltaTicks) {
-			super.extractWidgetRenderState(graphics, mouseX, mouseY, deltaTicks);
+		protected void extractWidgetRenderState(@NonNull GuiGraphicsExtractor graphics) {
+			int mouseX = graphics.mouseX();
+			int mouseY = graphics.mouseY();
+			super.extractWidgetRenderState(graphics);
 			renderFieldTooltip(graphics, editBox, tooltip, valid ? currentValue : null, mouseX, mouseY);
 		}
 

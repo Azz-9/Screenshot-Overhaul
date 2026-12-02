@@ -133,7 +133,7 @@ public abstract class ScrollableGallery<T extends AbstractGalleryEntryWidget> ex
 	}
 
 	protected @NonNull SpriteIconButton createOpenFolderButton() {
-		SpriteIconButton openFolderButton = SpriteIconButton.TextAndIcon.builder(
+		SpriteIconButton openFolderButton = SpriteIconButton.builder(
 						Component.translatable("screenshot_overhaul.gallery_widget.open_screenshot_folder"),
 						(btn) -> {
 							if (MINECRAFT.gui.screen() instanceof FocusableScreen focusableScreen)
@@ -272,8 +272,8 @@ public abstract class ScrollableGallery<T extends AbstractGalleryEntryWidget> ex
 	}
 
 	@Override
-	protected void extractWidgetRenderState(@NonNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float deltaTicks) {
-		super.extractWidgetRenderState(graphics, mouseX, mouseY, deltaTicks);
+	protected void extractWidgetRenderState(@NonNull GuiGraphicsExtractor graphics) {
+		super.extractWidgetRenderState(graphics);
 		renderSeparators(graphics);
 	}
 

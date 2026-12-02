@@ -5,7 +5,6 @@ import static me.Azz_9.screenshot_overhaul.client.screenshot.ScreenshotFileNameP
 
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
-import net.minecraft.util.Mth;
 
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
@@ -51,15 +50,15 @@ public final class Config {
 	public final @NonNull ConfigObject<Boolean> hideHudOnScreenshot = ConfigObject.nonNull(false, "screenshot_overhaul.config.hide_hud_on_screenshot", Boolean.class);
 	public final @NonNull ConfigObject<Boolean> hideHandOnScreenshot = ConfigObject.nonNull(false, "screenshot_overhaul.config.hide_hand_on_screenshot", Boolean.class);
 	public final @NonNull ConfigObject<Boolean> grabScreenshotOnAdvancement = ConfigObject.nonNull(false, "screenshot_overhaul.config.grab_on_advancement", Boolean.class);
-	public final @NonNull ConfigObject<Integer> advancementScreenshotDelay = ConfigObject.withApplier(20, "screenshot_overhaul.config.advancement_screenshot_delay", Integer.class, integer -> integer != null ? Mth.clamp(integer, 0, 100) : 20);
+	public final @NonNull ConfigObject<Integer> advancementScreenshotDelay = ConfigObject.withApplier(20, "screenshot_overhaul.config.advancement_screenshot_delay", Integer.class, integer -> integer != null ? Math.clamp(integer, 0, 100) : 20);
 
 	public final @NonNull ConfigObject<String> panoramaFolderName = ConfigObject.withApplier("panorama_<datetime>", "screenshot_overhaul.config.panorama_folder_name", String.class, pattern -> ScreenshotFileNameParser.validate(pattern) ? pattern : "panorama_<datetime>");
-	public final @NonNull ConfigObject<Integer> panoramaResolution = ConfigObject.withApplier(1024, "screenshot_overhaul.config.panorama_resolution", Integer.class, integer -> integer != null ? Mth.clamp(integer, 256, 4096) : 1024);
+	public final @NonNull ConfigObject<Integer> panoramaResolution = ConfigObject.withApplier(1024, "screenshot_overhaul.config.panorama_resolution", Integer.class, integer -> integer != null ? Math.clamp(integer, 256, 4096) : 1024);
 	// TODO peut être faire en sorte que cette option soit juste un raccourci pour minecraft.gameRenderer.getGameRenderState().optionsRenderState.panoramaSpeed qui est déjà une option de base du jeu
-	public final @NonNull ConfigObject<Integer> rotationSpeed = ConfigObject.withApplier(10, "screenshot_overhaul.config.rotation_speed", Integer.class, integer -> integer != null ? Mth.clamp(integer, 0, 100) : 10);
+	public final @NonNull ConfigObject<Integer> rotationSpeed = ConfigObject.withApplier(10, "screenshot_overhaul.config.rotation_speed", Integer.class, integer -> integer != null ? Math.clamp(integer, 0, 100) : 10);
 	public final @NonNull ConfigObject<RotationDirection> rotationDirection = ConfigObject.nonNull(RotationDirection.TO_LEFT, "screenshot_overhaul.config.rotation_direction", RotationDirection.class);
-	public final @NonNull ConfigObject<Integer> verticalAngle = ConfigObject.withApplier(10, "screenshot_overhaul.config.vertical_angle", Integer.class, integer -> integer != null ? Mth.clamp(integer, -180, 180) : 10);
-	public final @NonNull ConfigObject<Integer> startingHorizontalAngle = ConfigObject.withApplier(0, "screenshot_overhaul.config.starting_horizontal_angle", Integer.class, integer -> integer != null ? Mth.clamp(integer, 0, 360) : 0);
+	public final @NonNull ConfigObject<Integer> verticalAngle = ConfigObject.withApplier(10, "screenshot_overhaul.config.vertical_angle", Integer.class, integer -> integer != null ? Math.clamp(integer, -180, 180) : 10);
+	public final @NonNull ConfigObject<Integer> startingHorizontalAngle = ConfigObject.withApplier(0, "screenshot_overhaul.config.starting_horizontal_angle", Integer.class, integer -> integer != null ? Math.clamp(integer, 0, 360) : 0);
 
 	public final @NonNull SavableObject<ScrollableGallery.SortMode> screenshotSortOrder = SavableObject.nonNull(ScrollableGallery.SortMode.DATE_DESC, ScrollableGallery.SortMode.class);
 	public final @NonNull SavableObject<ScrollableGallery.SortMode> panoramaSortOrder = SavableObject.nonNull(ScrollableGallery.SortMode.DATE_DESC, ScrollableGallery.SortMode.class);

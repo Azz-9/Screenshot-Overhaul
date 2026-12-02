@@ -112,7 +112,7 @@ public class FullViewWidget extends AbstractWidget {
 		this.nextSupplier = nextSupplier;
 		this.prevSupplier = prevSupplier;
 
-		closeFullViewButton = SpriteIconButton.TextAndIcon.builder(
+		closeFullViewButton = SpriteIconButton.builder(
 						Component.translatable("screenshot_overhaul.close"),
 						_ -> onClose.run(),
 						true
@@ -258,7 +258,10 @@ public class FullViewWidget extends AbstractWidget {
 
 	// Rendering
 	@Override
-	protected void extractWidgetRenderState(@NonNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float deltaTicks) {
+	protected void extractWidgetRenderState(@NonNull GuiGraphicsExtractor graphics) {
+		int mouseX = graphics.mouseX();
+		int mouseY = graphics.mouseY();
+		float deltaTicks = graphics.partialTicks();
 		if (currentScreenshot == null) return;
 
 		// Reset copy button label when timer expires
@@ -293,17 +296,22 @@ public class FullViewWidget extends AbstractWidget {
 
 		// Route mouse coords to children — suppress hover on nextButton when panel is open
 		boolean occluded = metadataPanel.isMouseOver(mouseX, mouseY);
-		int mxNext = occluded ? -1 : mouseX;
-		int myNext = occluded ? -1 : mouseY;
 
-		closeFullViewButton.extractRenderState(graphics, mouseX, mouseY, deltaTicks);
-		backButton.extractRenderState(graphics, mxNext, myNext, deltaTicks);
-		nextButton.extractRenderState(graphics, mxNext, myNext, deltaTicks);
-		deleteButton.extractRenderState(graphics, mxNext, myNext, deltaTicks);
-		copyButton.extractRenderState(graphics, mxNext, myNext, deltaTicks);
-		editMetadataButton.extractRenderState(graphics, mxNext, myNext, deltaTicks);
+		closeFullViewButton.extractRenderState(graphics);
+		Runnable extractButtons = () -> {
+			backButton.extractRenderState(graphics);
+			nextButton.extractRenderState(graphics);
+			deleteButton.extractRenderState(graphics);
+			copyButton.extractRenderState(graphics);
+			editMetadataButton.extractRenderState(graphics);
+		};
+		if (occluded) {
+			graphics.extractWithoutMouse(extractButtons);
+		} else {
+			extractButtons.run();
+		}
 
-		metadataPanel.extractRenderState(graphics, mouseX, mouseY, deltaTicks);
+		metadataPanel.extractRenderState(graphics);
 	}
 
 	private void drawScreenshotWithInfo(@NonNull GuiGraphicsExtractor graphics, @NonNull Screenshot screenshot, int offsetX) {

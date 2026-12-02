@@ -4,8 +4,8 @@ import static me.Azz_9.screenshot_overhaul.client.CommonSprites.ARROW_LEFT_SPRIT
 import static me.Azz_9.screenshot_overhaul.client.CommonSprites.ARROW_RIGHT_SPRITE;
 
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.Button;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 
 import org.jspecify.annotations.NonNull;
@@ -22,19 +22,19 @@ public class NavigationButton extends Button {
 	}
 
 	@Override
-	protected void extractContents(@NonNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+	protected void extractContents(@NonNull GuiGraphicsExtractor graphics) {
 		this.extractDefaultSprite(graphics);
 
 		if (navigation == NavigationType.BACK) {
 			graphics.blitSprite(
-					RenderPipelines.GUI_TEXTURED,
+					GuiPipeline.TEXTURED,
 					ARROW_LEFT_SPRITE,
 					getX(), getY(),
 					getWidth(), getHeight()
 			);
 		} else {
 			graphics.blitSprite(
-					RenderPipelines.GUI_TEXTURED,
+					GuiPipeline.TEXTURED,
 					ARROW_RIGHT_SPRITE,
 					getX(), getY(),
 					getWidth(), getHeight()

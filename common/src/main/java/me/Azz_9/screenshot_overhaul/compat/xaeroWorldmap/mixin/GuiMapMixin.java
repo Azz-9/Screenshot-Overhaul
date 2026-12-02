@@ -116,7 +116,8 @@ public abstract class GuiMapMixin extends ScreenBase {
 			);
 		}
 
-		screenshot_overhaul$doneButton.extractRenderState(guiGraphics, screenshot_overhaul$mouseX, screenshot_overhaul$mouseY, partialTicks);
+		// graphics.mouseX()/mouseY() are the real mouse coordinates, same as the ones captured at HEAD
+		screenshot_overhaul$doneButton.extractRenderState(guiGraphics);
 	}
 
 	@Unique

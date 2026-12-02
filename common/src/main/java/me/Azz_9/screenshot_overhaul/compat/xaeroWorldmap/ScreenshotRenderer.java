@@ -5,7 +5,7 @@ import static me.Azz_9.screenshot_overhaul.CommonClass.MINECRAFT;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.renderpearl.api.textures.GpuTextureView;
 
-import net.minecraft.client.renderer.texture.DynamicTexture;
+import net.minecraft.client.renderer.texture.TextureResources;
 
 import java.nio.file.Path;
 import java.util.HashMap;
@@ -116,14 +116,14 @@ public class ScreenshotRenderer extends ElementRenderer<Screenshot, ScreenshotRe
 		matrixStack.scale(optionalScale, optionalScale, 1.0f);
 
 		if (info.scale >= THUMBNAIL_ZOOM_THRESHOLD) {
-			DynamicTexture dynamicTexture = ScreenshotTextureCache.getSmallThumbnail(screenshot.file().toPath()).getTexture();
+			TextureResources dynamicTexture = ScreenshotTextureCache.getSmallThumbnail(screenshot.file().toPath()).getTexture();
 			if (dynamicTexture != null) {
 				float alpha = 0.85f + 0.15f * hoverProgress;
 				float scale = 1.0f + 0.05f * hoverProgress;
 
 				matrixStack.scale(scale, scale, 1.0f);
 
-				GpuTextureView textureView = dynamicTexture.getTextureView();
+				GpuTextureView textureView = dynamicTexture.textureView();
 				// signature : (matrix, renderer, x, y, u, v, w, h, r, g, b, a, texW, texH, texture)
 				MapRenderHelper.blitIntoMultiTextureRenderer(
 						matrixStack.last().pose(),
@@ -139,7 +139,7 @@ public class ScreenshotRenderer extends ElementRenderer<Screenshot, ScreenshotRe
 		} else {
 			float alpha = 0.75f + 0.25f * hoverProgress;
 			// Petit point doré — réutilise le dot de GuiMap (UV 0,69 taille 5x5 dans guiTextures)
-			GpuTextureView guiTex = MINECRAFT.getTextureManager().getTexture(WorldMap.guiTextures).getTextureView();
+			GpuTextureView guiTex = MINECRAFT.getTextureManager().getTexture(WorldMap.guiTextures).textureView();
 			MapRenderHelper.blitIntoMultiTextureRenderer(
 					matrixStack.last().pose(),
 					context.textureRenderer,

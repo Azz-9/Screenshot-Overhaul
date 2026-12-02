@@ -13,7 +13,6 @@ import net.minecraft.client.gui.layouts.GridLayout;
 import net.minecraft.client.gui.layouts.LinearLayout;
 import net.minecraft.client.gui.screens.PauseScreen;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.server.IntegratedServer;
 import net.minecraft.network.chat.Component;
 
 import org.spongepowered.asm.mixin.Mixin;
@@ -37,12 +36,15 @@ public abstract class PauseScreenMixin extends Screen {
 		super(title);
 	}
 
-	@Definition(id = "integratedServer", local = @Local(type = IntegratedServer.class, name = "integratedServer"))
-	@Expression("integratedServer = ?")
+	// Just before the icon row is added to the grid: the icon goes at the end of the row, the classic button right above it
+	@Definition(id = "helper", local = @Local(type = GridLayout.RowHelper.class, name = "helper"))
+	@Definition(id = "iconButtonRow", local = @Local(type = LinearLayout.class, name = "iconButtonRow"))
+	@Definition(id = "addChild", method = "Lnet/minecraft/client/gui/layouts/GridLayout$RowHelper;addChild(Lnet/minecraft/client/gui/layouts/LayoutElement;ILnet/minecraft/client/gui/layouts/LayoutSettings;)Lnet/minecraft/client/gui/layouts/LayoutElement;")
+	@Expression("helper.addChild(iconButtonRow, 2, ?)")
 	@Inject(method = "createPauseMenu", at = @At("MIXINEXTRAS:EXPRESSION"))
 	private void insertButton(CallbackInfo ci, @Local(name = "iconButtonRow") LinearLayout iconButtonRow, @Local(name = "helper") GridLayout.RowHelper helper) {
 		switch (Config.getInstance().pauseScreenButtonStyle.getValue()) {
-			case ICON -> iconButtonRow.addChild(SpriteIconButton.TextAndIcon.builder(
+			case ICON -> iconButtonRow.addChild(SpriteIconButton.builder(
 							Component.translatable("screenshot_overhaul.options.screenshots_toolitp"),
 							_ -> MINECRAFT.gui.setScreen(new ScreenshotGalleryScreen(this)),
 							true

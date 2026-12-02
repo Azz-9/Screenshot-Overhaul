@@ -1,6 +1,5 @@
 package me.Azz_9.screenshot_overhaul.mixin;
 
-import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.Hud;
 
@@ -17,14 +16,14 @@ public abstract class HudMixin {
 
 	// On hud render
 	@Inject(method = "extractRenderState", at = @At("HEAD"), cancellable = true)
-	private void extractRenderState(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker, CallbackInfo ci) {
-		if (FutureScreenshotState.suppressHud || CommonClass.hudRenderHook(graphics, deltaTracker)) {
+	private void extractRenderState(GuiGraphicsExtractor graphics, CallbackInfo ci) {
+		if (FutureScreenshotState.suppressHud || CommonClass.hudRenderHook(graphics, graphics.deltaTracker())) {
 			ci.cancel();
 		}
 	}
 
 	@Inject(method = "extractChat", at = @At("HEAD"), cancellable = true)
-	private void onExtractChat(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker, CallbackInfo ci) {
+	private void onExtractChat(GuiGraphicsExtractor graphics, CallbackInfo ci) {
 		if (FutureScreenshotState.suppressChat) {
 			ci.cancel();
 		}

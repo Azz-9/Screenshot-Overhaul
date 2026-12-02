@@ -18,6 +18,7 @@ import net.minecraft.TracingExecutor;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Screenshot;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
+import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
 
 import org.jspecify.annotations.Nullable;
@@ -93,7 +94,7 @@ public abstract class ScreenshotMixin {
 
 		if (Config.getInstance().screenshotSound.getValue() && (faceCtx == null || faceCtx.faceIndex() == 0)) {
 			// play shutter sound
-			MINECRAFT.getSoundManager().play(SimpleSoundInstance.forUI(Sounds.SHUTTER, 1, 1));
+			MINECRAFT.getSoundManager().play(SimpleSoundInstance.forUI(Holder.direct(Sounds.SHUTTER), 1, 1));
 		}
 
 		if (faceCtx == null) {

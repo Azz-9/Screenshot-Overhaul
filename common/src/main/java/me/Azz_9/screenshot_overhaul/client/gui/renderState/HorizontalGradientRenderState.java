@@ -1,8 +1,8 @@
 package me.Azz_9.screenshot_overhaul.client.gui.renderState;
 
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
 
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.render.TextureSetup;
 import net.minecraft.client.renderer.state.gui.GuiElementRenderState;
@@ -12,7 +12,7 @@ import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 
 public record HorizontalGradientRenderState(
-		@NonNull RenderPipeline pipeline,
+		@NonNull GuiPipeline pipeline,
 		@NonNull TextureSetup textureSetup,
 		@NonNull Matrix3x2fc pose,
 		int x0,
@@ -25,7 +25,7 @@ public record HorizontalGradientRenderState(
 		@Nullable ScreenRectangle bounds
 ) implements GuiElementRenderState {
 	public HorizontalGradientRenderState(
-			RenderPipeline pipeline, TextureSetup textureSetup, Matrix3x2fc pose, int x0, int y0, int x1, int y1, int col1, int col2, @Nullable ScreenRectangle scissorArea
+			GuiPipeline pipeline, TextureSetup textureSetup, Matrix3x2fc pose, int x0, int y0, int x1, int y1, int col1, int col2, @Nullable ScreenRectangle scissorArea
 	) {
 		this(pipeline, textureSetup, pose, x0, y0, x1, y1, col1, col2, scissorArea, createBounds(x0, y0, x1, y1, pose, scissorArea));
 	}

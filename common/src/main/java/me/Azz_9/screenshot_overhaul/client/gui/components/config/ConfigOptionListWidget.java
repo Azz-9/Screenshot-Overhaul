@@ -94,9 +94,9 @@ public final class ConfigOptionListWidget extends SmoothScrollableWidget {
 
 	// Rendering
 	@Override
-	protected void extractWidgetRenderState(@NonNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float deltaTicks) {
+	protected void extractWidgetRenderState(@NonNull GuiGraphicsExtractor graphics) {
 		// Base class renders fixed children (none here) + scrollable option rows
-		super.extractWidgetRenderState(graphics, mouseX, mouseY, deltaTicks);
+		super.extractWidgetRenderState(graphics);
 
 		// Section headers must be drawn inside the scissored area too
 		graphics.enableScissor(getX(), getY(), getRight(), getBottom());

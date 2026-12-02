@@ -50,8 +50,10 @@ public final class EnumDropdownConfigOptionWidget<E extends Enum<E>> extends Con
 	}
 
 	@Override
-	protected void extractWidgetRenderState(@NonNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float deltaTicks) {
-		super.extractWidgetRenderState(graphics, mouseX, mouseY, deltaTicks);
+	protected void extractWidgetRenderState(@NonNull GuiGraphicsExtractor graphics) {
+		int mouseX = graphics.mouseX();
+		int mouseY = graphics.mouseY();
+		super.extractWidgetRenderState(graphics);
 
 		if (!expanded) return;
 

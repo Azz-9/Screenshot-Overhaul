@@ -7,6 +7,7 @@ import com.mojang.blaze3d.platform.cursor.CursorTypes;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.WidgetSprites;
@@ -15,7 +16,6 @@ import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.sounds.SoundManager;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -283,7 +283,7 @@ public class ScreenshotNameWidget extends AbstractWidget {
 	}
 
 	public void setSelectionStart(int cursor) {
-		this.selectionStart = Mth.clamp(cursor, 0, this.text.length());
+		this.selectionStart = Math.clamp(cursor, 0, this.text.length());
 		this.updateFirstCharacterIndex(this.selectionStart);
 	}
 
@@ -395,7 +395,7 @@ public class ScreenshotNameWidget extends AbstractWidget {
 		int mouseX = (int) click.x();
 
 		int localX = mouseX - baseX - renderOffsetX;
-		localX = Mth.clamp(localX, 0, fullTextWidth);
+		localX = Math.clamp(localX, 0, fullTextWidth);
 
 		return font.plainSubstrByWidth(text, localX).length();
 	}
@@ -431,7 +431,8 @@ public class ScreenshotNameWidget extends AbstractWidget {
 	}
 
 	@Override
-	public void extractWidgetRenderState(@NonNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float deltaTicks) {
+	public void extractWidgetRenderState(@NonNull GuiGraphicsExtractor graphics) {
+		float deltaTicks = graphics.partialTicks();
 		if (!this.isVisible()) {
 			return;
 		}
@@ -440,7 +441,7 @@ public class ScreenshotNameWidget extends AbstractWidget {
 		if (this.drawsBackground()) {
 			Identifier identifier = SPRITES.get(this.shouldTakeFocusAfterInteraction(), this.isFocused());
 			graphics.blitSprite(
-					RenderPipelines.GUI_TEXTURED,
+					GuiPipeline.TEXTURED,
 					identifier,
 					this.getX(),
 					this.getY(),
@@ -579,7 +580,7 @@ public class ScreenshotNameWidget extends AbstractWidget {
 		float target = this.isFocused() ? 1.0f : 0.0f;
 
 		underlineProgress += (float) ((target - underlineProgress) * (1f - Math.exp(-UNDERLINE_SPEED * dt)));
-		underlineProgress = Mth.clamp(underlineProgress, 0.0f, 1.0f);
+		underlineProgress = Math.clamp(underlineProgress, 0.0f, 1.0f);
 
 		return MINECRAFT.font.width(this.text.substring(0, this.getCursor()));
 	}
@@ -670,7 +671,7 @@ public class ScreenshotNameWidget extends AbstractWidget {
 	}
 
 	public void setSelectionEnd(int index) {
-		this.selectionEnd = Mth.clamp(index, 0, this.text.length());
+		this.selectionEnd = Math.clamp(index, 0, this.text.length());
 		this.updateFirstCharacterIndex(this.selectionEnd);
 	}
 
@@ -689,7 +690,7 @@ public class ScreenshotNameWidget extends AbstractWidget {
 			this.firstCharacterIndex = this.firstCharacterIndex - (this.firstCharacterIndex - cursor);
 		}
 
-		this.firstCharacterIndex = Mth.clamp(this.firstCharacterIndex, 0, this.text.length());
+		this.firstCharacterIndex = Math.clamp(this.firstCharacterIndex, 0, this.text.length());
 	}
 
 	public void setFocusUnlocked(boolean focusUnlocked) {

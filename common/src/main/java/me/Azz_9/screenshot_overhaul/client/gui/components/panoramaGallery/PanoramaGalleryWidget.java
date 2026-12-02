@@ -120,12 +120,12 @@ public class PanoramaGalleryWidget extends ScrollableGallery<PanoramaEntryWidget
 	}
 
 	@Override
-	protected void extractWidgetRenderState(@NonNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float deltaTicks) {
+	protected void extractWidgetRenderState(@NonNull GuiGraphicsExtractor graphics) {
 		// background
 		graphics.fill(getX(), getY(), getRight(), getBottom(), Colors.BLACK_TRANSPARENT);
 
 		if (!ScreenshotList.isLoaded()) {
-			super.extractWidgetRenderState(graphics, mouseX, mouseY, deltaTicks);
+			super.extractWidgetRenderState(graphics);
 			Loading.drawLoadingSpinner(
 					graphics,
 					getX() + getWidth() / 2,
@@ -134,13 +134,13 @@ public class PanoramaGalleryWidget extends ScrollableGallery<PanoramaEntryWidget
 			);
 			return;
 		} else if (getEntries().isEmpty()) {
-			super.extractWidgetRenderState(graphics, mouseX, mouseY, deltaTicks);
+			super.extractWidgetRenderState(graphics);
 			graphics.centeredText(MINECRAFT.font, Component.translatable("screenshot_overhaul.gallery_widget.no_panorama").withStyle(ChatFormatting.ITALIC),
 					getX() + getWidth() / 2, getY() + getHeight() / 5, Colors.GRAY);
 			return;
 		}
 
-		super.extractWidgetRenderState(graphics, mouseX, mouseY, deltaTicks);
+		super.extractWidgetRenderState(graphics);
 	}
 
 	public int indexOf(@NonNull Panorama panorama) {

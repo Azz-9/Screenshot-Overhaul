@@ -3,11 +3,11 @@ package me.Azz_9.screenshot_overhaul.client.gui.screen;
 import static me.Azz_9.screenshot_overhaul.CommonClass.MINECRAFT;
 
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.render.TextureSetup;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.InputWithModifiers;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.ARGB;
 
@@ -132,7 +132,7 @@ public class TabsScreen extends AbstractSavableScreen {
 		}
 
 		@Override
-		protected void extractContents(@NonNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float deltaTicks) {
+		protected void extractContents(@NonNull GuiGraphicsExtractor graphics) {
 			int color = selected || isHovered() ? Colors.WHITE : Colors.GRAY;
 
 			graphics.text(MINECRAFT.font, getMessage(),
@@ -147,7 +147,7 @@ public class TabsScreen extends AbstractSavableScreen {
 				// visually merges with the content area below it.
 				((GuiGraphicsExtractorAccessor) graphics).guiRenderState().addGuiElement(
 						new HorizontalGradientRenderState(
-								RenderPipelines.GUI, TextureSetup.noTexture(),
+								GuiPipeline.DEFAULT, TextureSetup.noTexture(),
 								new Matrix3x2f(graphics.pose()),
 								getRight() - 1, getBottom(), getRight() + 200, getBottom() + 1,
 								Colors.WHITE, ARGB.color(0, Colors.WHITE),
@@ -156,7 +156,7 @@ public class TabsScreen extends AbstractSavableScreen {
 				);
 				((GuiGraphicsExtractorAccessor) graphics).guiRenderState().addGuiElement(
 						new HorizontalGradientRenderState(
-								RenderPipelines.GUI, TextureSetup.noTexture(),
+								GuiPipeline.DEFAULT, TextureSetup.noTexture(),
 								new Matrix3x2f(graphics.pose()),
 								getX() - 200, getBottom(), getX() + 1, getBottom() + 1,
 								ARGB.color(0, Colors.WHITE), Colors.WHITE,

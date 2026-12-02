@@ -5,7 +5,6 @@ import static me.Azz_9.screenshot_overhaul.CommonClass.MINECRAFT;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
-import net.minecraft.util.Mth;
 
 import org.jspecify.annotations.NonNull;
 
@@ -66,10 +65,11 @@ public final class TooltipRenderer {
 		}
 
 		// Clamp horizontally within screen bounds
-		boxX = Mth.clamp(boxX, rectangle.left(), rectangle.right() - boxW);
+		// Math.min: Math.clamp throws if the tooltip is wider than the screen (min > max)
+		boxX = Math.clamp(boxX, Math.min(rectangle.left(), rectangle.right() - boxW), rectangle.right() - boxW);
 
 		// Clamp vertically — last resort if both above and below would clip
-		boxY = Mth.clamp(boxY, rectangle.top(), rectangle.bottom() - boxH);
+		boxY = Math.clamp(boxY, Math.min(rectangle.top(), rectangle.bottom() - boxH), rectangle.bottom() - boxH);
 
 		// Background + border
 		graphics.fill(boxX, boxY, boxX + boxW, boxY + boxH, BG_COLOR);

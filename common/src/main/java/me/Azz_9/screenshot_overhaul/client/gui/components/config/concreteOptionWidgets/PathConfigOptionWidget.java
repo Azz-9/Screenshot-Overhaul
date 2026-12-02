@@ -78,8 +78,10 @@ public final class PathConfigOptionWidget extends ConfigOptionWidget<Path> {
 	}
 
 	@Override
-	protected void extractWidgetRenderState(@NonNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float deltaTicks) {
-		super.extractWidgetRenderState(graphics, mouseX, mouseY, deltaTicks);
+	protected void extractWidgetRenderState(@NonNull GuiGraphicsExtractor graphics) {
+		int mouseX = graphics.mouseX();
+		int mouseY = graphics.mouseY();
+		super.extractWidgetRenderState(graphics);
 
 		// Show the resolved absolute path while hovering the text field
 		if (pathField != null && ((AbstractWidgetAccessor) pathField).invokeAreCoordinatesInRectangle(mouseX, mouseY)) {
@@ -144,9 +146,9 @@ public final class PathConfigOptionWidget extends ConfigOptionWidget<Path> {
 		}
 
 		@Override
-		protected void extractWidgetRenderState(@NonNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float deltaTick) {
-			first.extractRenderState(graphics, mouseX, mouseY, deltaTick);
-			second.extractRenderState(graphics, mouseX, mouseY, deltaTick);
+		protected void extractWidgetRenderState(@NonNull GuiGraphicsExtractor graphics) {
+			first.extractRenderState(graphics);
+			second.extractRenderState(graphics);
 		}
 
 		@Override

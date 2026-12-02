@@ -17,8 +17,9 @@ import com.mojang.renderpearl.api.commands.RenderPass;
 import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
 
 import net.minecraft.client.renderer.ProjectionMatrixBuffer;
-import net.minecraft.client.renderer.RenderPipelines;
-import net.minecraft.client.renderer.texture.AbstractTexture;
+import net.minecraft.client.renderer.RenderPassLayouts;
+import net.minecraft.client.renderer.pipeline.RenderPipelines;
+import net.minecraft.client.renderer.texture.TextureHandle;
 import net.minecraft.resources.Identifier;
 
 import org.joml.Matrix4f;
@@ -122,20 +123,21 @@ public class PanoramaCubeMap implements AutoCloseable {
 				.createCommandEncoder()
 				.createRenderPass(
 						() -> "Panorama Widget",
+						RenderPassLayouts.COLOR_DEPTH,
 						offscreenTarget.getColorTextureView(),
 						Optional.of(new Vector4f(255, 0, 0, 0)), // clear noir
 						offscreenTarget.getDepthTextureView(),
 						OptionalDouble.of(1.0)
 				)) {
 
-			renderPass.setPipeline(RenderSystem.getCompiledPipeline(RenderPipelines.PANORAMA));
+			renderPass.setPipeline(RenderSystem.getCompiledPipeline(RenderPipelines.PANORAMA, renderPass.activeSubpass()));
 			RenderSystem.bindDefaultUniforms(renderPass);
 			renderPass.setVertexBuffer(0, vertexBuffer.slice());
 			renderPass.setIndexBuffer(indexBuffer, indices.type());
 			renderPass.setUniform("DynamicTransforms", dynamicTransforms);
 
-			AbstractTexture texture = MINECRAFT.getTextureManager().getTexture(this.location);
-			renderPass.setUniform("Sampler0", texture.getTextureView(), texture.getSampler());
+			TextureHandle texture = MINECRAFT.getTextureManager().getTexture(this.location);
+			renderPass.setUniform("Sampler0", texture.textureView(), texture.sampler());
 			renderPass.drawIndexed(36, 1, 0, 0, 0);
 		}
 
@@ -147,7 +149,7 @@ public class PanoramaCubeMap implements AutoCloseable {
 		this.vertexBuffer.close();
 		this.projectionMatrixBuffer.close();
 		if (offscreenTarget != null) offscreenTarget.destroyBuffers();
-		MINECRAFT.getTextureManager().release(this.location);
+		PanoramaHolder.release(this.location);
 		this.textureReady = false;
 	}
 

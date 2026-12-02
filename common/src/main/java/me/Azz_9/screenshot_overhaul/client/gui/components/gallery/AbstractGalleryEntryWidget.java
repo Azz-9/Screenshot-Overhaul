@@ -98,7 +98,10 @@ public abstract class AbstractGalleryEntryWidget extends SimpleParentWidget impl
 	}
 
 	@Override
-	protected void extractWidgetRenderState(@NonNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float deltaTicks) {
+	protected void extractWidgetRenderState(@NonNull GuiGraphicsExtractor graphics) {
+		int mouseX = graphics.mouseX();
+		int mouseY = graphics.mouseY();
+		float deltaTicks = graphics.partialTicks();
 		if (wasHovered != isHovered()) {
 			startTime = System.currentTimeMillis();
 		}
@@ -108,7 +111,7 @@ public abstract class AbstractGalleryEntryWidget extends SimpleParentWidget impl
 		// fond global
 		graphics.fill(getX(), getY(), getX() + getWidth(), getY() + getHeight(), Colors.BLACK_TRANSPARENT);
 
-		super.extractWidgetRenderState(graphics, mouseX, mouseY, deltaTicks);
+		super.extractWidgetRenderState(graphics);
 
 		if (topLeftButton != null) renderButton(topLeftButton, graphics, mouseX, mouseY, deltaTicks, progress);
 		if (topRightButton != null) renderButton(topRightButton, graphics, mouseX, mouseY, deltaTicks, progress);
@@ -119,7 +122,7 @@ public abstract class AbstractGalleryEntryWidget extends SimpleParentWidget impl
 	private void renderButton(@NonNull EntryToggleButton button, @NonNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float deltaTicks, float animationProgress) {
 		if (isHovered() && button.active || button.isToggled()) {
 			button.setProgress(button.isToggled() ? 1 : animationProgress);
-			button.extractRenderState(graphics, mouseX, mouseY, deltaTicks);
+			button.extractRenderState(graphics);
 		}
 	}
 }

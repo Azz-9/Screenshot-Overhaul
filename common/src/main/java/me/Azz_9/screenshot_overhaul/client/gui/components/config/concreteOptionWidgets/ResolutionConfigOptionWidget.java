@@ -119,11 +119,11 @@ public class ResolutionConfigOptionWidget extends ConfigOptionWidget<Config.Reso
 		}
 
 		@Override
-		protected void extractWidgetRenderState(@NonNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float deltaTicks) {
+		protected void extractWidgetRenderState(@NonNull GuiGraphicsExtractor graphics) {
 			// propagate active state to children
 			setActive(active);
 
-			super.extractWidgetRenderState(graphics, mouseX, mouseY, deltaTicks);
+			super.extractWidgetRenderState(graphics);
 
 			String symbol = "×";
 			int symbolWidth = MINECRAFT.font.width(symbol);

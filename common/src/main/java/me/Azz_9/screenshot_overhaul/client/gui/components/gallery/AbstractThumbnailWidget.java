@@ -30,7 +30,7 @@ public abstract class AbstractThumbnailWidget extends AbstractWidget {
 	// rendering
 
 	@Override
-	public void extractWidgetRenderState(@NonNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
+	public void extractWidgetRenderState(@NonNull GuiGraphicsExtractor graphics) {
 		handleCursor(graphics);
 	}
 

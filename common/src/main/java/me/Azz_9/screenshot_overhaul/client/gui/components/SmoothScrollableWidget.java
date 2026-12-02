@@ -7,7 +7,6 @@ import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.util.Mth;
 
 import org.joml.Matrix3x2fStack;
 import org.jspecify.annotations.NonNull;
@@ -147,19 +146,24 @@ public abstract class SmoothScrollableWidget extends SimpleParentWidget {
 
 	// Rendering
 	@Override
-	protected void extractWidgetRenderState(@NonNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float deltaTicks) {
+	protected void extractWidgetRenderState(@NonNull GuiGraphicsExtractor graphics) {
+		int mouseX = graphics.mouseX();
+		int mouseY = graphics.mouseY();
 		updateScroll();
 
 		// Fixed children — rendered without translation, no scissor
 		for (AbstractWidget widget : fixedChildren) {
-			widget.extractRenderState(graphics, mouseX, mouseY, deltaTicks);
+			widget.extractRenderState(graphics);
 		}
 
-		renderScrollableArea(graphics, mouseX, mouseY, deltaTicks);
+		renderScrollableArea(graphics);
 		renderScrollbar(graphics, mouseX, mouseY);
 	}
 
-	private void renderScrollableArea(@NonNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float deltaTicks) {
+	private void renderScrollableArea(@NonNull GuiGraphicsExtractor graphics) {
+		int mouseX = graphics.mouseX();
+		int mouseY = graphics.mouseY();
+		float deltaTicks = graphics.partialTicks();
 		ScrollArea area = getScrollArea();
 
 		graphics.enableScissor(area.left(), area.top(), area.right(), area.bottom());
@@ -181,7 +185,7 @@ public abstract class SmoothScrollableWidget extends SimpleParentWidget {
 
 			widget.setY(screenY);
 			onBeforeRenderScrollableChild(graphics, widget, screenY, mouseX, mouseY, deltaTicks);
-			widget.extractRenderState(graphics, mouseX, mouseY, deltaTicks);
+			widget.extractRenderState(graphics);
 			widget.setY(contentY); // restore content-space Y after render
 		}
 
@@ -263,7 +267,7 @@ public abstract class SmoothScrollableWidget extends SimpleParentWidget {
 				int thumbH = sb.thumbHeight();
 				double clickPos = click.y() - area.top() - thumbH / 2.0;
 				double newScroll = (clickPos / (areaH - thumbH)) * maxScroll();
-				targetScrollOffset = Mth.clamp(newScroll, 0, maxScroll());
+				targetScrollOffset = Math.clamp(newScroll, 0, maxScroll());
 				return true;
 			}
 		}
@@ -311,7 +315,7 @@ public abstract class SmoothScrollableWidget extends SimpleParentWidget {
 			int thumbH = computeScrollbar().thumbHeight();
 			double thumbTop = click.y() - dragThumbOffsetY;
 			double ratio = (thumbTop - area.top()) / (double) (areaH - thumbH);
-			targetScrollOffset = Mth.clamp(ratio * maxScroll(), 0, maxScroll());
+			targetScrollOffset = Math.clamp(ratio * maxScroll(), 0, maxScroll());
 			// Snap immediately — dragging should feel direct, not smooth
 			scrollOffset = targetScrollOffset;
 			return true;
@@ -336,7 +340,7 @@ public abstract class SmoothScrollableWidget extends SimpleParentWidget {
 	public boolean mouseScrolled(double x, double y, double scrollX, double scrollY) {
 		ScrollArea area = getScrollArea();
 		if (!area.contains(x, y)) return false;
-		targetScrollOffset = Mth.clamp(targetScrollOffset - scrollY * SCROLL_SPEED, 0, maxScroll());
+		targetScrollOffset = Math.clamp(targetScrollOffset - scrollY * SCROLL_SPEED, 0, maxScroll());
 		return true;
 	}
 
@@ -375,7 +379,7 @@ public abstract class SmoothScrollableWidget extends SimpleParentWidget {
 		if (Math.abs(targetScrollOffset - scrollOffset) < SNAP_DISTANCE) {
 			scrollOffset = targetScrollOffset;
 		}
-		scrollOffset = Mth.clamp(scrollOffset, 0.0, maxScroll());
+		scrollOffset = Math.clamp(scrollOffset, 0.0, maxScroll());
 	}
 
 	/**
@@ -392,8 +396,8 @@ public abstract class SmoothScrollableWidget extends SimpleParentWidget {
 	 */
 	protected void clampScroll() {
 		double max = maxScroll();
-		targetScrollOffset = Mth.clamp(targetScrollOffset, 0, max);
-		scrollOffset = Mth.clamp(scrollOffset, 0, max);
+		targetScrollOffset = Math.clamp(targetScrollOffset, 0, max);
+		scrollOffset = Math.clamp(scrollOffset, 0, max);
 	}
 
 	private double maxScroll() {

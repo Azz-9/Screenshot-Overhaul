@@ -11,6 +11,7 @@ import net.minecraft.client.gui.components.Renderable;
 import net.minecraft.client.gui.components.events.ContainerEventHandler;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.layouts.LayoutElement;
+import net.minecraft.client.gui.narration.NarrationTrigger;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 
@@ -37,9 +38,9 @@ public abstract class SimpleParentWidget extends AbstractWidget implements Conta
 	}
 
 	@Override
-	protected void extractWidgetRenderState(@NonNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float deltaTicks) {
+	protected void extractWidgetRenderState(@NonNull GuiGraphicsExtractor graphics) {
 		for (Renderable renderable : renderables) {
-			renderable.extractRenderState(graphics, mouseX, mouseY, deltaTicks);
+			renderable.extractRenderState(graphics);
 		}
 	}
 
@@ -115,12 +116,8 @@ public abstract class SimpleParentWidget extends AbstractWidget implements Conta
 	}
 
 	@Override
-	public @NonNull NarrationPriority narrationPriority() {
-		if (this.isFocused()) {
-			return NarrationPriority.FOCUSED;
-		} else {
-			return this.isHovered ? NarrationPriority.HOVERED : NarrationPriority.NONE;
-		}
+	public @NonNull NarrationPriority narrationPriority(@NonNull NarrationTrigger narrationTrigger) {
+		return NarrationPriority.of(this.isFocused(), this.isHovered, narrationTrigger);
 	}
 
 	public <T extends GuiEventListener & Renderable> void addRenderableChild(T child) {

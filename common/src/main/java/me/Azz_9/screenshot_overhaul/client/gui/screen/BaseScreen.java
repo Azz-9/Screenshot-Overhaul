@@ -46,18 +46,24 @@ public abstract class BaseScreen extends Screen implements FocusableScreen, Righ
 	}
 
 	@Override
-	public final void extractRenderState(@NonNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float deltaTicks) {
-		extractBeforeChildren(graphics, mouseX, mouseY, deltaTicks);
-		super.extractRenderState(graphics, overlayHovered(mouseX, mouseY) ? -1 : mouseX, overlayHovered(mouseX, mouseY) ? -1 : mouseY, deltaTicks);
-		extractAfterChildren(graphics, mouseX, mouseY, deltaTicks);
+	public final void extractRenderState(@NonNull GuiGraphicsExtractor graphics) {
+		int mouseX = graphics.mouseX();
+		int mouseY = graphics.mouseY();
+		extractBeforeChildren(graphics);
+		if (overlayHovered(mouseX, mouseY)) {
+			graphics.extractWithoutMouse(() -> super.extractRenderState(graphics));
+		} else {
+			super.extractRenderState(graphics);
+		}
+		extractAfterChildren(graphics);
 
-		getRightClickMenu().extractRenderState(graphics, mouseX, mouseY, deltaTicks);
+		getRightClickMenu().extractRenderState(graphics);
 	}
 
-	public void extractBeforeChildren(@NonNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float deltaTicks) {
+	public void extractBeforeChildren(@NonNull GuiGraphicsExtractor graphics) {
 	}
 
-	public void extractAfterChildren(@NonNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float deltaTicks) {
+	public void extractAfterChildren(@NonNull GuiGraphicsExtractor graphics) {
 	}
 
 	@Override

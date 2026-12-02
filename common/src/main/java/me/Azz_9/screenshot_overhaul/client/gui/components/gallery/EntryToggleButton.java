@@ -4,10 +4,10 @@ import static me.Azz_9.screenshot_overhaul.CommonClass.MINECRAFT;
 import static me.Azz_9.screenshot_overhaul.Constants.MOD_ID;
 
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 
@@ -68,8 +68,8 @@ public class EntryToggleButton extends Button {
 	}
 
 	@Override
-	protected void extractContents(@NonNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float deltaTicks) {
-		graphics.blitSprite(RenderPipelines.GUI_TEXTURED, getTexture(),
+	protected void extractContents(@NonNull GuiGraphicsExtractor graphics) {
+		graphics.blitSprite(GuiPipeline.TEXTURED, getTexture(),
 				getX() + PADDING, getY() + PADDING,
 				getWidth() - PADDING * 2, getHeight() - PADDING * 2, progress);
 	}

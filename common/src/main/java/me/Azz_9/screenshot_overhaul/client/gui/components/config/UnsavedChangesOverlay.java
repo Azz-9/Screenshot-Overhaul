@@ -109,7 +109,7 @@ public final class UnsavedChangesOverlay extends AbstractWidget {
 
 
 	@Override
-	protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float deltaTicks) {
+	protected void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
 		// Full-screen dark veil
 		graphics.fill(0, 0, getWidth(), getHeight(), Colors.BLACK_TRANSPARENT);
 
@@ -133,8 +133,8 @@ public final class UnsavedChangesOverlay extends AbstractWidget {
 		graphics.textWithWordWrap(MINECRAFT.font, body, bodyX, bodyY, DIALOG_WIDTH - 24, Colors.LIGHT_GRAY);
 
 		// Buttons
-		cancelButton.extractRenderState(graphics, mouseX, mouseY, deltaTicks);
-		discardButton.extractRenderState(graphics, mouseX, mouseY, deltaTicks);
+		cancelButton.extractRenderState(graphics);
+		discardButton.extractRenderState(graphics);
 	}
 
 	// -------------------------------------------------------------------------

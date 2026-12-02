@@ -146,7 +146,7 @@ public class CommonClass {
 		return false;
 	}
 
-	public static void screenRenderTailHook(@NonNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
+	public static void screenRenderTailHook(@NonNull GuiGraphicsExtractor graphics) {
 		renderScreenshotFlash(graphics);
 	}
 

@@ -2,7 +2,7 @@ package me.Azz_9.screenshot_overhaul.client.texture;
 
 import com.mojang.blaze3d.platform.NativeImage;
 
-import net.minecraft.client.renderer.texture.DynamicTexture;
+import net.minecraft.client.renderer.texture.TextureResources;
 import net.minecraft.util.Util;
 
 import org.jspecify.annotations.NonNull;
@@ -21,7 +21,9 @@ public final class ScreenshotTexture implements AutoCloseable {
 
 	private final @NonNull CompletableFuture<NativeImage> imageFuture;
 
-	private @Nullable DynamicTexture texture;
+	private @Nullable TextureResources texture;
+	// Kept until close(), like the former DynamicTexture kept its pixels
+	private @Nullable NativeImage image;
 	private final @NonNull Path file;
 	private volatile boolean closed = false;
 
@@ -73,7 +75,7 @@ public final class ScreenshotTexture implements AutoCloseable {
 		return file;
 	}
 
-	public @Nullable DynamicTexture getTexture() {
+	public @Nullable TextureResources getTexture() {
 		if (closed) return null;
 
 		if (texture != null) {
@@ -93,7 +95,9 @@ public final class ScreenshotTexture implements AutoCloseable {
 
 		if (image == null) return null;
 
-		texture = new DynamicTexture(() -> "screenshot_texture", image);
+		// Same sampler as the former DynamicTexture (repeat, nearest)
+		texture = TextureResources.from2dImage(() -> "screenshot_texture", image);
+		this.image = image;
 
 		return texture;
 	}
@@ -112,12 +116,12 @@ public final class ScreenshotTexture implements AutoCloseable {
 
 	public int width() {
 		if (getTexture() == null) return 0;
-		return getTexture().getPixels().getWidth();
+		return image.getWidth();
 	}
 
 	public int height() {
 		if (getTexture() == null) return 0;
-		return getTexture().getPixels().getHeight();
+		return image.getHeight();
 	}
 
 	@Override
@@ -128,6 +132,11 @@ public final class ScreenshotTexture implements AutoCloseable {
 		if (texture != null) {
 			texture.close();
 			texture = null;
+		}
+
+		if (image != null) {
+			image.close();
+			image = null;
 		}
 
 		imageFuture.cancel(true);
