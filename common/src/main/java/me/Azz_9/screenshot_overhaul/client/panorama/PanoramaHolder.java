@@ -6,8 +6,10 @@ import com.mojang.blaze3d.platform.NativeImage;
 
 import net.minecraft.client.renderer.texture.CubemapTextureProvider;
 import net.minecraft.client.renderer.texture.ExternalTextureProvider;
+import net.minecraft.client.renderer.texture.TextureContents;
 import net.minecraft.client.renderer.texture.TextureResources;
 import net.minecraft.resources.Identifier;
+import net.minecraft.server.packs.resources.ResourceManager;
 
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
@@ -41,11 +43,29 @@ public class PanoramaHolder {
 
 		Thread thread = new Thread(() -> {
 			try {
-				if (Thread.interrupted()) return;
+				PreloadedCubemapProvider provider = new PreloadedCubemapProvider();
 
-				// Like vanilla CubeMap.registerTextures: the provider loads the vanilla panorama and reloads it with resource packs
+				// Images read off the render thread, like the former CubeMapTexture.loadContents
+				TextureContents contents;
+				try {
+					contents = provider.prepareState(MINECRAFT.getResourceManager(), PANORAMA_LOCATION);
+				} catch (IOException e) {
+					ScreenshotLogger.error("Failed to load vanilla panorama: {}", e.getMessage());
+					return;
+				}
+
+				if (Thread.interrupted()) {
+					contents.close();
+					return;
+				}
+
 				MINECRAFT.execute(() -> {
-					MINECRAFT.getTextureManager().registerProvider(PANORAMA_LOCATION, new CubemapTextureProvider());
+					provider.preloaded = contents;
+					// Like vanilla CubeMap.registerTextures: the provider also reloads the panorama with resource packs
+					MINECRAFT.getTextureManager().registerProvider(PANORAMA_LOCATION, provider);
+					// Create the GPU texture now: the TextureManager would otherwise create it lazily on the
+					// first getTexture(), inside CubeMap's render pass, where uploads are forbidden
+					MINECRAFT.getTextureManager().getTexture(PANORAMA_LOCATION);
 					replaceOwned(PANORAMA_LOCATION, null);
 					currentPanorama = null;
 					Config.getInstance().selectedPanoramaUUID.setValue(null);
@@ -175,6 +195,21 @@ public class PanoramaHolder {
 		TextureResources previous = texture == null ? ownedTextures.remove(location) : ownedTextures.put(location, texture);
 		if (previous != null && previous != texture) {
 			previous.close();
+		}
+	}
+
+	/** Vanilla cubemap provider whose first load reuses contents already read on a background thread. */
+	private static final class PreloadedCubemapProvider extends CubemapTextureProvider {
+		private @Nullable TextureContents preloaded;
+
+		@Override
+		public @NonNull TextureContents prepareState(@NonNull ResourceManager resourceManager, @NonNull Identifier identifier) throws IOException {
+			TextureContents contents = preloaded;
+			if (contents != null) {
+				preloaded = null;
+				return contents;
+			}
+			return super.prepareState(resourceManager, identifier);
 		}
 	}
 }
