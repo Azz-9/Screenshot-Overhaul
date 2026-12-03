@@ -44,7 +44,7 @@ public abstract class PauseScreenMixin extends Screen {
 		if (Config.getInstance().pauseScreenButtonStyle.getValue() == Config.ScreenButtonStyle.ICON) {
 			SpriteIconButton screenshotViewerButton = this.addRenderableWidget(
 					SpriteIconButton.TextAndIcon.builder(
-									Component.translatable("screenshot_overhaul.options.screenshots_toolitp"),
+									Component.translatable("screenshot_overhaul.options.screenshots"),
 									_ -> MINECRAFT.setScreen(new ScreenshotGalleryScreen(this)),
 									true
 							)
