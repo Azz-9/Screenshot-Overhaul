@@ -45,7 +45,7 @@ public abstract class PauseScreenMixin extends Screen {
 	private void insertButton(CallbackInfo ci, @Local(name = "iconButtonRow") LinearLayout iconButtonRow, @Local(name = "helper") GridLayout.RowHelper helper) {
 		switch (Config.getInstance().pauseScreenButtonStyle.getValue()) {
 			case ICON -> iconButtonRow.addChild(SpriteIconButton.builder(
-							Component.translatable("screenshot_overhaul.options.screenshots_toolitp"),
+							Component.translatable("screenshot_overhaul.options.screenshots"),
 							_ -> MINECRAFT.gui.setScreen(new ScreenshotGalleryScreen(this)),
 							true
 					)

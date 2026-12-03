@@ -77,7 +77,7 @@ public abstract class TitleScreenMixin extends Screen {
 
 				this.addRenderableWidget(
 						SpriteIconButton.builder(
-										Component.translatable("screenshot_overhaul.options.screenshots_toolitp"),
+										Component.translatable("screenshot_overhaul.options.screenshots"),
 										_ -> MINECRAFT.gui.setScreen(new ScreenshotGalleryScreen(this)),
 										true
 								)
