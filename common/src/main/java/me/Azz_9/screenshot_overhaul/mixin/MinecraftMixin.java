@@ -2,10 +2,13 @@ package me.Azz_9.screenshot_overhaul.mixin;
 
 import com.llamalad7.mixinextras.expression.Expression;
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
+import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import com.llamalad7.mixinextras.sugar.Local;
 
 import net.minecraft.client.Minecraft;
+import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.contents.TranslatableContents;
 
 import org.jspecify.annotations.NonNull;
 import org.spongepowered.asm.mixin.Mixin;
@@ -58,6 +61,21 @@ public abstract class MinecraftMixin {
 		if (ctx != null) {
 			ScreenshotContext.PANORAMA_FACE.set(new PanoramaFaceContext(ctx, i));
 		}
+	}
+
+	@ModifyReturnValue(method = "grabPanoramixScreenshot", at = @At("RETURN"))
+	private Component panoramaSavedMessage(Component original) {
+		PanoramaCaptureContext ctx = ScreenshotContext.PANORAMA.get();
+		ScreenshotContext.PANORAMA.remove();
+
+		if (ctx != null && original.getContents() instanceof TranslatableContents contents && contents.getKey().equals("screenshot.success")) {
+			File folder = ctx.panoramaFolder();
+			Component link = Component.literal(folder.getName()).withStyle(style -> style
+					.withUnderlined(true)
+					.withClickEvent(new ClickEvent.OpenFile(folder.getAbsoluteFile())));
+			return Component.translatable("screenshot_overhaul.panorama.success", link);
+		}
+		return original;
 	}
 
 	@Unique

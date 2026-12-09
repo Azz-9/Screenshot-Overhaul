@@ -5,6 +5,7 @@
 	"screenshot_overhaul.narrator.screenshot_gallery": "Screenshot gallery",
 	"screenshot_overhaul.options.screenshots": "Screenshots",
 	"screenshot_overhaul.options.panoramas": "Panoramas",
+	"screenshot_overhaul.panorama.success": "Saved panorama as %s",
 
 	"screenshot_overhaul.navigation.back": "Back",
 	"screenshot_overhaul.navigation.next": "Next",
