@@ -6,6 +6,7 @@
 	"screenshot_overhaul.narrator.screenshot_gallery": "Галерея скриншотов",
 	"screenshot_overhaul.options.screenshots": "Скриншоты",
 	"screenshot_overhaul.options.panoramas": "Панорамы",
+	"screenshot_overhaul.panorama.success": "Панорама сохранена как %s",
 
 	"screenshot_overhaul.navigation.back": "Назад",
 	"screenshot_overhaul.navigation.next": "Далее",
