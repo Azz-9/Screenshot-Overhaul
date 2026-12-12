@@ -3,12 +3,14 @@ package me.Azz_9.screenshot_overhaul.client.guiFlexLib.components.screenshotGall
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.List;
 import java.util.function.Consumer;
 
 import me.Azz_9.flex_lib.client.gui.components.img.FlexTextureImg;
 import me.Azz_9.flex_lib.client.gui.components.img.ImgAppearance;
 import me.Azz_9.flex_lib.client.gui.components.img.LoadingSpinner;
 import me.Azz_9.flex_lib.client.gui.events.EventType;
+import me.Azz_9.flex_lib.client.gui.events.mouse.mouseButton.MouseButtonEvent;
 import me.Azz_9.flex_lib.client.gui.style.Length;
 import me.Azz_9.flex_lib.client.gui.style.PseudoState;
 import me.Azz_9.flex_lib.client.gui.style.StyleProperties;
@@ -18,7 +20,10 @@ import me.Azz_9.flex_lib.client.gui.style.properties.ObjectFit;
 import me.Azz_9.flex_lib.client.gui.style.properties.Overflow;
 import me.Azz_9.flex_lib.client.gui.style.properties.Transform;
 import me.Azz_9.screenshot_overhaul.client.Colors;
+import me.Azz_9.screenshot_overhaul.client.CommonSprites;
 import me.Azz_9.screenshot_overhaul.client.guiFlexLib.components.gallery.AbstractThumbnailWidget;
+import me.Azz_9.screenshot_overhaul.client.guiFlexLib.components.rightClickMenu.RightClickMenu;
+import me.Azz_9.screenshot_overhaul.client.screenshot.CopyScreenshot;
 import me.Azz_9.screenshot_overhaul.client.screenshot.Screenshot;
 
 public class ScreenshotThumbnailWidget extends AbstractThumbnailWidget {
@@ -63,9 +68,14 @@ public class ScreenshotThumbnailWidget extends AbstractThumbnailWidget {
 		innerImage.declaredStyle().parentOn(PseudoState.HOVER)
 				.set(StyleProperties.TRANSFORM, Transform.builder().scale(1.04f).build());
 
-		events().addEventListener(EventType.MOUSE_CLICK, event -> {
-			if (onClick != null && event.target() == this)
-				onClick.accept(screenshot);
+		events().addEventListener(EventType.MOUSE_DOWN, event -> {
+			if (event.target() == this && event instanceof MouseButtonEvent mouse && mouse.rightClick()) {
+				if (mouse.leftClick() && onClick != null) {
+					onClick.accept(screenshot);
+				} else if (mouse.rightClick()) {
+					showRightClickMenu(mouse.mouseX(), mouse.mouseY());
+				}
+			}
 		});
 
 		add(innerImage);
@@ -73,6 +83,17 @@ public class ScreenshotThumbnailWidget extends AbstractThumbnailWidget {
 
 	@Override
 	public void showRightClickMenu(double mouseX, double mouseY) {
-		// TODO
+		RightClickMenu.open(root(), (float) mouseX, (float) mouseY, List.of(
+				new RightClickMenu.Item(
+						CommonSprites.COPY_SPRITE,
+						"screenshot_overhaul.copy",
+						() -> CopyScreenshot.copyToClipboardWithToastError(screenshot.file(), null, null)
+				),
+				new RightClickMenu.Item(
+						CommonSprites.DELETE_SPRITE,
+						"screenshot_overhaul.delete",
+						() -> onDeleteRequested.accept(screenshot)
+				)
+		));
 	}
 }

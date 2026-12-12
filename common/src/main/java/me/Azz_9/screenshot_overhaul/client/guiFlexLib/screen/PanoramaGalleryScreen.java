@@ -14,6 +14,7 @@ import org.jspecify.annotations.Nullable;
 
 import java.util.concurrent.CompletableFuture;
 
+import me.Azz_9.flex_lib.client.gui.renderer.ScreenGeometry;
 import me.Azz_9.flex_lib.client.gui.style.Length;
 import me.Azz_9.flex_lib.client.gui.style.Sides;
 import me.Azz_9.flex_lib.client.gui.style.StyleProperties;
@@ -75,9 +76,12 @@ public class PanoramaGalleryScreen extends AbstractSavableScreen {
 	private void refresh(final boolean clearCache) {
 		if (gallery == null) return;
 
-		// the entries are rebuilt: a focused name field would keep the keystrokes while being gone
-		if (focusedElement() instanceof NameWidget) requestFocus(null);
-		gallery.refresh(clearCache);
+		gallery.refresh(clearCache, () -> {
+			// a focused name field whose entry is gone would keep the keystrokes
+			if (focusedElement() instanceof NameWidget name && !ScreenGeometry.isRendered(name)) {
+				requestFocus(null);
+			}
+		});
 	}
 
 	private void onDeleteRequested(final @NonNull Panorama panorama) {

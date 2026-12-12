@@ -1,5 +1,6 @@
 package me.Azz_9.screenshot_overhaul.client.guiFlexLib.components.gallery;
 
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.util.Util;
 
 import org.jetbrains.annotations.NotNull;
@@ -15,6 +16,7 @@ import me.Azz_9.flex_lib.client.gui.components.Div;
 import me.Azz_9.flex_lib.client.gui.components.FlexText;
 import me.Azz_9.flex_lib.client.gui.components.button.FlexCycleButton;
 import me.Azz_9.flex_lib.client.gui.components.button.FlexIconButton;
+import me.Azz_9.flex_lib.client.gui.components.img.LoadingSpinner;
 import me.Azz_9.flex_lib.client.gui.components.inputs.TextInput;
 import me.Azz_9.flex_lib.client.gui.events.EventType;
 import me.Azz_9.flex_lib.client.gui.style.*;
@@ -24,6 +26,7 @@ import me.Azz_9.screenshot_overhaul.client.Colors;
 import me.Azz_9.screenshot_overhaul.client.CommonSprites;
 import me.Azz_9.screenshot_overhaul.client.config.Config;
 import me.Azz_9.screenshot_overhaul.client.config.SavableObject;
+import me.Azz_9.screenshot_overhaul.client.screenshot.ScreenshotList;
 import me.Azz_9.screenshot_overhaul.client.screenshot.ScreenshotManager;
 
 public abstract class ScrollableGallery<T extends AbstractGalleryEntryWidget> extends Div {
@@ -40,6 +43,8 @@ public abstract class ScrollableGallery<T extends AbstractGalleryEntryWidget> ex
 	private final @NotNull FlexIconButton openFolderButton;
 
 	private final @NotNull Div scrollableContent;
+	/** Shown over the gallery when it has no entry. */
+	private final @NotNull Div emptyMessage;
 
 	private final @NotNull List<T> entries = new ArrayList<>();
 
@@ -51,7 +56,8 @@ public abstract class ScrollableGallery<T extends AbstractGalleryEntryWidget> ex
 	protected ScrollableGallery(
 			final @NotNull SavableObject<SortMode> sortConfig,
 			final @NotNull Length minThumbnailWidth,
-			final float aspectRatio
+			final float aspectRatio,
+			final @NotNull String emptyMessageKey
 	) {
 		this.aspectRatio = aspectRatio;
 		this.currentSortMode = sortConfig.getValue();
@@ -60,6 +66,7 @@ public abstract class ScrollableGallery<T extends AbstractGalleryEntryWidget> ex
 				.set(StyleProperties.MIN_HEIGHT, Length.zero())
 				.set(StyleProperties.PADDING, Sides.of(Length.px(PADDING), Length.zero(), Length.px(PADDING), Length.px(PADDING)))
 				.set(StyleProperties.BACKGROUND_COLOR, Colors.BLACK_SEMI_TRANSPARENT)
+				.set(StyleProperties.POSITION, Position.RELATIVE)
 				.set(StyleProperties.DISPLAY, Display.FLEX)
 				.set(StyleProperties.FLEX_DIRECTION, FlexDirection.COLUMN);
 
@@ -119,7 +126,44 @@ public abstract class ScrollableGallery<T extends AbstractGalleryEntryWidget> ex
 				.set(StyleProperties.SCROLLBAR_INSET, new ScrollbarInset(ScrollbarWidth.THIN, PADDING))
 				.set(StyleProperties.SCROLLBAR_WIDTH, ScrollbarWidth.THIN);
 
-		this.addAll(topBar, scrollableContent);
+		emptyMessage = new Div();
+		styleOverlay(emptyMessage);
+		emptyMessage.declaredStyle()
+				.set(StyleProperties.COLOR, Colors.GRAY)
+				.set(StyleProperties.FONT_STYLE, FontStyle.ITALIC)
+				.set(StyleProperties.DISPLAY, Display.NONE);
+		emptyMessage.addText(emptyMessageKey);
+
+		this.addAll(topBar, scrollableContent, emptyMessage, createLoadingOverlay());
+	}
+
+	/** A spinner over the gallery while the screenshots are being read from the disk. */
+	private static @NotNull Div createLoadingOverlay() {
+		Div overlay = new Div() {
+			@Override
+			public void render(final @NotNull GuiGraphicsExtractor graphics, final float opacity) {
+				super.render(graphics, opacity);
+				if (!ScreenshotList.isLoaded()) {
+					LoadingSpinner.SPINNING_SQUARES.render(graphics, contentBox(), opacity);
+				}
+			}
+		};
+		styleOverlay(overlay);
+		return overlay;
+	}
+
+	/** Makes {@code overlay} cover the gallery, center its content and let the pointer through. */
+	private static void styleOverlay(final @NotNull Div overlay) {
+		overlay.declaredStyle()
+				.set(StyleProperties.POSITION, Position.ABSOLUTE)
+				.set(StyleProperties.TOP, Length.zero())
+				.set(StyleProperties.RIGHT, Length.zero())
+				.set(StyleProperties.BOTTOM, Length.zero())
+				.set(StyleProperties.LEFT, Length.zero())
+				.set(StyleProperties.DISPLAY, Display.FLEX)
+				.set(StyleProperties.JUSTIFY_CONTENT, JustifyContent.CENTER)
+				.set(StyleProperties.ALIGN_ITEMS, AlignItems.CENTER)
+				.set(StyleProperties.POINTER_EVENTS, false);
 	}
 
 	public float getAspectRatio() {
@@ -232,6 +276,9 @@ public abstract class ScrollableGallery<T extends AbstractGalleryEntryWidget> ex
 	 * before the first visible entry of each group (day, world or server depending on the sort mode).
 	 */
 	private void rebuildContent() {
+		emptyMessage.declaredStyle()
+				.set(StyleProperties.DISPLAY, entries.isEmpty() ? Display.FLEX : Display.NONE);
+
 		scrollableContent.removeAll();
 
 		String lastLabel = null;

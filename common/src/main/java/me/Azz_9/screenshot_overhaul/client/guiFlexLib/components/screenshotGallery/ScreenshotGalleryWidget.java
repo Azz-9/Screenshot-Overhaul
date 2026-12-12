@@ -4,19 +4,24 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.Consumer;
 
 import me.Azz_9.flex_lib.FlexLibCommon;
+import me.Azz_9.flex_lib.client.cache.LRUFlexTextureCache;
 import me.Azz_9.flex_lib.client.gui.components.button.FlexIconButton;
 import me.Azz_9.flex_lib.client.gui.events.EventType;
 import me.Azz_9.flex_lib.client.gui.screens.FlexScreen;
 import me.Azz_9.flex_lib.client.gui.style.Length;
+import me.Azz_9.screenshot_overhaul.ScreenshotLogger;
 import me.Azz_9.screenshot_overhaul.client.CommonSprites;
 import me.Azz_9.screenshot_overhaul.client.config.Config;
 import me.Azz_9.screenshot_overhaul.client.guiFlexLib.components.gallery.ScrollableGallery;
 import me.Azz_9.screenshot_overhaul.client.guiFlexLib.components.screenshotGallery.content.ScreenshotEntryWidget;
+import me.Azz_9.screenshot_overhaul.client.guiFlexLib.components.screenshotGallery.content.ScreenshotThumbnailWidget;
 import me.Azz_9.screenshot_overhaul.client.screenshot.Screenshot;
 import me.Azz_9.screenshot_overhaul.client.screenshot.ScreenshotList;
 
@@ -37,7 +42,8 @@ public class ScreenshotGalleryWidget extends ScrollableGallery<ScreenshotEntryWi
 			@NotNull Consumer<Screenshot> onDeleteRequested,
 			@NotNull Class<T> screenClass
 	) {
-		super(Config.getInstance().screenshotSortOrder, Length.px(140), 16f / 9f);
+		super(Config.getInstance().screenshotSortOrder, Length.px(140), 16f / 9f,
+				"screenshot_overhaul.gallery_widget.no_screenshot");
 		this.onEntriesChanged = onEntriesChanged;
 		this.onThumbnailClicked = onThumbnailClicked;
 		this.onDeleteRequested = onDeleteRequested;
@@ -51,13 +57,49 @@ public class ScreenshotGalleryWidget extends ScrollableGallery<ScreenshotEntryWi
 		ScreenshotList.whenScreenshotsLoaded((screenshots -> {
 			// make sure the player didn't leave the screen before building entries
 			if (FlexLibCommon.isInFlexScreenClass(screenClass)) {
-				batchUpdate(() -> {
-					buildEntries(screenshots);
-					searchAndFilter(getSearchBar().getValue(), getFilterButton().getValue());
-					sortEntries(getSortButton().getValue());
-				});
+				rebuild(screenshots);
 			}
 		}));
+	}
+
+	// refresh
+
+	/**
+	 * Reads the screenshots from the disk again. The entries with pending edits are kept as they are.
+	 *
+	 * @param clearCache        whether the images are loaded again too
+	 * @param onRefreshComplete called once the gallery shows the new content
+	 */
+	public void refresh(final boolean clearCache, final @Nullable Runnable onRefreshComplete) {
+		if (!refreshing.compareAndSet(false, true)) return;
+
+		ScreenshotLogger.info("Refreshing screenshot gallery entries");
+
+		ScreenshotList.reloadAsync();
+		ScreenshotList.whenScreenshotsLoaded(screenshots -> {
+			if (clearCache) {
+				LRUFlexTextureCache.clearCache(ScreenshotThumbnailWidget.MAX_THUMBNAIL_IMAGE_WIDTH);
+				LRUFlexTextureCache.clearCache(FullViewWidget.MAX_TEXTURE_SIDE_SIZE);
+			}
+			rebuild(screenshots);
+			refreshing.set(false);
+			if (onRefreshComplete != null) onRefreshComplete.run();
+		});
+	}
+
+	private void rebuild(final @NotNull List<Screenshot> screenshots) {
+		batchUpdate(() -> {
+			buildEntries(screenshots);
+			searchAndFilter(getSearchBar().getValue(), getFilterButton().getValue());
+			sortEntries(getSortButton().getValue());
+		});
+		if (onEntriesChanged != null) onEntriesChanged.accept(getEntries());
+	}
+
+	/** The screenshot held by the entry of the same file as {@code screenshot}, or null if there is none. */
+	public @Nullable Screenshot find(final @NotNull Screenshot screenshot) {
+		int index = indexOf(screenshot);
+		return index < 0 ? null : getEntries().get(index).getScreenshot();
 	}
 
 	/** The screenshot before {@code screenshot} among those shown in the gallery (not hidden by the search or the filter). */
@@ -106,6 +148,9 @@ public class ScreenshotGalleryWidget extends ScrollableGallery<ScreenshotEntryWi
 
 	/** Puts back an entry taken out by {@link #removeEntry}, keeping its pending edits, at its place in the order. */
 	public void restoreEntry(final @NotNull ScreenshotEntryWidget entry) {
+		// a refresh may already have put the screenshot back
+		if (indexOf(entry.getScreenshot()) >= 0) return;
+
 		batchUpdate(() -> {
 			addEntry(entry);
 			searchAndFilter(getSearchBar().getValue(), getFilterButton().getValue());
@@ -125,8 +170,20 @@ public class ScreenshotGalleryWidget extends ScrollableGallery<ScreenshotEntryWi
 	}
 
 	private void buildEntries(@NotNull List<Screenshot> screenshots) {
+		Map<Screenshot, ScreenshotEntryWidget> previousEntries = new HashMap<>();
+		for (ScreenshotEntryWidget entry : getEntries()) {
+			previousEntries.put(entry.getScreenshot(), entry);
+		}
+
 		List<ScreenshotEntryWidget> newEntries = new ArrayList<>();
 		for (Screenshot screenshot : screenshots) {
+			// reusing an entry keeps its pending edits, and its thumbnail does not fade in again
+			ScreenshotEntryWidget previous = previousEntries.get(screenshot);
+			if (previous != null && (previous.hasChanged()
+					|| previous.getScreenshot().getMetadata().equals(screenshot.getMetadata()))) {
+				newEntries.add(previous);
+				continue;
+			}
 			newEntries.add(new ScreenshotEntryWidget(
 					getAspectRatio(),
 					screenshot,
@@ -135,6 +192,5 @@ public class ScreenshotGalleryWidget extends ScrollableGallery<ScreenshotEntryWi
 			));
 		}
 		setEntries(newEntries);
-		if (onEntriesChanged != null) onEntriesChanged.accept(getEntries());
 	}
 }

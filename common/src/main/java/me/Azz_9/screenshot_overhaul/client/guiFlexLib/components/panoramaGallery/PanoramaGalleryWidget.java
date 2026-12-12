@@ -1,32 +1,29 @@
 package me.Azz_9.screenshot_overhaul.client.guiFlexLib.components.panoramaGallery;
 
-import net.minecraft.client.gui.GuiGraphicsExtractor;
-
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.Consumer;
 
 import me.Azz_9.flex_lib.FlexLibCommon;
-import me.Azz_9.flex_lib.client.gui.components.Div;
 import me.Azz_9.flex_lib.client.gui.components.button.FlexButton;
-import me.Azz_9.flex_lib.client.gui.components.img.LoadingSpinner;
 import me.Azz_9.flex_lib.client.gui.events.EventType;
 import me.Azz_9.flex_lib.client.gui.screens.FlexScreen;
 import me.Azz_9.flex_lib.client.gui.style.Dimension;
 import me.Azz_9.flex_lib.client.gui.style.Length;
 import me.Azz_9.flex_lib.client.gui.style.StyleProperties;
-import me.Azz_9.flex_lib.client.gui.style.properties.*;
 import me.Azz_9.screenshot_overhaul.ScreenshotLogger;
-import me.Azz_9.screenshot_overhaul.client.Colors;
 import me.Azz_9.screenshot_overhaul.client.cache.PanoramaTextureCache;
 import me.Azz_9.screenshot_overhaul.client.config.Config;
 import me.Azz_9.screenshot_overhaul.client.guiFlexLib.components.gallery.ScrollableGallery;
 import me.Azz_9.screenshot_overhaul.client.guiFlexLib.components.panoramaGallery.content.PanoramaEntryWidget;
 import me.Azz_9.screenshot_overhaul.client.panorama.Panorama;
+import me.Azz_9.screenshot_overhaul.client.screenshot.Screenshot;
 import me.Azz_9.screenshot_overhaul.client.screenshot.ScreenshotList;
 
 public class PanoramaGalleryWidget extends ScrollableGallery<PanoramaEntryWidget> {
@@ -38,9 +35,6 @@ public class PanoramaGalleryWidget extends ScrollableGallery<PanoramaEntryWidget
 	private final @Nullable Consumer<Panorama> onThumbnailClicked;
 	private final @NotNull Consumer<Panorama> onDeleteRequested;
 
-	/** Shown over the gallery when it has no entry. */
-	private final @NotNull Div emptyMessage;
-
 	private final @NotNull AtomicBoolean refreshing = new AtomicBoolean(false);
 
 	public <T extends FlexScreen> PanoramaGalleryWidget(
@@ -50,7 +44,8 @@ public class PanoramaGalleryWidget extends ScrollableGallery<PanoramaEntryWidget
 			final @Nullable Runnable onResetToDefault,
 			final @NotNull Class<T> screenClass
 	) {
-		super(Config.getInstance().panoramaSortOrder, Length.px(MIN_THUMBNAIL_WIDTH), 1f);
+		super(Config.getInstance().panoramaSortOrder, Length.px(MIN_THUMBNAIL_WIDTH), 1f,
+				"screenshot_overhaul.gallery_widget.no_panorama");
 		this.onEntriesChanged = onEntriesChanged;
 		this.onThumbnailClicked = onThumbnailClicked;
 		this.onDeleteRequested = onDeleteRequested;
@@ -58,19 +53,6 @@ public class PanoramaGalleryWidget extends ScrollableGallery<PanoramaEntryWidget
 		if (onResetToDefault != null) {
 			addResetButton(onResetToDefault);
 		}
-
-		declaredStyle()
-				.set(StyleProperties.POSITION, Position.RELATIVE);
-
-		emptyMessage = createOverlay();
-		emptyMessage.declaredStyle()
-				.set(StyleProperties.COLOR, Colors.GRAY)
-				.set(StyleProperties.FONT_STYLE, FontStyle.ITALIC)
-				.set(StyleProperties.DISPLAY, Display.NONE);
-		emptyMessage.addText("screenshot_overhaul.gallery_widget.no_panorama");
-
-		add(emptyMessage);
-		add(createLoadingOverlay());
 
 		ScreenshotList.whenPanoramasLoaded(panoramas -> {
 			// make sure the player didn't leave the screen before building entries
@@ -94,40 +76,6 @@ public class PanoramaGalleryWidget extends ScrollableGallery<PanoramaEntryWidget
 				.set(StyleProperties.MARGIN_LEFT, Length.zero());
 
 		getTopBar().add(getTopBar().children().indexOf(getOpenFolderButton()), resetButton);
-	}
-
-	/** A box covering the gallery, centering its content and letting the pointer through. */
-	private static @NotNull Div createOverlay() {
-		Div overlay = new Div();
-		styleOverlay(overlay);
-		return overlay;
-	}
-
-	private static @NotNull Div createLoadingOverlay() {
-		Div overlay = new Div() {
-			@Override
-			public void render(final @NotNull GuiGraphicsExtractor graphics, final float opacity) {
-				super.render(graphics, opacity);
-				if (!ScreenshotList.isLoaded()) {
-					LoadingSpinner.SPINNING_SQUARES.render(graphics, contentBox(), opacity);
-				}
-			}
-		};
-		styleOverlay(overlay);
-		return overlay;
-	}
-
-	private static void styleOverlay(final @NotNull Div overlay) {
-		overlay.declaredStyle()
-				.set(StyleProperties.POSITION, Position.ABSOLUTE)
-				.set(StyleProperties.TOP, Length.zero())
-				.set(StyleProperties.RIGHT, Length.zero())
-				.set(StyleProperties.BOTTOM, Length.zero())
-				.set(StyleProperties.LEFT, Length.zero())
-				.set(StyleProperties.DISPLAY, Display.FLEX)
-				.set(StyleProperties.JUSTIFY_CONTENT, JustifyContent.CENTER)
-				.set(StyleProperties.ALIGN_ITEMS, AlignItems.CENTER)
-				.set(StyleProperties.POINTER_EVENTS, false);
 	}
 
 	/** Index of the entry of {@code panorama}, or -1. */
@@ -169,7 +117,13 @@ public class PanoramaGalleryWidget extends ScrollableGallery<PanoramaEntryWidget
 
 	// refresh
 
-	public void refresh(final boolean clearCache) {
+	/**
+	 * Reads the panoramas from the disk again. The entries with pending edits are kept as they are.
+	 *
+	 * @param clearCache        whether the preview textures are loaded again too
+	 * @param onRefreshComplete called once the gallery shows the new content
+	 */
+	public void refresh(final boolean clearCache, final @Nullable Runnable onRefreshComplete) {
 		if (!refreshing.compareAndSet(false, true)) return;
 
 		ScreenshotLogger.info("Refreshing panorama gallery entries");
@@ -179,6 +133,7 @@ public class PanoramaGalleryWidget extends ScrollableGallery<PanoramaEntryWidget
 			if (clearCache) PanoramaTextureCache.clearCache();
 			rebuild(panoramas);
 			refreshing.set(false);
+			if (onRefreshComplete != null) onRefreshComplete.run();
 		});
 	}
 
@@ -192,18 +147,34 @@ public class PanoramaGalleryWidget extends ScrollableGallery<PanoramaEntryWidget
 	}
 
 	private void buildEntries(final @NotNull List<Panorama> panoramas) {
+		// panoramas are equal when they have the same id, folder and face files
+		Map<Panorama, PanoramaEntryWidget> previousEntries = new HashMap<>();
+		for (PanoramaEntryWidget entry : getEntries()) {
+			previousEntries.put(entry.getPanorama(), entry);
+		}
+
 		List<PanoramaEntryWidget> newEntries = new ArrayList<>();
 		for (Panorama panorama : panoramas) {
 			// an incomplete panorama can neither be previewed nor used
 			if (!panorama.isComplete()) continue;
+
+			// reusing an entry keeps its pending rename and the angle of its preview
+			PanoramaEntryWidget previous = previousEntries.get(panorama);
+			if (previous != null && (previous.hasChanged() || haveSameMetadata(previous.getPanorama(), panorama))) {
+				newEntries.add(previous);
+				continue;
+			}
 			newEntries.add(new PanoramaEntryWidget(panorama, onThumbnailClicked, onDeleteRequested));
 		}
 		setEntries(newEntries);
 	}
 
+	private static boolean haveSameMetadata(final @NotNull Panorama first, final @NotNull Panorama second) {
+		return first.presentFaces().stream().map(Screenshot::getMetadata).toList()
+				.equals(second.presentFaces().stream().map(Screenshot::getMetadata).toList());
+	}
+
 	private void onEntriesUpdated() {
-		emptyMessage.declaredStyle()
-				.set(StyleProperties.DISPLAY, getEntries().isEmpty() ? Display.FLEX : Display.NONE);
 		if (onEntriesChanged != null) onEntriesChanged.accept(getEntries());
 	}
 }

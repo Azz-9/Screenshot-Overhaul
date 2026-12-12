@@ -2,6 +2,8 @@ package me.Azz_9.screenshot_overhaul.client.guiFlexLib.screen;
 
 import static me.Azz_9.screenshot_overhaul.CommonClass.MINECRAFT;
 
+import com.mojang.blaze3d.platform.InputConstants;
+
 import net.minecraft.client.gui.components.toasts.SystemToast;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
@@ -14,17 +16,21 @@ import java.util.concurrent.CompletableFuture;
 
 import me.Azz_9.flex_lib.client.gui.components.button.FlexButton;
 import me.Azz_9.flex_lib.client.gui.events.EventType;
+import me.Azz_9.flex_lib.client.gui.renderer.ScreenGeometry;
 import me.Azz_9.flex_lib.client.gui.style.Length;
 import me.Azz_9.flex_lib.client.gui.style.Sides;
 import me.Azz_9.flex_lib.client.gui.style.StyleProperties;
 import me.Azz_9.flex_lib.client.gui.style.properties.Display;
 import me.Azz_9.flex_lib.client.gui.style.properties.FlexDirection;
 import me.Azz_9.screenshot_overhaul.client.gui.components.toasts.CustomToastId;
+import me.Azz_9.screenshot_overhaul.client.guiFlexLib.components.gallery.content.NameWidget;
+import me.Azz_9.screenshot_overhaul.client.guiFlexLib.components.rightClickMenu.RightClickMenu;
 import me.Azz_9.screenshot_overhaul.client.guiFlexLib.components.screenshotGallery.FullViewWidget;
 import me.Azz_9.screenshot_overhaul.client.guiFlexLib.components.screenshotGallery.ScreenshotGalleryWidget;
 import me.Azz_9.screenshot_overhaul.client.guiFlexLib.components.screenshotGallery.content.ScreenshotEntryWidget;
 import me.Azz_9.screenshot_overhaul.client.screenshot.DeleteScreenshot;
 import me.Azz_9.screenshot_overhaul.client.screenshot.Screenshot;
+import me.Azz_9.screenshot_overhaul.client.screenshot.ScreenshotList;
 import me.Azz_9.screenshot_overhaul.client.screenshot.ScreenshotManager;
 
 public class ScreenshotGalleryScreen extends AbstractSavableScreen {
@@ -66,6 +72,57 @@ public class ScreenshotGalleryScreen extends AbstractSavableScreen {
 
 		root().addAll(panoramasButton, gallery);
 		super.onInit();
+
+		// onInit starts from an empty root
+		fullView = null;
+		ScreenshotList.setOnChangeListener(_ -> refresh(false));
+	}
+
+	@Override
+	public void removed() {
+		// the listener is global: a closed screen must not keep refreshing
+		ScreenshotList.setOnChangeListener(_ -> {
+		});
+		super.removed();
+	}
+
+	private void refresh(final boolean clearCache) {
+		if (gallery == null) return;
+
+		// the neighbours are found before the screenshot of the full view goes away
+		Screenshot current = fullView != null ? fullView.getCurrentScreenshot() : null;
+		Screenshot next = current != null ? gallery.getNextVisibleScreenshot(current) : null;
+		Screenshot previous = current != null ? gallery.getPreviousVisibleScreenshot(current) : null;
+
+		gallery.refresh(clearCache, () -> {
+			// a focused name field whose entry is gone would keep the keystrokes
+			if (focusedElement() instanceof NameWidget name && !ScreenGeometry.isRendered(name)) {
+				requestFocus(null);
+			}
+			if (current != null) refreshFullView(current, next, previous);
+		});
+	}
+
+	/** Makes the full view follow the refreshed gallery: {@code current} was shown before the refresh. */
+	private void refreshFullView(
+			final @NonNull Screenshot current,
+			final @Nullable Screenshot next,
+			final @Nullable Screenshot previous
+	) {
+		if (gallery == null || fullView == null) return;
+
+		Screenshot shown = gallery.find(current);
+		if (shown == null && next != null) shown = gallery.find(next);
+		if (shown == null && previous != null) shown = gallery.find(previous);
+
+		if (shown == null || !shown.file().exists()) {
+			closeFullView();
+		} else if (shown != fullView.getCurrentScreenshot()) {
+			// the metadata panel must edit the object of the entry, else its edits are not saved
+			fullView.show(shown);
+		} else {
+			fullView.refreshNavButtons();
+		}
 	}
 
 	// full view
@@ -137,9 +194,16 @@ public class ScreenshotGalleryScreen extends AbstractSavableScreen {
 		});
 	}
 
-	// Escape never reaches the elements (FlexScreen closes the screen first), so the full view gets it here
+	// Escape never reaches the elements (FlexScreen closes the screen first), so the menu and the full view get it here
 	@Override
 	public boolean keyPressed(final @NonNull KeyEvent event) {
+		if (event.isEscape() && RightClickMenu.closeIn(root())) {
+			return true;
+		}
+		if (event.key() == InputConstants.KEY_F5 && fullView == null && !isUnsavedOverlayShown()) {
+			refresh(true);
+			return true;
+		}
 		if (fullView != null && event.isEscape()) {
 			fullView.handleEscape();
 			return true;

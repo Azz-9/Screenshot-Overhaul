@@ -51,7 +51,7 @@ public class FullViewWidget extends Div {
 	private static final int METADATA_PANEL_WIDTH = 200;
 
 	/** Largest side of the displayed texture; the preloaded neighbours use the same size, so they share the image's cache entry. */
-	private static final int MAX_TEXTURE_SIDE_SIZE = 1920;
+	public static final int MAX_TEXTURE_SIDE_SIZE = 1920;
 	private static final long COPY_RESET_DELAY_MS = 5000;
 
 	// children

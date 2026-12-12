@@ -75,8 +75,7 @@ public class RightClickMenu extends Div {
 	}
 
 	private @NotNull Div createItem(final @NotNull Item item, final int iconPadding) {
-		FlexClickableDiv button = new FlexClickableDiv() {
-		};
+		FlexClickableDiv button = new FlexClickableDiv();
 		button.declaredStyle()
 				.set(StyleProperties.HEIGHT, Length.px(ITEM_HEIGHT))
 				.set(StyleProperties.DISPLAY, Display.FLEX)
