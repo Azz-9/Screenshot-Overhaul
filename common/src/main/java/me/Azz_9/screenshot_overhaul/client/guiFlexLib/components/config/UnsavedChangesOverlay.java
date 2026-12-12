@@ -18,12 +18,6 @@ public class UnsavedChangesOverlay extends Div {
 	private static final int BUTTON_WIDTH = 120;
 	private static final int BUTTON_GAP = 8;
 
-	private final @NonNull Runnable onCancel;
-	private final @NonNull Runnable onDiscardAndQuit;
-
-	private final @NonNull FlexButton cancelButton;
-	private final @NonNull FlexButton discardButton;
-
 	/**
 	 * @param onCancel called when the user dismisses the overlay
 	 * @param onDiscardAndQuit called when the user confirms quitting without saving
@@ -32,8 +26,19 @@ public class UnsavedChangesOverlay extends Div {
 			@NonNull Runnable onCancel,
 			@NonNull Runnable onDiscardAndQuit
 	) {
+		declaredStyle()
+				.set(StyleProperties.POSITION, Position.FIXED)
+				.set(StyleProperties.TOP, Length.zero())
+				.set(StyleProperties.RIGHT, Length.zero())
+				.set(StyleProperties.BOTTOM, Length.zero())
+				.set(StyleProperties.LEFT, Length.zero())
+				.set(StyleProperties.Z_INDEX, 1000);
+
 		Div overlay = new Div();
-		overlay.events().addEventListener(EventType.MOUSE_CLICK, _ -> onCancel.run());
+		overlay.events().addEventListener(EventType.MOUSE_CLICK, event -> {
+			// the clicks inside the popup bubble up to here
+			if (event.target() == overlay) onCancel.run();
+		});
 		overlay.declaredStyle()
 				.set(StyleProperties.POSITION, Position.ABSOLUTE)
 				.set(StyleProperties.WIDTH, Length.percent(100))
@@ -61,7 +66,7 @@ public class UnsavedChangesOverlay extends Div {
 				.set(StyleProperties.TEXT_ALIGN, TextAlign.CENTER);
 
 		Div body = new Div();
-		body.addText("screenshot_overhaul.settings.unsaved.title");
+		body.addText("screenshot_overhaul.settings.unsaved.body");
 		body.declaredStyle()
 				.set(StyleProperties.COLOR, Colors.LIGHT_GRAY)
 				.set(StyleProperties.FLEX_GROW, 1f);
@@ -72,13 +77,13 @@ public class UnsavedChangesOverlay extends Div {
 				.set(StyleProperties.JUSTIFY_CONTENT, JustifyContent.CENTER)
 				.set(StyleProperties.GAP, Length.px(BUTTON_GAP));
 
-		cancelButton = new FlexButton();
+		FlexButton cancelButton = new FlexButton();
 		cancelButton.addText("screenshot_overhaul.settings.unsaved.cancel");
 		cancelButton.events().addEventListener(EventType.MOUSE_CLICK, _ -> onCancel.run());
 		cancelButton.declaredStyle()
 				.set(StyleProperties.WIDTH, Length.px(BUTTON_WIDTH));
 
-		discardButton = new FlexButton();
+		FlexButton discardButton = new FlexButton();
 		discardButton.addText("screenshot_overhaul.settings.unsaved.discard");
 		discardButton.events().addEventListener(EventType.MOUSE_CLICK, _ -> onDiscardAndQuit.run());
 		discardButton.declaredStyle()
@@ -86,11 +91,10 @@ public class UnsavedChangesOverlay extends Div {
 
 		buttonsRow.addAll(cancelButton, discardButton);
 
-		popup.add(title);
+		popup.addAll(title, body, buttonsRow);
 
 		overlay.add(popup);
+		add(overlay);
 
-		this.onCancel = onCancel;
-		this.onDiscardAndQuit = onDiscardAndQuit;
 	}
 }

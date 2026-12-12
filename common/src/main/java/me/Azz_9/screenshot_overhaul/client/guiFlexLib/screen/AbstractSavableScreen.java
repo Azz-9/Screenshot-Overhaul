@@ -1,5 +1,6 @@
 package me.Azz_9.screenshot_overhaul.client.guiFlexLib.screen;
 
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 
@@ -55,7 +56,6 @@ public abstract class AbstractSavableScreen extends FlexScreen {
 
 	private final @NonNull Set<TrackableChanges> trackedItems = Collections.newSetFromMap(new IdentityHashMap<>());
 
-	private @Nullable Div bottomBar;
 	private @Nullable FlexButton saveButton;
 	private @Nullable FlexButton cancelButton;
 
@@ -65,7 +65,7 @@ public abstract class AbstractSavableScreen extends FlexScreen {
 		super(title, parent);
 	}
 
-	public AbstractSavableScreen(@NonNull Component title) {
+	protected AbstractSavableScreen(@NonNull Component title) {
 		super(title);
 	}
 
@@ -74,7 +74,7 @@ public abstract class AbstractSavableScreen extends FlexScreen {
 
 	@Override
 	protected void onInit() {
-		bottomBar = new Div();
+		Div bottomBar = new Div();
 		bottomBar.declaredStyle()
 				.set(StyleProperties.HEIGHT, Length.px(BOTTOM_BAR_HEIGHT))
 				.set(StyleProperties.WIDTH, Length.percent(100))
@@ -101,6 +101,13 @@ public abstract class AbstractSavableScreen extends FlexScreen {
 		bottomBar.addAll(cancelButton, saveButton);
 
 		root().addAll(bottomBar);
+	}
+
+	@Override
+	public void extractRenderState(@NonNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
+		// the tracked items change as the user edits them
+		if (saveButton != null) saveButton.setDisabled(!canSave());
+		super.extractRenderState(graphics, mouseX, mouseY, delta);
 	}
 
 	// Close guard
@@ -181,18 +188,34 @@ public abstract class AbstractSavableScreen extends FlexScreen {
 	}
 
 	private synchronized void showUnsavedOverlay() {
-		root().add(unsavedOverlay = new UnsavedChangesOverlay(
-				() -> hideUnsavedOverlay(),
+		// closing again (Escape) while the overlay is shown dismisses it
+		if (hideUnsavedOverlay()) return;
+
+		// the fields under the overlay must not keep receiving the keystrokes
+		requestFocus(null);
+
+		unsavedOverlay = new UnsavedChangesOverlay(
+				this::hideUnsavedOverlay,
 				() -> {
-			trackedItems.forEach(TrackableChanges::revertChanges);
+					trackedItems.forEach(TrackableChanges::revertChanges);
 					hideUnsavedOverlay();
-			super.onClose();
-				}));
+					super.onClose();
+				}
+		);
+		root().add(unsavedOverlay);
 	}
 
-	private synchronized void hideUnsavedOverlay() {
-		root().remove(unsavedOverlay);
-		unsavedOverlay = null;
+	private synchronized boolean hideUnsavedOverlay() {
+		if (unsavedOverlay != null) {
+			root().remove(unsavedOverlay);
+			unsavedOverlay = null;
+			return true;
+		}
+		return false;
+	}
+
+	protected boolean isUnsavedOverlayShown() {
+		return unsavedOverlay != null;
 	}
 
 	/**

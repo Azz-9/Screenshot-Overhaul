@@ -37,6 +37,7 @@ public abstract class ScrollableGallery<T extends AbstractGalleryEntryWidget> ex
 	private final @NotNull TextInput searchBar;
 	private final @NotNull FlexCycleButton<FilterMode> filterButton;
 	private final @NotNull FlexCycleButton<SortMode> sortButton;
+	private final @NotNull FlexIconButton openFolderButton;
 
 	private final @NotNull Div scrollableContent;
 
@@ -97,13 +98,13 @@ public abstract class ScrollableGallery<T extends AbstractGalleryEntryWidget> ex
 				.set(StyleProperties.WIDTH, Length.px(120))
 				.set(StyleProperties.HEIGHT, Length.px(20));
 
-		FlexIconButton openFolderBtn = FlexIconButton.basic20x20(CommonSprites.FOLDER_SPRITE);
-		openFolderBtn.events().addEventListener(EventType.MOUSE_DOWN, _ ->
+		openFolderButton = FlexIconButton.basic20x20(CommonSprites.FOLDER_SPRITE);
+		openFolderButton.events().addEventListener(EventType.MOUSE_DOWN, _ ->
 				Util.getPlatform().openPath(Config.getInstance().getAbsoluteScreenshotsDir()));
-		openFolderBtn.declaredStyle()
+		openFolderButton.declaredStyle()
 				.set(StyleProperties.MARGIN_LEFT, Dimension.auto());
 
-		topBar.addAll(searchBar, filterButton, sortButton, openFolderBtn);
+		topBar.addAll(searchBar, filterButton, sortButton, openFolderButton);
 
 		scrollableContent = new Div();
 		scrollableContent.declaredStyle()
@@ -139,6 +140,10 @@ public abstract class ScrollableGallery<T extends AbstractGalleryEntryWidget> ex
 
 	public @NotNull FlexCycleButton<SortMode> getSortButton() {
 		return sortButton;
+	}
+
+	public @NotNull FlexIconButton getOpenFolderButton() {
+		return openFolderButton;
 	}
 
 	protected void setEntries(final @NotNull List<T> newEntries) {

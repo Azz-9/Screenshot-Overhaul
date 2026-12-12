@@ -29,6 +29,8 @@ import me.Azz_9.screenshot_overhaul.client.screenshot.ScreenshotManager;
 
 public class ScreenshotGalleryScreen extends AbstractSavableScreen {
 
+	private static final int MARGIN = 10;
+
 	private @Nullable ScreenshotGalleryWidget gallery;
 	/** The full view overlay while a screenshot is open, null otherwise. It lives in the root only while open. */
 	private @Nullable FullViewWidget fullView;
@@ -45,21 +47,21 @@ public class ScreenshotGalleryScreen extends AbstractSavableScreen {
 
 		FlexButton panoramasButton = new FlexButton();
 		panoramasButton.addText("screenshot_overhaul.options.panoramas");
-		panoramasButton.events().addEventListener(EventType.MOUSE_DOWN, _ -> System.out.println("panorama"));
+		panoramasButton.events().addEventListener(EventType.MOUSE_DOWN, _ ->
+				MINECRAFT.gui.setScreen(new PanoramaGalleryScreen(this)));
 		panoramasButton.declaredStyle()
 				.set(StyleProperties.WIDTH, Length.px(160))
 				.set(StyleProperties.HEIGHT, Length.px(20))
-				.set(StyleProperties.MARGIN, Sides.of(Length.px(5), Length.zero()))
-				.set(StyleProperties.MARGIN_LEFT, Length.px(10));
+				.set(StyleProperties.MARGIN, Sides.of(Length.px(MARGIN / 2.0f), Length.zero()))
+				.set(StyleProperties.MARGIN_LEFT, Length.px(MARGIN));
 
 		gallery = new ScreenshotGalleryWidget(
-				screenshotEntryWidgets -> {
-				},
+				this::setTrackedItems,
 				this::openFullView,
 				this::onDeleteRequested,
 				getClass());
 		gallery.declaredStyle()
-				.set(StyleProperties.MARGIN, Sides.of(Length.zero(), Length.px(10)))
+				.set(StyleProperties.MARGIN, Sides.of(Length.zero(), Length.px(MARGIN)))
 				.set(StyleProperties.FLEX_GROW, 1f);
 
 		root().addAll(panoramasButton, gallery);
@@ -143,6 +145,13 @@ public class ScreenshotGalleryScreen extends AbstractSavableScreen {
 			return true;
 		}
 		return super.keyPressed(event);
+	}
+
+	@Override
+	protected synchronized void onSave() {
+		super.onSave();
+		// "Save and quit" does not go through onClose(): the renamed paths must be written here
+		ScreenshotManager.save();
 	}
 
 	@Override
