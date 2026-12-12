@@ -20,7 +20,6 @@ import me.Azz_9.flex_lib.client.gui.style.StyleProperties;
 import me.Azz_9.flex_lib.client.gui.style.properties.Display;
 import me.Azz_9.flex_lib.client.gui.style.properties.FlexDirection;
 import me.Azz_9.screenshot_overhaul.client.gui.components.toasts.CustomToastId;
-import me.Azz_9.screenshot_overhaul.client.gui.screen.PanoramaGalleryScreen;
 import me.Azz_9.screenshot_overhaul.client.guiFlexLib.components.screenshotGallery.FullViewWidget;
 import me.Azz_9.screenshot_overhaul.client.guiFlexLib.components.screenshotGallery.ScreenshotGalleryWidget;
 import me.Azz_9.screenshot_overhaul.client.guiFlexLib.components.screenshotGallery.content.ScreenshotEntryWidget;
@@ -46,8 +45,7 @@ public class ScreenshotGalleryScreen extends AbstractSavableScreen {
 
 		FlexButton panoramasButton = new FlexButton();
 		panoramasButton.addText("screenshot_overhaul.options.panoramas");
-		panoramasButton.events().addEventListener(EventType.MOUSE_DOWN, _ ->
-				MINECRAFT.gui.setScreen(new PanoramaGalleryScreen(Component.empty(), this)));
+		panoramasButton.events().addEventListener(EventType.MOUSE_DOWN, _ -> System.out.println("panorama"));
 		panoramasButton.declaredStyle()
 				.set(StyleProperties.WIDTH, Length.px(160))
 				.set(StyleProperties.HEIGHT, Length.px(20))

@@ -58,12 +58,13 @@ public class ScreenshotThumbnailWidget extends AbstractThumbnailWidget {
 				.set(StyleProperties.WIDTH, Length.percent(100))
 				.set(StyleProperties.HEIGHT, Length.percent(100))
 				.set(StyleProperties.OBJECT_FIT, ObjectFit.COVER)
+				.set(StyleProperties.POINTER_EVENTS, false)
 				.transition(new Transition<>(StyleProperties.TRANSFORM, 200));
 		innerImage.declaredStyle().parentOn(PseudoState.HOVER)
 				.set(StyleProperties.TRANSFORM, Transform.builder().scale(1.04f).build());
 
-		events().addEventListener(EventType.MOUSE_CLICK, _ -> {
-			if (onClick != null)
+		events().addEventListener(EventType.MOUSE_CLICK, event -> {
+			if (onClick != null && event.target() == this)
 				onClick.accept(screenshot);
 		});
 

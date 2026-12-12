@@ -17,10 +17,7 @@ import me.Azz_9.flex_lib.client.gui.components.button.FlexCycleButton;
 import me.Azz_9.flex_lib.client.gui.components.button.FlexIconButton;
 import me.Azz_9.flex_lib.client.gui.components.inputs.TextInput;
 import me.Azz_9.flex_lib.client.gui.events.EventType;
-import me.Azz_9.flex_lib.client.gui.style.Dimension;
-import me.Azz_9.flex_lib.client.gui.style.Length;
-import me.Azz_9.flex_lib.client.gui.style.Sides;
-import me.Azz_9.flex_lib.client.gui.style.StyleProperties;
+import me.Azz_9.flex_lib.client.gui.style.*;
 import me.Azz_9.flex_lib.client.gui.style.grid.*;
 import me.Azz_9.flex_lib.client.gui.style.properties.*;
 import me.Azz_9.screenshot_overhaul.client.Colors;
@@ -30,6 +27,9 @@ import me.Azz_9.screenshot_overhaul.client.config.SavableObject;
 import me.Azz_9.screenshot_overhaul.client.screenshot.ScreenshotManager;
 
 public abstract class ScrollableGallery<T extends AbstractGalleryEntryWidget> extends Div {
+
+	private static final int PADDING = 10;
+	private static final int GRID_GAP = 14;
 
 	private final float aspectRatio;
 
@@ -57,7 +57,7 @@ public abstract class ScrollableGallery<T extends AbstractGalleryEntryWidget> ex
 
 		declaredStyle()
 				.set(StyleProperties.MIN_HEIGHT, Length.zero())
-				.set(StyleProperties.PADDING, Sides.of(Length.px(10), Length.zero(), Length.px(10), Length.px(10)))
+				.set(StyleProperties.PADDING, Sides.of(Length.px(PADDING), Length.zero(), Length.px(PADDING), Length.px(PADDING)))
 				.set(StyleProperties.BACKGROUND_COLOR, Colors.BLACK_SEMI_TRANSPARENT)
 				.set(StyleProperties.DISPLAY, Display.FLEX)
 				.set(StyleProperties.FLEX_DIRECTION, FlexDirection.COLUMN);
@@ -65,8 +65,8 @@ public abstract class ScrollableGallery<T extends AbstractGalleryEntryWidget> ex
 		topBar = new Div();
 		topBar.declaredStyle()
 				.set(StyleProperties.DISPLAY, Display.FLEX)
-				.set(StyleProperties.GAP, Length.px(10))
-				.set(StyleProperties.MARGIN, Sides.of(Length.zero(), Length.px(10), Length.px(10), Length.zero()));
+				.set(StyleProperties.GAP, Length.px(PADDING))
+				.set(StyleProperties.MARGIN, Sides.of(Length.zero(), Length.px(PADDING), Length.px(PADDING), Length.zero()));
 
 		searchBar = new TextInput();
 		searchBar.setHint("screenshot_overhaul.gallery_widget.search_bar.placeholder");
@@ -112,12 +112,11 @@ public abstract class ScrollableGallery<T extends AbstractGalleryEntryWidget> ex
 				.set(StyleProperties.GRID_TEMPLATE_COLUMNS, TrackList.of(Track.autoFill(TrackSize.minmax(minThumbnailWidth, TrackBreadth.fr(1)))))
 				// keep the rows at their content height instead of stretching them to fill the grid
 				.set(StyleProperties.ALIGN_CONTENT, AlignContent.START)
-				.set(StyleProperties.GAP, Length.px(14))
+				.set(StyleProperties.GAP, Length.px(GRID_GAP))
 				.set(StyleProperties.OVERFLOW_Y, Overflow.AUTO)
 				.set(StyleProperties.SCROLL_BEHAVIOR, ScrollBehavior.SMOOTH)
-				.set(StyleProperties.SCROLLBAR_WIDTH, ScrollbarWidth.THIN)
-				.set(StyleProperties.PADDING_RIGHT, Length.px(3))
-				.set(StyleProperties.MARGIN_RIGHT, Length.px(4));
+				.set(StyleProperties.SCROLLBAR_INSET, new ScrollbarInset(ScrollbarWidth.THIN, PADDING))
+				.set(StyleProperties.SCROLLBAR_WIDTH, ScrollbarWidth.THIN);
 
 		this.addAll(topBar, scrollableContent);
 	}

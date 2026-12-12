@@ -45,12 +45,12 @@ public class MetadataEditorPanel extends Div {
 	private static final int SLIDE_DURATION_MS = 400;
 	private static final int MAX_STRING_LENGTH = 200;
 
-	private static final @NotNull DateTimeFormatter TIMESTAMP_TOOLTIP_FORMATTER =
-			DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm:ss").withZone(ZoneId.systemDefault());
+	private static final @NotNull DateTimeFormatter TIMESTAMP_TOOLTIP_FORMATTER = DateTimeFormatter
+			.ofPattern("dd/MM/yyyy HH:mm:ss")
+			.withZone(ZoneId.systemDefault());
 
 	private final @NotNull Div fieldList;
 	private final @Nullable Runnable onMetadataChanged;
-	private final @NotNull Runnable onClosed;
 
 	private boolean open = false;
 
@@ -65,7 +65,6 @@ public class MetadataEditorPanel extends Div {
 			final @NotNull Runnable onClosed
 	) {
 		this.onMetadataChanged = onMetadataChanged;
-		this.onClosed = onClosed;
 
 		declaredStyle()
 				.set(StyleProperties.POSITION, Position.ABSOLUTE)
@@ -110,8 +109,8 @@ public class MetadataEditorPanel extends Div {
 				.set(StyleProperties.GAP, Length.px(FIELD_GAP))
 				.set(StyleProperties.OVERFLOW_Y, Overflow.AUTO)
 				.set(StyleProperties.SCROLL_BEHAVIOR, ScrollBehavior.SMOOTH)
-				.set(StyleProperties.SCROLLBAR_WIDTH, ScrollbarWidth.THIN)
-				.set(StyleProperties.PADDING, Sides.of(Length.zero(), Length.px(PANEL_PADDING), Length.px(PANEL_PADDING), Length.px(PANEL_PADDING)));
+				.set(StyleProperties.PADDING, Sides.of(Length.zero(), Length.zero(), Length.px(PANEL_PADDING), Length.px(PANEL_PADDING)))
+				.set(StyleProperties.SCROLLBAR_INSET, new ScrollbarInset(ScrollbarWidth.THIN, PANEL_PADDING));
 
 		addAll(header, fieldList);
 	}
