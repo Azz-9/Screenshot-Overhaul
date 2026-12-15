@@ -9,8 +9,7 @@ import java.util.function.Consumer;
 import me.Azz_9.flex_lib.client.gui.components.img.FlexTextureImg;
 import me.Azz_9.flex_lib.client.gui.components.img.ImgAppearance;
 import me.Azz_9.flex_lib.client.gui.components.img.LoadingSpinner;
-import me.Azz_9.flex_lib.client.gui.events.EventType;
-import me.Azz_9.flex_lib.client.gui.events.mouse.mouseButton.MouseButtonEvent;
+import me.Azz_9.flex_lib.client.gui.events.mouse.mouseButton.MouseDownEvent;
 import me.Azz_9.flex_lib.client.gui.style.Length;
 import me.Azz_9.flex_lib.client.gui.style.PseudoState;
 import me.Azz_9.flex_lib.client.gui.style.StyleProperties;
@@ -68,12 +67,12 @@ public class ScreenshotThumbnailWidget extends AbstractThumbnailWidget {
 		innerImage.declaredStyle().parentOn(PseudoState.HOVER)
 				.set(StyleProperties.TRANSFORM, Transform.builder().scale(1.04f).build());
 
-		events().addEventListener(EventType.MOUSE_DOWN, event -> {
-			if (event.target() == this && event instanceof MouseButtonEvent mouse && mouse.rightClick()) {
-				if (mouse.leftClick() && onClick != null) {
+		events().addEventListener(MouseDownEvent.class, event -> {
+			if (event.target() == this && event.rightClick()) {
+				if (event.leftClick() && onClick != null) {
 					onClick.accept(screenshot);
-				} else if (mouse.rightClick()) {
-					showRightClickMenu(mouse.mouseX(), mouse.mouseY());
+				} else if (event.rightClick()) {
+					showRightClickMenu(event.mouseX(), event.mouseY());
 				}
 			}
 		});

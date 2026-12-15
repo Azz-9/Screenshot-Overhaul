@@ -13,7 +13,7 @@ import java.util.function.Consumer;
 import me.Azz_9.flex_lib.FlexLibCommon;
 import me.Azz_9.flex_lib.client.cache.LRUFlexTextureCache;
 import me.Azz_9.flex_lib.client.gui.components.button.FlexIconButton;
-import me.Azz_9.flex_lib.client.gui.events.EventType;
+import me.Azz_9.flex_lib.client.gui.events.mouse.mouseButton.MouseDownEvent;
 import me.Azz_9.flex_lib.client.gui.screens.FlexScreen;
 import me.Azz_9.flex_lib.client.gui.style.Length;
 import me.Azz_9.screenshot_overhaul.ScreenshotLogger;
@@ -49,7 +49,7 @@ public class ScreenshotGalleryWidget extends ScrollableGallery<ScreenshotEntryWi
 		this.onDeleteRequested = onDeleteRequested;
 
 		FlexIconButton settingsButton = FlexIconButton.basic20x20(CommonSprites.SETTINGS_SPRITE);
-		settingsButton.events().addEventListener(EventType.MOUSE_DOWN, _ -> {
+		settingsButton.events().addEventListener(MouseDownEvent.class, _ -> {
 			System.out.println("settings"); // TODO
 		});
 		getTopBar().add(settingsButton);

@@ -10,7 +10,7 @@ import java.util.function.Consumer;
 
 import me.Azz_9.flex_lib.client.gui.FlexColors;
 import me.Azz_9.flex_lib.client.gui.components.inputs.TextInput;
-import me.Azz_9.flex_lib.client.gui.events.EventType;
+import me.Azz_9.flex_lib.client.gui.events.input.InputEvent;
 import me.Azz_9.flex_lib.client.gui.style.Length;
 import me.Azz_9.flex_lib.client.gui.style.StyleProperties;
 import me.Azz_9.flex_lib.client.gui.style.properties.FontStyle;
@@ -46,7 +46,7 @@ public class PanoramaEntryWidget extends AbstractGalleryEntryWidget {
 		this.nameWidget = new NameWidget(Length.px(DEFAULT_NAME_HEIGHT), initialName);
 
 		nameWidget.setValidator(PathUtils::isValidString);
-		nameWidget.events().addEventListener(EventType.INPUT, _ -> updateNameStyle());
+		nameWidget.events().addEventListener(InputEvent.class, _ -> updateNameStyle());
 
 		thumbnailWidget.setTopRightButton(EntryToggleButton.createFavorite(
 				BUTTON_SIZE,

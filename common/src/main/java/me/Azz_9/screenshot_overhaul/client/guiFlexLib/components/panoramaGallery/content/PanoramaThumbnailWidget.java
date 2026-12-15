@@ -18,9 +18,9 @@ import java.util.function.Consumer;
 
 import me.Azz_9.flex_lib.client.gui.components.img.LoadingSpinner;
 import me.Azz_9.flex_lib.client.gui.events.Event;
-import me.Azz_9.flex_lib.client.gui.events.EventType;
-import me.Azz_9.flex_lib.client.gui.events.mouse.MouseEvent;
-import me.Azz_9.flex_lib.client.gui.events.mouse.mouseButton.MouseButtonEvent;
+import me.Azz_9.flex_lib.client.gui.events.mouse.DragEvent;
+import me.Azz_9.flex_lib.client.gui.events.mouse.mouseButton.MouseClickEvent;
+import me.Azz_9.flex_lib.client.gui.events.mouse.mouseButton.MouseDownEvent;
 import me.Azz_9.flex_lib.client.gui.layout.Box;
 import me.Azz_9.flex_lib.client.gui.renderer.ScreenGeometry;
 import me.Azz_9.flex_lib.client.gui.style.Length;
@@ -73,44 +73,44 @@ public class PanoramaThumbnailWidget extends AbstractThumbnailWidget {
 				.set(StyleProperties.CURSOR, Cursor.POINTER);
 
 		// the events of the children (favorite button) bubble up to here, hence the target checks
-		events().addEventListener(EventType.MOUSE_DOWN, this::onMouseDown);
-		events().addEventListener(EventType.DRAG, this::onDrag);
-		events().addEventListener(EventType.MOUSE_CLICK, this::onMouseClick);
+		events().addEventListener(MouseDownEvent.class, this::onMouseDown);
+		events().addEventListener(DragEvent.class, this::onDrag);
+		events().addEventListener(MouseClickEvent.class, this::onMouseClick);
 	}
 
 	// input
 
-	private void onMouseDown(final @NotNull Event event) {
-		if (event.target() != this || !(event instanceof MouseButtonEvent mouse)) return;
+	private void onMouseDown(final @NotNull MouseDownEvent event) {
+		if (event.target() != this) return;
 
-		pressed = mouse.leftClick();
+		pressed = event.leftClick();
 		didDrag = false;
 
 		if (pressed) {
-			pressX = lastX = mouse.mouseX();
-			pressY = lastY = mouse.mouseY();
+			pressX = lastX = event.mouseX();
+			pressY = lastY = event.mouseY();
 			// the drag goes on when the pointer leaves the thumbnail
-			mouse.setPointerCapture();
-		} else if (mouse.rightClick()) {
-			showRightClickMenu(mouse.mouseX(), mouse.mouseY());
+			event.setPointerCapture();
+		} else if (event.rightClick()) {
+			showRightClickMenu(event.mouseX(), event.mouseY());
 		}
 	}
 
-	private void onDrag(final @NotNull Event event) {
-		if (!pressed || !(event instanceof MouseEvent mouse)) return;
+	private void onDrag(final @NotNull DragEvent event) {
+		if (!pressed) return;
 
-		if (Math.hypot(mouse.mouseX() - pressX, mouse.mouseY() - pressY) > DRAG_THRESHOLD) didDrag = true;
+		if (Math.hypot(event.mouseX() - pressX, event.mouseY() - pressY) > DRAG_THRESHOLD) didDrag = true;
 
 		if (didDrag) {
-			yaw = Mth.wrapDegrees(yaw + (mouse.mouseX() - lastX) * DRAG_SENSITIVITY);
-			pitch = Mth.clamp(pitch - (mouse.mouseY() - lastY) * DRAG_SENSITIVITY, -PITCH_CLAMP, PITCH_CLAMP);
+			yaw = Mth.wrapDegrees(yaw + (event.mouseX() - lastX) * DRAG_SENSITIVITY);
+			pitch = Mth.clamp(pitch - (event.mouseY() - lastY) * DRAG_SENSITIVITY, -PITCH_CLAMP, PITCH_CLAMP);
 		}
-		lastX = mouse.mouseX();
-		lastY = mouse.mouseY();
+		lastX = event.mouseX();
+		lastY = event.mouseY();
 	}
 
-	private void onMouseClick(final @NotNull Event event) {
-		if (event.target() != this || !(event instanceof MouseButtonEvent mouse) || !mouse.leftClick()) return;
+	private void onMouseClick(final @NotNull MouseClickEvent event) {
+		if (event.target() != this || !event.leftClick()) return;
 
 		pressed = false;
 		if (didDrag) return;

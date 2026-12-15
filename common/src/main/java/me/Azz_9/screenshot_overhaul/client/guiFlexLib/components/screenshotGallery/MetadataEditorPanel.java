@@ -18,7 +18,8 @@ import me.Azz_9.flex_lib.client.gui.components.Div;
 import me.Azz_9.flex_lib.client.gui.components.button.FlexButton;
 import me.Azz_9.flex_lib.client.gui.components.button.FlexIconButton;
 import me.Azz_9.flex_lib.client.gui.components.inputs.TextInput;
-import me.Azz_9.flex_lib.client.gui.events.EventType;
+import me.Azz_9.flex_lib.client.gui.events.mouse.mouseButton.MouseDownEvent;
+import me.Azz_9.flex_lib.client.gui.events.input.InputEvent;
 import me.Azz_9.flex_lib.client.gui.renderer.Ease;
 import me.Azz_9.flex_lib.client.gui.style.*;
 import me.Azz_9.flex_lib.client.gui.style.properties.*;
@@ -91,7 +92,7 @@ public class MetadataEditorPanel extends Div {
 
 		FlexIconButton closeButton = FlexIconButton.basic20x20(CommonSprites.CLOSE_SPRITE);
 		closeButton.tooltip("screenshot_overhaul.close");
-		closeButton.events().addEventListener(EventType.MOUSE_DOWN, _ -> {
+		closeButton.events().addEventListener(MouseDownEvent.class, _ -> {
 			setOpen(false);
 			onClosed.run();
 		});
@@ -255,7 +256,7 @@ public class MetadataEditorPanel extends Div {
 		FlexButton button = new FlexButton();
 		button.addTextLiteral(literal);
 		button.tooltip(tooltipKey);
-		button.events().addEventListener(EventType.MOUSE_DOWN, _ -> onPress.run());
+		button.events().addEventListener(MouseDownEvent.class, _ -> onPress.run());
 		button.declaredStyle()
 				.set(StyleProperties.WIDTH, Length.px(BUTTON_SIZE))
 				.set(StyleProperties.HEIGHT, Length.px(FIELD_HEIGHT))
@@ -266,7 +267,7 @@ public class MetadataEditorPanel extends Div {
 	private static @NotNull FlexIconButton createResetButton(final @NotNull Runnable onPress) {
 		FlexIconButton button = FlexIconButton.basic20x20(CommonSprites.RESET_SPRITE);
 		button.tooltip("screenshot_overhaul.reset");
-		button.events().addEventListener(EventType.MOUSE_DOWN, _ -> onPress.run());
+		button.events().addEventListener(MouseDownEvent.class, _ -> onPress.run());
 		button.declaredStyle()
 				.set(StyleProperties.FLEX_SHRINK, 0f);
 		button.setDisabled(true);
@@ -313,7 +314,7 @@ public class MetadataEditorPanel extends Div {
 
 			input = createInput(initialValue == null ? "" : initialValue.toString());
 			input.setHint("screenshot_overhaul.empty");
-			input.events().addEventListener(EventType.INPUT, _ -> onTextChanged(input.getValue()));
+			input.events().addEventListener(InputEvent.class, _ -> onTextChanged(input.getValue()));
 
 			resetButton = createResetButton(() -> {
 				input.setValue(initialValue == null ? "" : initialValue.toString());
@@ -392,7 +393,7 @@ public class MetadataEditorPanel extends Div {
 				input.setValue(initialValue == null ? "" : initialValue);
 				apply(initialValue, setter, initialValue);
 			});
-			input.events().addEventListener(EventType.INPUT, _ -> {
+			input.events().addEventListener(InputEvent.class, _ -> {
 				String text = input.getValue();
 				apply(text.isEmpty() ? null : text.trim(), setter, initialValue);
 			});

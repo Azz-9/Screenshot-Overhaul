@@ -19,7 +19,7 @@ import me.Azz_9.flex_lib.client.gui.components.button.FlexIconButton;
 import me.Azz_9.flex_lib.client.gui.components.img.FlexTextureImg;
 import me.Azz_9.flex_lib.client.gui.components.img.ImgAppearance;
 import me.Azz_9.flex_lib.client.gui.components.img.LoadingSpinner;
-import me.Azz_9.flex_lib.client.gui.events.EventType;
+import me.Azz_9.flex_lib.client.gui.events.mouse.mouseButton.MouseDownEvent;
 import me.Azz_9.flex_lib.client.gui.style.Length;
 import me.Azz_9.flex_lib.client.gui.style.Sides;
 import me.Azz_9.flex_lib.client.gui.style.StyleProperties;
@@ -120,7 +120,7 @@ public class FullViewWidget extends Div {
 		// top row: close button
 		FlexIconButton closeButton = FlexIconButton.basic20x20(CommonSprites.ARROW_BACK_SPRITE);
 		closeButton.tooltip("screenshot_overhaul.close");
-		closeButton.events().addEventListener(EventType.MOUSE_DOWN, _ -> onClose.run());
+		closeButton.events().addEventListener(MouseDownEvent.class, _ -> onClose.run());
 
 		Div topRow = new Div();
 		topRow.declaredStyle()
@@ -132,11 +132,11 @@ public class FullViewWidget extends Div {
 		// middle row: back button | image | next button
 		backButton = FlexIconButton.basic20x20(CommonSprites.ARROW_LEFT_SPRITE);
 		backButton.tooltip("screenshot_overhaul.navigation.back");
-		backButton.events().addEventListener(EventType.MOUSE_DOWN, _ -> navigatePrevious());
+		backButton.events().addEventListener(MouseDownEvent.class, _ -> navigatePrevious());
 
 		nextButton = FlexIconButton.basic20x20(CommonSprites.ARROW_RIGHT_SPRITE);
 		nextButton.tooltip("screenshot_overhaul.navigation.next");
-		nextButton.events().addEventListener(EventType.MOUSE_DOWN, _ -> navigateNext());
+		nextButton.events().addEventListener(MouseDownEvent.class, _ -> navigateNext());
 
 		for (FlexIconButton navButton : new FlexIconButton[]{backButton, nextButton}) {
 			navButton.declaredStyle()
@@ -175,15 +175,15 @@ public class FullViewWidget extends Div {
 		// bottom row: actions
 		FlexButton deleteButton = new FlexButton();
 		deleteButton.addText("screenshot_overhaul.delete");
-		deleteButton.events().addEventListener(EventType.MOUSE_DOWN, _ -> onDeleteRequested.accept(currentScreenshot));
+		deleteButton.events().addEventListener(MouseDownEvent.class, _ -> onDeleteRequested.accept(currentScreenshot));
 
 		FlexButton copyButton = new FlexButton();
 		copyText = copyButton.addText("screenshot_overhaul.copy");
-		copyButton.events().addEventListener(EventType.MOUSE_DOWN, _ -> copyCurrentScreenshot());
+		copyButton.events().addEventListener(MouseDownEvent.class, _ -> copyCurrentScreenshot());
 
 		FlexButton editMetadataButton = new FlexButton();
 		editMetadataButton.addText("screenshot_overhaul.edit_metadata");
-		editMetadataButton.events().addEventListener(EventType.MOUSE_DOWN, _ -> setMetadataPanelOpen(!metadataPanel.isOpen()));
+		editMetadataButton.events().addEventListener(MouseDownEvent.class, _ -> setMetadataPanelOpen(!metadataPanel.isOpen()));
 
 		for (FlexButton actionButton : new FlexButton[]{deleteButton, copyButton, editMetadataButton}) {
 			actionButton.declaredStyle().set(StyleProperties.WIDTH, Length.px(ACTION_BUTTON_WIDTH));

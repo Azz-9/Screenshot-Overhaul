@@ -9,11 +9,10 @@ import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
 
-import me.Azz_9.flex_lib.client.gui.BackgroundImage;
 import me.Azz_9.flex_lib.client.gui.components.Div;
 import me.Azz_9.flex_lib.client.gui.components.FlexClickableDiv;
 import me.Azz_9.flex_lib.client.gui.components.FlexNode;
-import me.Azz_9.flex_lib.client.gui.events.EventType;
+import me.Azz_9.flex_lib.client.gui.events.mouse.mouseButton.MouseDownEvent;
 import me.Azz_9.flex_lib.client.gui.style.Length;
 import me.Azz_9.flex_lib.client.gui.style.PseudoState;
 import me.Azz_9.flex_lib.client.gui.style.Sides;
@@ -42,7 +41,7 @@ public class RightClickMenu extends Div {
 				.set(StyleProperties.BOTTOM, Length.zero())
 				.set(StyleProperties.LEFT, Length.zero())
 				.set(StyleProperties.Z_INDEX, 1000);
-		events().addEventListener(EventType.MOUSE_DOWN, event -> {
+		events().addEventListener(MouseDownEvent.class, event -> {
 			if (event.target() == this) close();
 		});
 
@@ -95,7 +94,7 @@ public class RightClickMenu extends Div {
 
 		button.add(icon);
 		button.addText(item.translationKey());
-		button.events().addEventListener(EventType.MOUSE_DOWN, _ -> {
+		button.events().addEventListener(MouseDownEvent.class, _ -> {
 			close();
 			item.action().run();
 		});

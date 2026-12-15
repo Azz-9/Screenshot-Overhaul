@@ -11,11 +11,11 @@ import java.util.function.Consumer;
 import java.util.function.Function;
 
 import it.unimi.dsi.fastutil.booleans.Boolean2ObjectFunction;
-import me.Azz_9.flex_lib.client.gui.BackgroundImage;
 import me.Azz_9.flex_lib.client.gui.components.Div;
 import me.Azz_9.flex_lib.client.gui.components.FlexClickableDiv;
-import me.Azz_9.flex_lib.client.gui.events.EventType;
+import me.Azz_9.flex_lib.client.gui.events.mouse.mouseButton.MouseDownEvent;
 import me.Azz_9.flex_lib.client.gui.style.*;
+import me.Azz_9.flex_lib.client.gui.style.properties.BackgroundImage;
 import me.Azz_9.flex_lib.client.gui.style.properties.Position;
 
 public class EntryToggleButton extends FlexClickableDiv {
@@ -126,7 +126,7 @@ public class EntryToggleButton extends FlexClickableDiv {
 				toggledHoveredTexture
 		);
 
-		btn.events().addEventListener(EventType.MOUSE_DOWN, _ -> {
+		btn.events().addEventListener(MouseDownEvent.class, _ -> {
 			btn.toggle();
 			onPress.accept(btn.isToggled());
 		});

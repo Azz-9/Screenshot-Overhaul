@@ -18,7 +18,8 @@ import me.Azz_9.flex_lib.client.gui.components.button.FlexCycleButton;
 import me.Azz_9.flex_lib.client.gui.components.button.FlexIconButton;
 import me.Azz_9.flex_lib.client.gui.components.img.LoadingSpinner;
 import me.Azz_9.flex_lib.client.gui.components.inputs.TextInput;
-import me.Azz_9.flex_lib.client.gui.events.EventType;
+import me.Azz_9.flex_lib.client.gui.events.mouse.mouseButton.MouseDownEvent;
+import me.Azz_9.flex_lib.client.gui.events.input.InputEvent;
 import me.Azz_9.flex_lib.client.gui.style.*;
 import me.Azz_9.flex_lib.client.gui.style.grid.*;
 import me.Azz_9.flex_lib.client.gui.style.properties.*;
@@ -78,7 +79,7 @@ public abstract class ScrollableGallery<T extends AbstractGalleryEntryWidget> ex
 
 		searchBar = new TextInput();
 		searchBar.setHint("screenshot_overhaul.gallery_widget.search_bar.placeholder");
-		searchBar.events().addEventListener(EventType.INPUT, _ -> searchAndFilter(getSearchBar().getValue(), getFilterButton().getValue()));
+		searchBar.events().addEventListener(InputEvent.class, _ -> searchAndFilter(getSearchBar().getValue(), getFilterButton().getValue()));
 		searchBar.declaredStyle()
 				.set(StyleProperties.WIDTH, Length.px(150))
 				.set(StyleProperties.HEIGHT, Length.px(20))
@@ -106,7 +107,7 @@ public abstract class ScrollableGallery<T extends AbstractGalleryEntryWidget> ex
 				.set(StyleProperties.HEIGHT, Length.px(20));
 
 		openFolderButton = FlexIconButton.basic20x20(CommonSprites.FOLDER_SPRITE);
-		openFolderButton.events().addEventListener(EventType.MOUSE_DOWN, _ ->
+		openFolderButton.events().addEventListener(MouseDownEvent.class, _ ->
 				Util.getPlatform().openPath(Config.getInstance().getAbsoluteScreenshotsDir()));
 		openFolderButton.declaredStyle()
 				.set(StyleProperties.MARGIN_LEFT, Dimension.auto());

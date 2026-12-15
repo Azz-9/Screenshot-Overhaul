@@ -1,10 +1,10 @@
-package me.Azz_9.screenshot_overhaul.client.guiFlexLib.components.config;
+package me.Azz_9.screenshot_overhaul.client.guiFlexLib.components;
 
 import org.jspecify.annotations.NonNull;
 
 import me.Azz_9.flex_lib.client.gui.components.Div;
 import me.Azz_9.flex_lib.client.gui.components.button.FlexButton;
-import me.Azz_9.flex_lib.client.gui.events.EventType;
+import me.Azz_9.flex_lib.client.gui.events.mouse.mouseButton.MouseClickEvent;
 import me.Azz_9.flex_lib.client.gui.style.Length;
 import me.Azz_9.flex_lib.client.gui.style.Sides;
 import me.Azz_9.flex_lib.client.gui.style.StyleProperties;
@@ -35,7 +35,7 @@ public class UnsavedChangesOverlay extends Div {
 				.set(StyleProperties.Z_INDEX, 1000);
 
 		Div overlay = new Div();
-		overlay.events().addEventListener(EventType.MOUSE_CLICK, event -> {
+		overlay.events().addEventListener(MouseClickEvent.class, event -> {
 			// the clicks inside the popup bubble up to here
 			if (event.target() == overlay) onCancel.run();
 		});
@@ -79,13 +79,13 @@ public class UnsavedChangesOverlay extends Div {
 
 		FlexButton cancelButton = new FlexButton();
 		cancelButton.addText("screenshot_overhaul.settings.unsaved.cancel");
-		cancelButton.events().addEventListener(EventType.MOUSE_CLICK, _ -> onCancel.run());
+		cancelButton.events().addEventListener(MouseClickEvent.class, _ -> onCancel.run());
 		cancelButton.declaredStyle()
 				.set(StyleProperties.WIDTH, Length.px(BUTTON_WIDTH));
 
 		FlexButton discardButton = new FlexButton();
 		discardButton.addText("screenshot_overhaul.settings.unsaved.discard");
-		discardButton.events().addEventListener(EventType.MOUSE_CLICK, _ -> onDiscardAndQuit.run());
+		discardButton.events().addEventListener(MouseClickEvent.class, _ -> onDiscardAndQuit.run());
 		discardButton.declaredStyle()
 				.set(StyleProperties.WIDTH, Length.px(BUTTON_WIDTH));
 

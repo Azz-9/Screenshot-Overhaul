@@ -14,14 +14,14 @@ import java.util.Set;
 
 import me.Azz_9.flex_lib.client.gui.components.Div;
 import me.Azz_9.flex_lib.client.gui.components.button.FlexButton;
-import me.Azz_9.flex_lib.client.gui.events.EventType;
+import me.Azz_9.flex_lib.client.gui.events.mouse.mouseButton.MouseDownEvent;
 import me.Azz_9.flex_lib.client.gui.screens.FlexScreen;
 import me.Azz_9.flex_lib.client.gui.style.Length;
 import me.Azz_9.flex_lib.client.gui.style.StyleProperties;
 import me.Azz_9.flex_lib.client.gui.style.properties.*;
 import me.Azz_9.screenshot_overhaul.client.Colors;
-import me.Azz_9.screenshot_overhaul.client.gui.trackableChanges.TrackableChanges;
-import me.Azz_9.screenshot_overhaul.client.guiFlexLib.components.config.UnsavedChangesOverlay;
+import me.Azz_9.screenshot_overhaul.client.guiFlexLib.components.UnsavedChangesOverlay;
+import me.Azz_9.screenshot_overhaul.client.guiFlexLib.trackableChanges.TrackableChanges;
 
 /**
  * <p>
@@ -86,13 +86,13 @@ public abstract class AbstractSavableScreen extends FlexScreen {
 
 		cancelButton = new FlexButton();
 		cancelButton.addText("screenshot_overhaul.cancel");
-		cancelButton.events().addEventListener(EventType.MOUSE_DOWN, _ -> onClose());
+		cancelButton.events().addEventListener(MouseDownEvent.class, _ -> onClose());
 		cancelButton.declaredStyle()
 				.set(StyleProperties.WIDTH, Length.px(BUTTON_WIDTH));
 
 		saveButton = new FlexButton();
 		saveButton.addText("screenshot_overhaul.save_and_quit");
-		saveButton.events().addEventListener(EventType.MOUSE_DOWN, _ -> onSavePressed());
+		saveButton.events().addEventListener(MouseDownEvent.class, _ -> onSavePressed());
 		saveButton.declaredStyle()
 				.set(StyleProperties.WIDTH, Length.px(BUTTON_WIDTH));
 

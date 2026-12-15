@@ -10,7 +10,7 @@ import java.util.function.Consumer;
 
 import me.Azz_9.flex_lib.client.gui.FlexColors;
 import me.Azz_9.flex_lib.client.gui.components.inputs.TextInput;
-import me.Azz_9.flex_lib.client.gui.events.EventType;
+import me.Azz_9.flex_lib.client.gui.events.input.InputEvent;
 import me.Azz_9.flex_lib.client.gui.style.Length;
 import me.Azz_9.flex_lib.client.gui.style.StyleProperties;
 import me.Azz_9.flex_lib.client.gui.style.properties.FontStyle;
@@ -54,7 +54,7 @@ public class ScreenshotEntryWidget extends AbstractGalleryEntryWidget {
 		int dot = initialName.lastIndexOf('.');
 		String extension = dot == -1 ? "" : initialName.substring(dot);
 		nameWidget.setValidator(value -> value.endsWith(extension) && PathUtils.isValidString(value));
-		nameWidget.events().addEventListener(EventType.INPUT, _ -> {
+		nameWidget.events().addEventListener(InputEvent.class, _ -> {
 			boolean hasNameChanged = hasNameChanged();
 			boolean nameAlreadyTaken = PathUtils.exists(getParentFolder(), getName()) && hasNameChanged;
 			boolean invalidName = !PathUtils.isValidFileName(getName()) || nameAlreadyTaken;

@@ -11,7 +11,7 @@ import me.Azz_9.flex_lib.client.gui.style.StyleProperties;
 import me.Azz_9.flex_lib.client.gui.style.properties.Display;
 import me.Azz_9.flex_lib.client.gui.style.properties.FlexDirection;
 import me.Azz_9.flex_lib.client.gui.style.properties.Position;
-import me.Azz_9.screenshot_overhaul.client.gui.trackableChanges.TrackableChanges;
+import me.Azz_9.screenshot_overhaul.client.guiFlexLib.trackableChanges.TrackableChanges;
 import me.Azz_9.screenshot_overhaul.utils.PathUtils;
 
 public abstract class AbstractGalleryEntryWidget extends Div implements TrackableChanges {
