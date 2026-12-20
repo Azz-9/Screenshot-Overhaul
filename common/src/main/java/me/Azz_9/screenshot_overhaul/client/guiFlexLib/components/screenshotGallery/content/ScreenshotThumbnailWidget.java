@@ -29,8 +29,9 @@ public class ScreenshotThumbnailWidget extends AbstractThumbnailWidget {
 
 	public static final int MAX_THUMBNAIL_IMAGE_WIDTH = 512;
 
+	private final @NotNull FlexTextureImg innerImage;
+
 	private final @NotNull Screenshot screenshot;
-	private final @Nullable Consumer<Screenshot> onClick;
 	private final @NotNull Consumer<Screenshot> onDeleteRequested;
 
 	public ScreenshotThumbnailWidget(
@@ -40,7 +41,6 @@ public class ScreenshotThumbnailWidget extends AbstractThumbnailWidget {
 			final @NotNull Consumer<Screenshot> onDeleteRequested
 	) {
 		this.screenshot = screenshot;
-		this.onClick = onClick;
 		this.onDeleteRequested = onDeleteRequested;
 
 		declaredStyle()
@@ -49,26 +49,26 @@ public class ScreenshotThumbnailWidget extends AbstractThumbnailWidget {
 				.set(StyleProperties.OVERFLOW, Overflow.HIDDEN)
 				.set(StyleProperties.CURSOR, Cursor.POINTER);
 
-		FlexTextureImg innerImage = new FlexTextureImg(
+		this.innerImage = new FlexTextureImg(
 				screenshot.file(),
 				MAX_THUMBNAIL_IMAGE_WIDTH,
 				LoadingSpinner.SPINNING_SQUARES,
 				ImgAppearance.FADE_IN,
 				true
 		);
-		innerImage.setFadeDuration(200);
-		innerImage.declaredStyle()
+		this.innerImage.setFadeDuration(200);
+		this.innerImage.declaredStyle()
 				.set(StyleProperties.BACKGROUND_COLOR, Colors.BLACK_SEMI_TRANSPARENT)
 				.set(StyleProperties.WIDTH, Length.percent(100))
 				.set(StyleProperties.HEIGHT, Length.percent(100))
 				.set(StyleProperties.OBJECT_FIT, ObjectFit.COVER)
 				.set(StyleProperties.POINTER_EVENTS, false)
 				.transition(new Transition<>(StyleProperties.TRANSFORM, 200));
-		innerImage.declaredStyle().parentOn(PseudoState.HOVER)
+		this.innerImage.declaredStyle().parentOn(PseudoState.HOVER)
 				.set(StyleProperties.TRANSFORM, Transform.builder().scale(1.04f).build());
 
 		events().addEventListener(MouseDownEvent.class, event -> {
-			if (event.target() == this && event.rightClick()) {
+			if (event.target() == this) {
 				if (event.leftClick() && onClick != null) {
 					onClick.accept(screenshot);
 				} else if (event.rightClick()) {
@@ -78,6 +78,11 @@ public class ScreenshotThumbnailWidget extends AbstractThumbnailWidget {
 		});
 
 		add(innerImage);
+	}
+
+	@Override
+	public void load() {
+		this.innerImage.load();
 	}
 
 	@Override

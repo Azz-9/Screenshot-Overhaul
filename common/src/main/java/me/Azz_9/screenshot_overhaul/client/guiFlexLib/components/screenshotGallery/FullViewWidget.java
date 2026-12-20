@@ -4,8 +4,8 @@ import static me.Azz_9.screenshot_overhaul.CommonClass.MINECRAFT;
 import static me.Azz_9.screenshot_overhaul.utils.StringUtils.pretty;
 
 import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
 
+import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;
 import java.util.function.Consumer;
@@ -71,8 +71,8 @@ public class FullViewWidget extends Div {
 	private final @NotNull Consumer<Screenshot> onDeleteRequested;
 	private final @NotNull Runnable onClose;
 	private final @NotNull Runnable onDropFocus;
-	private final @NotNull Function<Screenshot, @Nullable Screenshot> nextSupplier;
-	private final @NotNull Function<Screenshot, @Nullable Screenshot> prevSupplier;
+	private final @NotNull Function<Screenshot, Optional<Screenshot>> nextSupplier;
+	private final @NotNull Function<Screenshot, Optional<Screenshot>> prevSupplier;
 
 	/**
 	 * @param screenshot          the screenshot to show first; its file must exist
@@ -90,8 +90,8 @@ public class FullViewWidget extends Div {
 			final @NotNull Consumer<Screenshot> onDeleteRequested,
 			final @NotNull Runnable onClose,
 			final @NotNull Runnable onDropFocus,
-			final @NotNull Function<Screenshot, @Nullable Screenshot> nextSupplier,
-			final @NotNull Function<Screenshot, @Nullable Screenshot> prevSupplier
+			final @NotNull Function<Screenshot, Optional<Screenshot>> nextSupplier,
+			final @NotNull Function<Screenshot, Optional<Screenshot>> prevSupplier
 	) {
 		this.currentScreenshot = screenshot;
 		this.onScreenshotChanged = onScreenshotChanged;
@@ -240,32 +240,32 @@ public class FullViewWidget extends Div {
 	}
 
 	private void navigateNext() {
-		Screenshot next = nextSupplier.apply(currentScreenshot);
-		if (next != null && next.file().exists()) {
-			show(next);
-			onScreenshotChanged.accept(next);
+		Optional<Screenshot> next = nextSupplier.apply(currentScreenshot);
+		if (next.isPresent() && next.get().file().exists()) {
+			show(next.get());
+			onScreenshotChanged.accept(next.get());
 		}
 	}
 
 	private void navigatePrevious() {
-		Screenshot prev = prevSupplier.apply(currentScreenshot);
-		if (prev != null && prev.file().exists()) {
-			show(prev);
-			onScreenshotChanged.accept(prev);
+		Optional<Screenshot> prev = prevSupplier.apply(currentScreenshot);
+		if (prev.isPresent() && prev.get().file().exists()) {
+			show(prev.get());
+			onScreenshotChanged.accept(prev.get());
 		}
 	}
 
 	/** Enables the navigation buttons that have a screenshot to go to. */
 	public void refreshNavButtons() {
-		backButton.setDisabled(prevSupplier.apply(currentScreenshot) == null);
-		nextButton.setDisabled(nextSupplier.apply(currentScreenshot) == null);
+		backButton.setDisabled(prevSupplier.apply(currentScreenshot).isEmpty());
+		nextButton.setDisabled(nextSupplier.apply(currentScreenshot).isEmpty());
 	}
 
 	private void preloadNeighbours(final @NotNull Screenshot screenshot) {
-		Screenshot next = nextSupplier.apply(screenshot);
-		Screenshot prev = prevSupplier.apply(screenshot);
-		if (next != null) LRUFlexTextureCache.get(next.file().toPath(), MAX_TEXTURE_SIDE_SIZE);
-		if (prev != null) LRUFlexTextureCache.get(prev.file().toPath(), MAX_TEXTURE_SIDE_SIZE);
+		Optional<Screenshot> next = nextSupplier.apply(screenshot);
+		Optional<Screenshot> prev = prevSupplier.apply(screenshot);
+		next.ifPresent(value -> LRUFlexTextureCache.get(value.file().toPath(), MAX_TEXTURE_SIDE_SIZE));
+		prev.ifPresent(value -> LRUFlexTextureCache.get(value.file().toPath(), MAX_TEXTURE_SIDE_SIZE));
 	}
 
 	// info line

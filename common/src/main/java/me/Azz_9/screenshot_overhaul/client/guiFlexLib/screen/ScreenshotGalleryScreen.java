@@ -91,8 +91,8 @@ public class ScreenshotGalleryScreen extends AbstractSavableScreen {
 
 		// the neighbours are found before the screenshot of the full view goes away
 		Screenshot current = fullView != null ? fullView.getCurrentScreenshot() : null;
-		Screenshot next = current != null ? gallery.getNextVisibleScreenshot(current) : null;
-		Screenshot previous = current != null ? gallery.getPreviousVisibleScreenshot(current) : null;
+		Screenshot next = current != null ? gallery.getNextVisibleScreenshot(current).orElse(null) : null;
+		Screenshot previous = current != null ? gallery.getPreviousVisibleScreenshot(current).orElse(null) : null;
 
 		gallery.refresh(clearCache, () -> {
 			// a focused name field whose entry is gone would keep the keystrokes
@@ -137,7 +137,8 @@ public class ScreenshotGalleryScreen extends AbstractSavableScreen {
 				this::closeFullView,
 				() -> requestFocus(null),
 				gallery::getNextVisibleScreenshot,
-				gallery::getPreviousVisibleScreenshot);
+				gallery::getPreviousVisibleScreenshot
+		);
 		// added last, so it is painted over everything, the bottom bar included
 		root().add(fullView);
 		// the search bar must not keep receiving the keystrokes
@@ -161,8 +162,8 @@ public class ScreenshotGalleryScreen extends AbstractSavableScreen {
 		if (gallery == null) return;
 
 		// the neighbours are found before the entry goes away
-		Screenshot next = gallery.getNextVisibleScreenshot(screenshot);
-		Screenshot replacement = next != null ? next : gallery.getPreviousVisibleScreenshot(screenshot);
+		Screenshot next = gallery.getNextVisibleScreenshot(screenshot).orElse(null);
+		Screenshot replacement = next != null ? next : gallery.getPreviousVisibleScreenshot(screenshot).orElse(null);
 
 		ScreenshotEntryWidget removedEntry = gallery.removeEntry(screenshot);
 

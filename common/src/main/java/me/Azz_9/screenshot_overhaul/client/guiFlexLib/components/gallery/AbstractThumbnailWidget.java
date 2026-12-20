@@ -13,8 +13,7 @@ public abstract class AbstractThumbnailWidget extends FlexClickableDiv {
 	private @Nullable Div topLeftButton;
 	private @Nullable Div topRightButton;
 
-	public void load() {
-	}
+	public abstract void load();
 
 	public abstract void showRightClickMenu(double mouseX, double mouseY);
 

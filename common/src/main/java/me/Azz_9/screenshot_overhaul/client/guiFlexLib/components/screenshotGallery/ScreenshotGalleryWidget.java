@@ -3,10 +3,7 @@ package me.Azz_9.screenshot_overhaul.client.guiFlexLib.components.screenshotGall
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.Consumer;
 
@@ -49,6 +46,7 @@ public class ScreenshotGalleryWidget extends ScrollableGallery<ScreenshotEntryWi
 		this.onDeleteRequested = onDeleteRequested;
 
 		FlexIconButton settingsButton = FlexIconButton.basic20x20(CommonSprites.SETTINGS_SPRITE);
+		settingsButton.tooltip("screenshot_overhaul.settings");
 		settingsButton.events().addEventListener(MouseDownEvent.class, _ -> {
 			System.out.println("settings"); // TODO
 		});
@@ -103,23 +101,26 @@ public class ScreenshotGalleryWidget extends ScrollableGallery<ScreenshotEntryWi
 	}
 
 	/** The screenshot before {@code screenshot} among those shown in the gallery (not hidden by the search or the filter). */
-	public @Nullable Screenshot getPreviousVisibleScreenshot(final @NotNull Screenshot screenshot) {
+	public @NotNull Optional<Screenshot> getPreviousVisibleScreenshot(final @NotNull Screenshot screenshot) {
 		List<ScreenshotEntryWidget> entries = getEntries();
 		for (int i = indexOf(screenshot) - 1; i >= 0; i--) {
-			if (entries.get(i).isShownInGallery()) return entries.get(i).getScreenshot();
+			if (entries.get(i).isShownInGallery())
+				return Optional.of(entries.get(i).getScreenshot());
 		}
-		return null;
+		return Optional.empty();
 	}
 
 	/** The screenshot after {@code screenshot} among those shown in the gallery (not hidden by the search or the filter). */
-	public @Nullable Screenshot getNextVisibleScreenshot(final @NotNull Screenshot screenshot) {
+	public @NotNull Optional<Screenshot> getNextVisibleScreenshot(final @NotNull Screenshot screenshot) {
 		List<ScreenshotEntryWidget> entries = getEntries();
 		int index = indexOf(screenshot);
-		if (index < 0) return null;
-		for (int i = index + 1; i < entries.size(); i++) {
-			if (entries.get(i).isShownInGallery()) return entries.get(i).getScreenshot();
+		if (index >= 0) {
+			for (int i = indexOf(screenshot) + 1; i < entries.size(); i++) {
+				if (entries.get(i).isShownInGallery())
+					return Optional.of(entries.get(i).getScreenshot());
+			}
 		}
-		return null;
+		return Optional.empty();
 	}
 
 	/** Index of the entry of {@code screenshot}, or -1. */

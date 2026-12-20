@@ -18,8 +18,8 @@ import me.Azz_9.flex_lib.client.gui.components.button.FlexCycleButton;
 import me.Azz_9.flex_lib.client.gui.components.button.FlexIconButton;
 import me.Azz_9.flex_lib.client.gui.components.img.LoadingSpinner;
 import me.Azz_9.flex_lib.client.gui.components.inputs.TextInput;
-import me.Azz_9.flex_lib.client.gui.events.mouse.mouseButton.MouseDownEvent;
 import me.Azz_9.flex_lib.client.gui.events.input.InputEvent;
+import me.Azz_9.flex_lib.client.gui.events.mouse.mouseButton.MouseDownEvent;
 import me.Azz_9.flex_lib.client.gui.style.*;
 import me.Azz_9.flex_lib.client.gui.style.grid.*;
 import me.Azz_9.flex_lib.client.gui.style.properties.*;
@@ -107,6 +107,7 @@ public abstract class ScrollableGallery<T extends AbstractGalleryEntryWidget> ex
 				.set(StyleProperties.HEIGHT, Length.px(20));
 
 		openFolderButton = FlexIconButton.basic20x20(CommonSprites.FOLDER_SPRITE);
+		openFolderButton.tooltip("screenshot_overhaul.gallery_widget.open_screenshot_folder");
 		openFolderButton.events().addEventListener(MouseDownEvent.class, _ ->
 				Util.getPlatform().openPath(Config.getInstance().getAbsoluteScreenshotsDir()));
 		openFolderButton.declaredStyle()

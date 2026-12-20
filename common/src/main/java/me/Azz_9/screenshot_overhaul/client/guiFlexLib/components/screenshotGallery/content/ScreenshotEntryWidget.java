@@ -157,7 +157,7 @@ public class ScreenshotEntryWidget extends AbstractGalleryEntryWidget {
 			try {
 				MetadataUtils.update(screenshot.file(), screenshot.getMetadata());
 			} catch (Exception e) {
-				ScreenshotLogger.error("Could not save metadata for {}", screenshot.file().getName());
+				ScreenshotLogger.error("Could not save metadata for {} : {}", screenshot.file().getName(), e.getMessage());
 			}
 		}
 		if (hasNameChanged()) {
