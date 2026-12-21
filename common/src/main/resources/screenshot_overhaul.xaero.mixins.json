@@ -9,10 +9,6 @@
 	"mixins": [
 		"MapElementRenderHandlerBuilderMixin"
 	],
-	"client": [
-		"GuiMapAccessor",
-		"GuiMapMixin"
-	],
 	"injectors": {
 		"defaultRequire": 1
 	},

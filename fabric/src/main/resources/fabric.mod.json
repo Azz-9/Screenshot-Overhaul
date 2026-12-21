@@ -29,7 +29,8 @@
 	"mixins": [
         "${mod_id}.mixins.json",
         "${mod_id}.fabric.mixins.json",
-        "${mod_id}.xaero.mixins.json"
+        "${mod_id}.xaero.mixins.json",
+        "${mod_id}.xaero.fabric.mixins.json"
     ],
 
 	"depends": {

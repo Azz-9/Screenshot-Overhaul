@@ -1,4 +1,4 @@
-package me.Azz_9.screenshot_overhaul.compat.xaeroWorldmap.mixin;
+package me.Azz_9.screenshot_overhaul.compat.xaeroWorldmap.fabric.mixin;
 
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.gen.Accessor;
