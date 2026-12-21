@@ -14,12 +14,11 @@ import org.jspecify.annotations.Nullable;
 
 import java.util.concurrent.CompletableFuture;
 
+import me.Azz_9.flex_lib.client.gui.components.Div;
 import me.Azz_9.flex_lib.client.gui.renderer.ScreenGeometry;
 import me.Azz_9.flex_lib.client.gui.style.Length;
 import me.Azz_9.flex_lib.client.gui.style.Sides;
 import me.Azz_9.flex_lib.client.gui.style.StyleProperties;
-import me.Azz_9.flex_lib.client.gui.style.properties.Display;
-import me.Azz_9.flex_lib.client.gui.style.properties.FlexDirection;
 import me.Azz_9.screenshot_overhaul.client.config.ConfigFlexLib;
 import me.Azz_9.screenshot_overhaul.client.guiFlexLib.components.gallery.content.NameWidget;
 import me.Azz_9.screenshot_overhaul.client.guiFlexLib.components.panoramaGallery.PanoramaGalleryWidget;
@@ -32,7 +31,7 @@ import me.Azz_9.screenshot_overhaul.client.screenshot.DeleteScreenshot;
 import me.Azz_9.screenshot_overhaul.client.screenshot.ScreenshotList;
 import me.Azz_9.screenshot_overhaul.client.screenshot.ScreenshotManager;
 
-public class PanoramaGalleryScreen extends AbstractSavableScreen {
+public class PanoramaGalleryScreen extends AbstractGalleryScreen {
 
 	private static final int MARGIN = 10;
 
@@ -43,11 +42,7 @@ public class PanoramaGalleryScreen extends AbstractSavableScreen {
 	}
 
 	@Override
-	protected void onInit() {
-		root().declaredStyle()
-				.set(StyleProperties.DISPLAY, Display.FLEX)
-				.set(StyleProperties.FLEX_DIRECTION, FlexDirection.COLUMN);
-
+	protected void onInitContent(final @NonNull Div content) {
 		gallery = new PanoramaGalleryWidget(
 				this::setTrackedItems,
 				PanoramaHolder::usePanoramaAsync,
@@ -59,8 +54,7 @@ public class PanoramaGalleryScreen extends AbstractSavableScreen {
 				.set(StyleProperties.MARGIN, Sides.of(Length.px(MARGIN), Length.px(MARGIN), Length.zero(), Length.px(MARGIN)))
 				.set(StyleProperties.FLEX_GROW, 1f);
 
-		root().add(gallery);
-		super.onInit();
+		content.add(gallery);
 
 		ScreenshotList.setOnChangeListener(_ -> refresh(false));
 	}
@@ -114,7 +108,7 @@ public class PanoramaGalleryScreen extends AbstractSavableScreen {
 		if (event.isEscape() && RightClickMenu.closeIn(root())) {
 			return true;
 		}
-		if (event.key() == InputConstants.KEY_F5 && !isUnsavedOverlayShown()) {
+		if (event.key() == InputConstants.KEY_F5 && !isUnsavedDialogShown()) {
 			refresh(true);
 			return true;
 		}
@@ -122,7 +116,7 @@ public class PanoramaGalleryScreen extends AbstractSavableScreen {
 	}
 
 	@Override
-	protected synchronized void onSave() {
+	protected void onSave() {
 		super.onSave();
 		// "Save and quit" does not go through onClose()
 		ScreenshotManager.save();

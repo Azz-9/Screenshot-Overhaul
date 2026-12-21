@@ -14,14 +14,14 @@ import org.jspecify.annotations.Nullable;
 
 import java.util.concurrent.CompletableFuture;
 
+import me.Azz_9.flex_lib.client.gui.components.Div;
 import me.Azz_9.flex_lib.client.gui.components.button.FlexButton;
 import me.Azz_9.flex_lib.client.gui.events.mouse.mouseButton.MouseDownEvent;
 import me.Azz_9.flex_lib.client.gui.renderer.ScreenGeometry;
 import me.Azz_9.flex_lib.client.gui.style.Length;
 import me.Azz_9.flex_lib.client.gui.style.Sides;
 import me.Azz_9.flex_lib.client.gui.style.StyleProperties;
-import me.Azz_9.flex_lib.client.gui.style.properties.Display;
-import me.Azz_9.flex_lib.client.gui.style.properties.FlexDirection;
+import me.Azz_9.screenshot_overhaul.client.config.ConfigFlexLib;
 import me.Azz_9.screenshot_overhaul.client.guiFlexLib.components.gallery.content.NameWidget;
 import me.Azz_9.screenshot_overhaul.client.guiFlexLib.components.rightClickMenu.RightClickMenu;
 import me.Azz_9.screenshot_overhaul.client.guiFlexLib.components.screenshotGallery.FullViewWidget;
@@ -33,7 +33,7 @@ import me.Azz_9.screenshot_overhaul.client.screenshot.Screenshot;
 import me.Azz_9.screenshot_overhaul.client.screenshot.ScreenshotList;
 import me.Azz_9.screenshot_overhaul.client.screenshot.ScreenshotManager;
 
-public class ScreenshotGalleryScreen extends AbstractSavableScreen {
+public class ScreenshotGalleryScreen extends AbstractGalleryScreen {
 
 	private static final int MARGIN = 10;
 
@@ -46,11 +46,7 @@ public class ScreenshotGalleryScreen extends AbstractSavableScreen {
 	}
 
 	@Override
-	protected void onInit() {
-		root().declaredStyle()
-				.set(StyleProperties.DISPLAY, Display.FLEX)
-				.set(StyleProperties.FLEX_DIRECTION, FlexDirection.COLUMN);
-
+	protected void onInitContent(final @NonNull Div content) {
 		FlexButton panoramasButton = new FlexButton();
 		panoramasButton.addText("screenshot_overhaul.options.panoramas");
 		panoramasButton.events().addEventListener(MouseDownEvent.class, _ ->
@@ -70,10 +66,9 @@ public class ScreenshotGalleryScreen extends AbstractSavableScreen {
 				.set(StyleProperties.MARGIN, Sides.of(Length.zero(), Length.px(MARGIN)))
 				.set(StyleProperties.FLEX_GROW, 1f);
 
-		root().addAll(panoramasButton, gallery);
-		super.onInit();
+		content.addAll(panoramasButton, gallery);
 
-		// onInit starts from an empty root
+		// the root starts empty each time the screen is initialized
 		fullView = null;
 		ScreenshotList.setOnChangeListener(_ -> refresh(false));
 	}
@@ -201,7 +196,7 @@ public class ScreenshotGalleryScreen extends AbstractSavableScreen {
 		if (event.isEscape() && RightClickMenu.closeIn(root())) {
 			return true;
 		}
-		if (event.key() == InputConstants.KEY_F5 && fullView == null && !isUnsavedOverlayShown()) {
+		if (event.key() == InputConstants.KEY_F5 && fullView == null && !isUnsavedDialogShown()) {
 			refresh(true);
 			return true;
 		}
@@ -213,15 +208,17 @@ public class ScreenshotGalleryScreen extends AbstractSavableScreen {
 	}
 
 	@Override
-	protected synchronized void onSave() {
+	protected void onSave() {
 		super.onSave();
 		// "Save and quit" does not go through onClose(): the renamed paths must be written here
 		ScreenshotManager.save();
+		ConfigFlexLib.CONFIG.trySave();
 	}
 
 	@Override
 	public void onClose() {
 		ScreenshotManager.save();
 		super.onClose();
+		ConfigFlexLib.CONFIG.trySave();
 	}
 }
