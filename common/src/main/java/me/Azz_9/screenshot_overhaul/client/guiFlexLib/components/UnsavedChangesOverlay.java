@@ -68,7 +68,7 @@ public class UnsavedChangesOverlay extends Div {
 		Div body = new Div();
 		body.addText("screenshot_overhaul.settings.unsaved.body");
 		body.declaredStyle()
-				.set(StyleProperties.COLOR, Colors.LIGHT_GRAY)
+				.set(StyleProperties.MINECRAFT_COLOR, Colors.LIGHT_GRAY)
 				.set(StyleProperties.FLEX_GROW, 1f);
 
 		Div buttonsRow = new Div();

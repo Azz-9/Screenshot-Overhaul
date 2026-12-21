@@ -65,7 +65,7 @@ public class PanoramaEntryWidget extends AbstractGalleryEntryWidget {
 
 		nameWidget.declaredStyle()
 				.set(StyleProperties.FONT_STYLE, hasNameChanged ? FontStyle.ITALIC : FontStyle.NORMAL)
-				.set(StyleProperties.COLOR, invalidName ? FlexColors.MINECRAFT_RED : TextInput.TEXT_COLOR);
+				.set(StyleProperties.MINECRAFT_COLOR, invalidName ? FlexColors.MINECRAFT_RED : TextInput.TEXT_COLOR);
 		nameWidget.tooltip(nameAlreadyTaken
 				? "screenshot_overhaul.gallery_widget.entry.name_already_taken"
 				: null

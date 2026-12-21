@@ -274,10 +274,6 @@ public class MetadataEditorPanel extends Div {
 		return button;
 	}
 
-	private static void setInvalid(final @NotNull TextInput input, final boolean invalid) {
-		input.declaredStyle().set(StyleProperties.COLOR, invalid ? FlexColors.MINECRAFT_RED : TextInput.TEXT_COLOR);
-	}
-
 	/**
 	 * A numeric field: {@code -} and {@code +} buttons around the input and a reset button. An empty input means
 	 * "no value"; an input that does not parse or is rejected by the validator is shown in red and not written.
@@ -315,6 +311,8 @@ public class MetadataEditorPanel extends Div {
 			input = createInput(initialValue == null ? "" : initialValue.toString());
 			input.setHint("screenshot_overhaul.empty");
 			input.events().addEventListener(InputEvent.class, _ -> onTextChanged(input.getValue()));
+			input.declaredStyle().on(PseudoState.INVALID)
+					.set(StyleProperties.MINECRAFT_COLOR, FlexColors.MINECRAFT_RED);
 
 			resetButton = createResetButton(() -> {
 				input.setValue(initialValue == null ? "" : initialValue.toString());
@@ -341,12 +339,13 @@ public class MetadataEditorPanel extends Div {
 			try {
 				N parsed = parser.apply(text.trim());
 				if (!validator.test(parsed)) {
-					setInvalid(input, true);
+					input.setInvalid(true);
 					return;
 				}
 				apply(parsed, true);
-			} catch (NumberFormatException ignored) {
-				setInvalid(input, true);
+				//input.setInvalid(false);
+			} catch (NumberFormatException _) {
+				input.setInvalid(true);
 			}
 		}
 
@@ -361,7 +360,7 @@ public class MetadataEditorPanel extends Div {
 		/** Takes {@code value} as the current one: shows the input as valid and writes it to the metadata. */
 		private void apply(final @Nullable N value, final boolean write) {
 			current = value;
-			setInvalid(input, false);
+			input.setInvalid(false);
 			if (write) callback.accept(value);
 			resetButton.setDisabled(Objects.equals(value, initialValue));
 			updateTooltip();
@@ -388,6 +387,8 @@ public class MetadataEditorPanel extends Div {
 			input = createInput(initialValue == null ? "" : initialValue);
 			input.setMaxLength(MAX_STRING_LENGTH);
 			input.setHint(hintKey != null ? hintKey : "screenshot_overhaul.empty");
+			input.declaredStyle().on(PseudoState.INVALID)
+					.set(StyleProperties.MINECRAFT_COLOR, FlexColors.MINECRAFT_RED);
 
 			resetButton = createResetButton(() -> {
 				input.setValue(initialValue == null ? "" : initialValue);
@@ -412,9 +413,9 @@ public class MetadataEditorPanel extends Div {
 			resetButton.setDisabled(Objects.equals(value, initialValue));
 			try {
 				setter.accept(value);
-				setInvalid(input, false);
-			} catch (Exception ignored) {
-				setInvalid(input, true);
+				input.setInvalid(false);
+			} catch (Exception _) {
+				input.setInvalid(true);
 			}
 		}
 	}

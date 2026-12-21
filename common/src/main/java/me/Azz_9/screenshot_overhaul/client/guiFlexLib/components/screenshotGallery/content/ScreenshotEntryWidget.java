@@ -70,7 +70,7 @@ public class ScreenshotEntryWidget extends AbstractGalleryEntryWidget {
 					: null
 			);
 			nameWidget.declaredStyle().set(
-					StyleProperties.COLOR,
+					StyleProperties.MINECRAFT_COLOR,
 					invalidName
 							? FlexColors.MINECRAFT_RED
 							: TextInput.TEXT_COLOR
