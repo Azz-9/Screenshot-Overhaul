@@ -21,6 +21,7 @@ import me.Azz_9.screenshot_overhaul.ScreenshotLogger;
 import me.Azz_9.screenshot_overhaul.client.Colors;
 import me.Azz_9.screenshot_overhaul.client.cache.ScreenshotTextureCache;
 import me.Azz_9.screenshot_overhaul.client.config.Config;
+import me.Azz_9.screenshot_overhaul.client.config.ConfigFlexLib;
 import me.Azz_9.screenshot_overhaul.client.gui.Loading;
 import me.Azz_9.screenshot_overhaul.client.gui.components.gallery.ScrollableGallery;
 import me.Azz_9.screenshot_overhaul.client.gui.components.screenshotGallery.content.ScreenshotEntryWidget;
@@ -51,7 +52,7 @@ public class ScreenshotGalleryWidget extends ScrollableGallery<ScreenshotEntryWi
 	                               @Nullable Consumer<List<ScreenshotEntryWidget>> onEntriesChanged,
 								   @Nullable Consumer<Screenshot> onThumbnailClicked,
 								   @NonNull Consumer<Screenshot> onDeleteRequested) {
-		super(x, y, width, height, MIN_THUMB_WIDTH, MAX_THUMB_WIDTH, ASPECT_RATIO, Config.getInstance().screenshotSortOrder);
+		super(x, y, width, height, MIN_THUMB_WIDTH, MAX_THUMB_WIDTH, ASPECT_RATIO, ConfigFlexLib.screenshotSortOrder);
 		this.onEntriesChanged = onEntriesChanged;
 		this.onThumbnailClicked = onThumbnailClicked;
 		this.onDeleteRequested = onDeleteRequested;

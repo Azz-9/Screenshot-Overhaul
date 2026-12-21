@@ -15,7 +15,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 
 import me.Azz_9.screenshot_overhaul.CommonClass;
-import me.Azz_9.screenshot_overhaul.client.config.Config;
+import me.Azz_9.screenshot_overhaul.client.config.ConfigFlexLib;
 
 @Mixin(ClientAdvancements.class)
 public abstract class ClientAdvancementsMixin {
@@ -28,12 +28,12 @@ public abstract class ClientAdvancementsMixin {
 			)
 	)
 	private void update(ToastManager instance, Toast toast, Operation<Void> original) {
-		if (Config.getInstance().grabScreenshotOnAdvancement.getValue()) {
+		if (ConfigFlexLib.grabScreenshotOnAdvancement.getValue()) {
 			CommonClass.runLater(() -> Screenshot.grab(
 					MINECRAFT.gameDirectory,
 					MINECRAFT.gameRenderer.mainRenderTarget(),
 					message -> MINECRAFT.showDebugChat(message)
-			), Config.getInstance().advancementScreenshotDelay.getValue());
+			), ConfigFlexLib.advancementScreenshotDelay.getValue());
 		}
 	}
 }

@@ -50,7 +50,7 @@ public final class Config {
 	public final @NonNull ConfigObject<Boolean> hideChatOnScreenshot = ConfigObject.nonNull(false, "screenshot_overhaul.config.hide_chat_on_screenshot", Boolean.class);
 	public final @NonNull ConfigObject<Boolean> hideHudOnScreenshot = ConfigObject.nonNull(false, "screenshot_overhaul.config.hide_hud_on_screenshot", Boolean.class);
 	public final @NonNull ConfigObject<Boolean> hideHandOnScreenshot = ConfigObject.nonNull(false, "screenshot_overhaul.config.hide_hand_on_screenshot", Boolean.class);
-	public final @NonNull ConfigObject<Boolean> grabScreenshotOnAdvancement = ConfigObject.nonNull(false, "screenshot_overhaul.config.grab_on_advancement", Boolean.class);
+	public final @NonNull ConfigObject<Boolean> grabScreenshotOnAdvancement = ConfigObject.nonNull(false, "screenshot_overhaul.config.grab_screenshot_on_advancement", Boolean.class);
 	public final @NonNull ConfigObject<Integer> advancementScreenshotDelay = ConfigObject.withApplier(20, "screenshot_overhaul.config.advancement_screenshot_delay", Integer.class, integer -> integer != null ? Mth.clamp(integer, 0, 100) : 20);
 
 	public final @NonNull ConfigObject<String> panoramaFolderName = ConfigObject.withApplier("panorama_<datetime>", "screenshot_overhaul.config.panorama_folder_name", String.class, pattern -> ScreenshotFileNameParser.validate(pattern) ? pattern : "panorama_<datetime>");

@@ -23,7 +23,7 @@ import journeymap.api.v2.common.Context;
 import journeymap.api.v2.common.JourneyMapPlugin;
 import me.Azz_9.screenshot_overhaul.ScreenshotLogger;
 import me.Azz_9.screenshot_overhaul.client.cache.ScreenshotTextureCache;
-import me.Azz_9.screenshot_overhaul.client.config.Config;
+import me.Azz_9.screenshot_overhaul.client.config.ConfigFlexLib;
 import me.Azz_9.screenshot_overhaul.client.metadata.Metadata;
 import me.Azz_9.screenshot_overhaul.client.screenshot.CopyScreenshot;
 import me.Azz_9.screenshot_overhaul.client.screenshot.Screenshot;
@@ -48,7 +48,7 @@ public class JourneyMapIntegration implements IClientPlugin {
 	}
 
 	public static void init() {
-		if (!Config.getInstance().showScreenshotsOnJourneyMap.getValue()) return;
+		if (!ConfigFlexLib.showScreenshotsOnJourneyMap.getValue()) return;
 
 		ScreenshotList.whenScreenshotsLoaded(screenshots -> {
 			for (Screenshot screenshot : screenshots) {

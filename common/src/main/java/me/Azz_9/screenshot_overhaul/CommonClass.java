@@ -17,15 +17,16 @@ import org.jetbrains.annotations.NotNull;
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 
-import java.io.IOException;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
 
+import me.Azz_9.flex_lib.client.config.gui.FlexConfigs;
 import me.Azz_9.screenshot_overhaul.client.Colors;
-import me.Azz_9.screenshot_overhaul.client.config.Config;
-import me.Azz_9.screenshot_overhaul.client.config.ConfigLoader;
+import me.Azz_9.screenshot_overhaul.client.config.ConfigFlexLib;
 import me.Azz_9.screenshot_overhaul.client.panorama.Panorama;
 import me.Azz_9.screenshot_overhaul.client.panorama.PanoramaHolder;
 import me.Azz_9.screenshot_overhaul.client.preview.ScreenshotPreview;
@@ -69,25 +70,23 @@ public class CommonClass {
 
 		MINECRAFT = Minecraft.getInstance();
 
-		try {
-			ConfigLoader.load();
-			Config.getInstance().screenshotsDir.addOnChangeListener(CommonClass::onScreenshotDirectoryChanged);
-		} catch (IOException e) {
-			ScreenshotLogger.error("Failed to load config file.", e.getMessage());
-		}
+		// the config is loaded when ConfigFlexLib is first used
+		ConfigFlexLib.screenshotsDir.addListener(CommonClass::onScreenshotDirectoryChanged);
+		FlexConfigs.registerScreen(Constants.MOD_ID, ConfigFlexLib::screen);
 
 		if (CompatManager.journeyMapPresent()) {
-			Config.getInstance().showScreenshotsOnJourneyMap.addOnChangeListener(_ -> JourneyMapIntegration.onScreenshotListChange());
+			ConfigFlexLib.showScreenshotsOnJourneyMap.addListener(_ -> JourneyMapIntegration.onScreenshotListChange());
 		}
 
 		// load screenshots
 		ScreenshotList.loadAsync();
 		ScreenshotManager.load();
-		if (Config.getInstance().selectedPanoramaUUID.getValue() != null) {
+		Optional<UUID> selectedPanoramaUUID = ConfigFlexLib.selectedPanoramaUUID.getValue();
+		if (selectedPanoramaUUID.isPresent()) {
 			ScreenshotList.whenPanoramasLoaded(panoramas -> {
 				Panorama selectedPanorama = null;
 				for (Panorama panorama : panoramas) {
-					if (Config.getInstance().selectedPanoramaUUID.getValue().equals(panorama.uuid())) {
+					if (selectedPanoramaUUID.get().equals(panorama.uuid())) {
 						selectedPanorama = panorama;
 					}
 				}
@@ -123,8 +122,8 @@ public class CommonClass {
 
 	public static boolean handleGlobalKeyPressHook(InputConstants.Key key, boolean controlDown) {
 		if (getPanoramaScreenshotKeybind() != null && getPanoramaScreenshotKeybind().matches(key)) {
-			Component text = MINECRAFT.grabPanoramixScreenshot(Config.getInstance().getAbsoluteScreenshotsDir().toFile());
-			if (Config.getInstance().showChatMessage.getValue()) {
+			Component text = MINECRAFT.grabPanoramixScreenshot(ConfigFlexLib.getAbsoluteScreenshotsDir().toFile());
+			if (ConfigFlexLib.showChatMessage.getValue()) {
 				MINECRAFT.showDebugChat(text);
 			}
 			return true;
@@ -152,7 +151,7 @@ public class CommonClass {
 
 	private static void renderScreenshotFlash(@NonNull GuiGraphicsExtractor graphics) {
 		long elapsed = System.currentTimeMillis() - lastScreenshotTime;
-		if (Config.getInstance().screenshotFlash.getValue() && elapsed < FLASH_DURATION) {
+		if (ConfigFlexLib.screenshotFlash.getValue() && elapsed < FLASH_DURATION) {
 			graphics.fill(0, 0, graphics.guiWidth(), graphics.guiHeight(), ARGB.color(1 - Ease.outCubic((float) elapsed / FLASH_DURATION), Colors.WHITE));
 		}
 	}

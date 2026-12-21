@@ -1,6 +1,6 @@
 package me.Azz_9.screenshot_overhaul.mixin;
 
-import static me.Azz_9.screenshot_overhaul.client.config.Config.RotationDirection.TO_RIGHT;
+import static me.Azz_9.screenshot_overhaul.client.config.ConfigFlexLib.RotationDirection.TO_RIGHT;
 
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
@@ -13,7 +13,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-import me.Azz_9.screenshot_overhaul.client.config.Config;
+import me.Azz_9.screenshot_overhaul.client.config.ConfigFlexLib;
 import me.Azz_9.screenshot_overhaul.client.renderState.PanoramaThumbnailRenderQueue;
 import me.Azz_9.screenshot_overhaul.client.renderState.PanoramaThumbnailRenderState;
 
@@ -40,10 +40,10 @@ public abstract class GuiRendererMixin {
 	private void wrapCubeMapRender(CubeMap instance, float rotXInDegrees, float rotYInDegrees, Operation<Void> original) {
 		original.call(
 				instance,
-				(float) Config.getInstance().verticalAngle.getValue(),
-				Config.getInstance().startingHorizontalAngle.getValue() + rotYInDegrees *
-						Config.getInstance().rotationSpeed.getValue() *
-						(Config.getInstance().rotationDirection.getValue() == TO_RIGHT ? -0.1f : 0.1f)
+				(float) ConfigFlexLib.verticalAngle.getValue(),
+				ConfigFlexLib.startingHorizontalAngle.getValue() + rotYInDegrees *
+						ConfigFlexLib.rotationSpeed.getValue() *
+						(ConfigFlexLib.rotationDirection.getValue() == TO_RIGHT ? -0.1f : 0.1f)
 		);
 	}
 }

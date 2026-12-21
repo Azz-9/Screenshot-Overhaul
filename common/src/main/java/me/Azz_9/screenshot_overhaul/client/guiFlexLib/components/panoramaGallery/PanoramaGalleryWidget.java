@@ -19,7 +19,7 @@ import me.Azz_9.flex_lib.client.gui.style.Length;
 import me.Azz_9.flex_lib.client.gui.style.StyleProperties;
 import me.Azz_9.screenshot_overhaul.ScreenshotLogger;
 import me.Azz_9.screenshot_overhaul.client.cache.PanoramaTextureCache;
-import me.Azz_9.screenshot_overhaul.client.config.Config;
+import me.Azz_9.screenshot_overhaul.client.config.ConfigFlexLib;
 import me.Azz_9.screenshot_overhaul.client.guiFlexLib.components.gallery.ScrollableGallery;
 import me.Azz_9.screenshot_overhaul.client.guiFlexLib.components.panoramaGallery.content.PanoramaEntryWidget;
 import me.Azz_9.screenshot_overhaul.client.panorama.Panorama;
@@ -44,7 +44,7 @@ public class PanoramaGalleryWidget extends ScrollableGallery<PanoramaEntryWidget
 			final @Nullable Runnable onResetToDefault,
 			final @NotNull Class<T> screenClass
 	) {
-		super(Config.getInstance().panoramaSortOrder, Length.px(MIN_THUMBNAIL_WIDTH), 1f,
+		super(ConfigFlexLib.panoramaSortOrder, Length.px(MIN_THUMBNAIL_WIDTH), 1f,
 				"screenshot_overhaul.gallery_widget.no_panorama");
 		this.onEntriesChanged = onEntriesChanged;
 		this.onThumbnailClicked = onThumbnailClicked;

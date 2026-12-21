@@ -20,7 +20,7 @@ import me.Azz_9.flex_lib.client.gui.style.Sides;
 import me.Azz_9.flex_lib.client.gui.style.StyleProperties;
 import me.Azz_9.flex_lib.client.gui.style.properties.Display;
 import me.Azz_9.flex_lib.client.gui.style.properties.FlexDirection;
-import me.Azz_9.screenshot_overhaul.client.config.ConfigLoader;
+import me.Azz_9.screenshot_overhaul.client.config.ConfigFlexLib;
 import me.Azz_9.screenshot_overhaul.client.guiFlexLib.components.gallery.content.NameWidget;
 import me.Azz_9.screenshot_overhaul.client.guiFlexLib.components.panoramaGallery.PanoramaGalleryWidget;
 import me.Azz_9.screenshot_overhaul.client.guiFlexLib.components.panoramaGallery.content.PanoramaEntryWidget;
@@ -126,13 +126,13 @@ public class PanoramaGalleryScreen extends AbstractSavableScreen {
 		super.onSave();
 		// "Save and quit" does not go through onClose()
 		ScreenshotManager.save();
-		ConfigLoader.trySave();
+		ConfigFlexLib.CONFIG.trySave();
 	}
 
 	@Override
 	public void onClose() {
 		ScreenshotManager.save();
 		super.onClose();
-		ConfigLoader.trySave();
+		ConfigFlexLib.CONFIG.trySave();
 	}
 }

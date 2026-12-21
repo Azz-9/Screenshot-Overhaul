@@ -2,7 +2,7 @@ package me.Azz_9.screenshot_overhaul.client.screenshot;
 
 import org.jspecify.annotations.Nullable;
 
-import me.Azz_9.screenshot_overhaul.client.config.Config;
+import me.Azz_9.screenshot_overhaul.client.config.ConfigFlexLib;
 
 public class FutureScreenshotState {
 	public static volatile boolean suppressHud = false;
@@ -21,8 +21,8 @@ public class FutureScreenshotState {
 	}
 
 	public static boolean shouldRequestScreenshot() {
-		return Config.getInstance().hideHudOnScreenshot.getValue()
-				|| Config.getInstance().hideChatOnScreenshot.getValue()
-				|| Config.getInstance().hideHandOnScreenshot.getValue();
+		return ConfigFlexLib.hideHudOnScreenshot.getValue()
+				|| ConfigFlexLib.hideChatOnScreenshot.getValue()
+				|| ConfigFlexLib.hideHandOnScreenshot.getValue();
 	}
 }

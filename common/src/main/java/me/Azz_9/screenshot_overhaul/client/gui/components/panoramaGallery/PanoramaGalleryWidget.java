@@ -18,7 +18,7 @@ import java.util.function.Consumer;
 import me.Azz_9.screenshot_overhaul.ScreenshotLogger;
 import me.Azz_9.screenshot_overhaul.client.Colors;
 import me.Azz_9.screenshot_overhaul.client.cache.PanoramaTextureCache;
-import me.Azz_9.screenshot_overhaul.client.config.Config;
+import me.Azz_9.screenshot_overhaul.client.config.ConfigFlexLib;
 import me.Azz_9.screenshot_overhaul.client.gui.Loading;
 import me.Azz_9.screenshot_overhaul.client.gui.components.gallery.ScrollableGallery;
 import me.Azz_9.screenshot_overhaul.client.gui.components.panoramaGallery.content.PanoramaEntryWidget;
@@ -49,7 +49,7 @@ public class PanoramaGalleryWidget extends ScrollableGallery<PanoramaEntryWidget
 								 @Nullable Consumer<Panorama> onThumbnailClicked,
 								 @NonNull Consumer<Panorama> onDeleteRequested,
 								 @Nullable Runnable onResetToDefault) {
-		super(x, y, width, height, MIN_THUMB_WIDTH, MAX_THUMB_WIDTH, ASPECT_RATIO, Config.getInstance().panoramaSortOrder);
+		super(x, y, width, height, MIN_THUMB_WIDTH, MAX_THUMB_WIDTH, ASPECT_RATIO, ConfigFlexLib.panoramaSortOrder);
 		this.onEntriesChanged = onEntriesChanged;
 		this.onThumbnailClicked = onThumbnailClicked;
 		this.onDeleteRequested = onDeleteRequested;

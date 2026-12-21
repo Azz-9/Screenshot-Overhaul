@@ -35,7 +35,7 @@ import java.util.function.Consumer;
 
 import me.Azz_9.screenshot_overhaul.CommonClass;
 import me.Azz_9.screenshot_overhaul.client.Sounds;
-import me.Azz_9.screenshot_overhaul.client.config.Config;
+import me.Azz_9.screenshot_overhaul.client.config.ConfigFlexLib;
 import me.Azz_9.screenshot_overhaul.client.metadata.MetadataUtils;
 import me.Azz_9.screenshot_overhaul.client.panorama.PanoramaFaceContext;
 import me.Azz_9.screenshot_overhaul.client.panorama.ScreenshotContext;
@@ -55,9 +55,9 @@ public abstract class ScreenshotMixin {
 		}
 
 		if (FutureScreenshotState.shouldRequestScreenshot()) {
-			FutureScreenshotState.suppressHud = Config.getInstance().hideHudOnScreenshot.getValue();
-			FutureScreenshotState.suppressChat = !Config.getInstance().hideHudOnScreenshot.getValue() && Config.getInstance().hideChatOnScreenshot.getValue();
-			FutureScreenshotState.suppressHand = Config.getInstance().hideHandOnScreenshot.getValue();
+			FutureScreenshotState.suppressHud = ConfigFlexLib.hideHudOnScreenshot.getValue();
+			FutureScreenshotState.suppressChat = !ConfigFlexLib.hideHudOnScreenshot.getValue() && ConfigFlexLib.hideChatOnScreenshot.getValue();
+			FutureScreenshotState.suppressHand = ConfigFlexLib.hideHandOnScreenshot.getValue();
 			FutureScreenshotState.captureRequested = true;
 			FutureScreenshotState.pendingCapture = () -> original.call(workDir, forceName, target, downscaleFactor, callback);
 		} else {
@@ -78,7 +78,7 @@ public abstract class ScreenshotMixin {
 			return faceCtx.panoramaFolder();
 		}
 
-		return Config.getInstance().getAbsoluteScreenshotsDir().toFile();
+		return ConfigFlexLib.getAbsoluteScreenshotsDir().toFile();
 	}
 
 	@WrapOperation(
@@ -91,7 +91,7 @@ public abstract class ScreenshotMixin {
 	private static void wrapTakeScreenshot(RenderTarget target, int downscaleFactor, Consumer<NativeImage> callback, Operation<Void> original) {
 		PanoramaFaceContext faceCtx = ScreenshotContext.PANORAMA_FACE.get();
 
-		if (Config.getInstance().screenshotSound.getValue() && (faceCtx == null || faceCtx.faceIndex() == 0)) {
+		if (ConfigFlexLib.screenshotSound.getValue() && (faceCtx == null || faceCtx.faceIndex() == 0)) {
 			// play shutter sound
 			MINECRAFT.getSoundManager().play(SimpleSoundInstance.forUI(Sounds.SHUTTER, 1, 1));
 		}
@@ -103,8 +103,8 @@ public abstract class ScreenshotMixin {
 			int originalWidth = window.getWidth();
 			int originalHeight = window.getHeight();
 
-			if (Config.getInstance().allowCustomResolution()) {
-				Config.Resolution2D resolution = Config.getInstance().screenshotResolution.getValue();
+			if (ConfigFlexLib.allowCustomResolution()) {
+				ConfigFlexLib.Resolution2D resolution = ConfigFlexLib.screenshotResolution.getValue();
 				window.setWidth(resolution.width());
 				window.setHeight(resolution.height());
 				target.resize(resolution.width(), resolution.height());
@@ -116,7 +116,7 @@ public abstract class ScreenshotMixin {
 
 			original.call(target, downscaleFactor, callback);
 
-			if (Config.getInstance().allowCustomResolution()) {
+			if (ConfigFlexLib.allowCustomResolution()) {
 				window.setWidth(originalWidth);
 				window.setHeight(originalHeight);
 				target.resize(originalWidth, originalHeight);
@@ -191,7 +191,7 @@ public abstract class ScreenshotMixin {
 		Files.write(file.toPath(), pngWithMeta);
 
 		// preview
-		if (Config.getInstance().showPreview.getValue()) {
+		if (ConfigFlexLib.showPreview.getValue()) {
 			if (faceCtx != null) {
 				if (faceCtx.faceIndex() == 0) {
 					ScreenshotPreview.setPanorama(file, faceCtx.panoramaId());
@@ -203,7 +203,7 @@ public abstract class ScreenshotMixin {
 
 		if (faceCtx != null) {
 			ScreenshotManager.setHiddenFromMap(
-					Config.getInstance().getAbsoluteScreenshotsDir().relativize(file.toPath()).toString(),
+					ConfigFlexLib.getAbsoluteScreenshotsDir().relativize(file.toPath()).toString(),
 					true
 			);
 		}
@@ -214,12 +214,12 @@ public abstract class ScreenshotMixin {
 			at = @At(value = "INVOKE", target = "Ljava/util/function/Consumer;accept(Ljava/lang/Object;)V")
 	)
 	private static boolean shouldSendMessage(Consumer<Component> instance, Object component) {
-		return Config.getInstance().showChatMessage.getValue();
+		return ConfigFlexLib.showChatMessage.getValue();
 	}
 
 	@Inject(method = "getFile", at = @At("HEAD"), cancellable = true)
 	private static void getFile(File picDir, CallbackInfoReturnable<File> cir) {
-		String pattern = Config.getInstance().screenshotsFileName.getValue();
+		String pattern = ConfigFlexLib.screenshotsFileName.getValue();
 		cir.setReturnValue(ScreenshotFileNameParser.resolve(picDir.toPath(), pattern).toFile());
 	}
 }

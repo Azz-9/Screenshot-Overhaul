@@ -14,7 +14,7 @@ import org.jspecify.annotations.Nullable;
 
 import java.util.concurrent.CompletableFuture;
 
-import me.Azz_9.screenshot_overhaul.client.config.ConfigLoader;
+import me.Azz_9.screenshot_overhaul.client.config.ConfigFlexLib;
 import me.Azz_9.screenshot_overhaul.client.gui.components.panoramaGallery.PanoramaGalleryWidget;
 import me.Azz_9.screenshot_overhaul.client.gui.components.toasts.CustomToastId;
 import me.Azz_9.screenshot_overhaul.client.panorama.Panorama;
@@ -96,6 +96,6 @@ public class PanoramaGalleryScreen extends AbstractSavableScreen {
 	public void onClose() {
 		ScreenshotManager.save();
 		super.onClose();
-		ConfigLoader.trySave();
+		ConfigFlexLib.CONFIG.trySave();
 	}
 }

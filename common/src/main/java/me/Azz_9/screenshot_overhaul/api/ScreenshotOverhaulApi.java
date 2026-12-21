@@ -11,7 +11,7 @@ import java.nio.file.Path;
 import java.util.function.Function;
 
 import me.Azz_9.screenshot_overhaul.client.config.AddonConfigRegistry;
-import me.Azz_9.screenshot_overhaul.client.config.Config;
+import me.Azz_9.screenshot_overhaul.client.config.ConfigFlexLib;
 import me.Azz_9.screenshot_overhaul.client.config.ConfigLoader;
 import me.Azz_9.screenshot_overhaul.client.gui.components.config.ConfigTabContent;
 import me.Azz_9.screenshot_overhaul.platform.Services;
@@ -51,6 +51,6 @@ public class ScreenshotOverhaulApi {
 	}
 
 	public static @NonNull Screen getSettingsScreen(@Nullable Screen parent) {
-		return Config.getInstance().getSettingsScreen(parent);
+		return ConfigFlexLib.screen(parent);
 	}
 }

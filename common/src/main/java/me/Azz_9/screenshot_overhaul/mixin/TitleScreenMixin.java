@@ -28,7 +28,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.ModifyArg;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-import me.Azz_9.screenshot_overhaul.client.config.Config;
+import me.Azz_9.screenshot_overhaul.client.config.ConfigFlexLib;
 import me.Azz_9.screenshot_overhaul.client.guiFlexLib.screen.ScreenshotGalleryScreen;
 
 @Mixin(value = TitleScreen.class, priority = 1100)
@@ -56,7 +56,7 @@ public abstract class TitleScreenMixin extends Screen {
 	@Expression("numberOfButtons = ?")
 	@Inject(method = "init", at = @At(value = "MIXINEXTRAS:EXPRESSION", shift = At.Shift.AFTER))
 	private void reserveSlot(CallbackInfo ci, @Local(name = "numberOfButtons") LocalIntRef numberOfButtons) {
-		if (Config.getInstance().titleScreenButtonStyle.getValue() == Config.ScreenButtonStyle.ICON) {
+		if (ConfigFlexLib.titleScreenButtonStyle.getValue() == ConfigFlexLib.ScreenButtonStyle.ICON) {
 			numberOfButtons.set(numberOfButtons.get() + 1);
 		}
 	}
@@ -71,7 +71,7 @@ public abstract class TitleScreenMixin extends Screen {
 			@Local(name = "topPos") int topPos,
 			@Local(name = "numberOfButtons") int numberOfButtons
 	) {
-		switch (Config.getInstance().titleScreenButtonStyle.getValue()) {
+		switch (ConfigFlexLib.titleScreenButtonStyle.getValue()) {
 			case ICON -> {
 				currentButton.set(currentButton.get() + 1);
 
@@ -125,7 +125,7 @@ public abstract class TitleScreenMixin extends Screen {
 
 	@ModifyArg(method = "init", at = @At(value = "INVOKE", target = "Lcom/mojang/realmsclient/gui/screens/RealmsNotificationsScreen;init(II)V"), index = 1)
 	private int adjustRealmsHeight(int height) {
-		if (Config.getInstance().titleScreenButtonStyle.getValue() == Config.ScreenButtonStyle.CLASSIC) {
+		if (ConfigFlexLib.titleScreenButtonStyle.getValue() == ConfigFlexLib.ScreenButtonStyle.CLASSIC) {
 			return height - 51;
 		} else {
 			return height;

@@ -84,6 +84,8 @@
 	"screenshot_overhaul.settings.default_file_dialog_title.files_only": "Select a file",
 	"screenshot_overhaul.settings.default_file_dialog_title.directories_only": "Select a directory",
 
+	"screenshot_overhaul.config.title": "Screenshot overhaul config screen",
+
 	"screenshot_overhaul.config.category.general": "General",
 	"screenshot_overhaul.config.category.screenshot": "Screenshot",
 	"screenshot_overhaul.config.category.panorama": "Panorama",
@@ -93,7 +95,8 @@
 	"screenshot_overhaul.config.section.panorama_animation": "Panorama animation",
 
 	"screenshot_overhaul.config.enable_whole_mod": "Enable whole mod",
-	"screenshot_overhaul.config.button_style": "Title screen button style",
+	"screenshot_overhaul.config.title_screen_button_style": "Title screen button style",
+	"screenshot_overhaul.config.pause_screen_button_style": "Pause screen button style",
 	"screenshot_overhaul.config.button_style.icon": "Icon",
 	"screenshot_overhaul.config.button_style.classic": "Classic",
 	"screenshot_overhaul.config.show_screenshots_on_xaeros_world_map": "Show screenshots on Xaero's World Map",
@@ -109,9 +112,9 @@
 	"screenshot_overhaul.config.hide_chat_on_screenshot": "Hide chat on screenshot",
 	"screenshot_overhaul.config.hide_hud_on_screenshot": "Hide hud on screenshot",
 	"screenshot_overhaul.config.hide_hand_on_screenshot": "Hide hand on screenshot",
-	"screenshot_overhaul.config.grab_on_advancement": "Grab screenshot on advancement",
+	"screenshot_overhaul.config.grab_screenshot_on_advancement": "Grab screenshot on advancement",
 	"screenshot_overhaul.config.advancement_screenshot_delay": "Advancement screenshot delay in ticks",
-	"screenshot_overhaul.config.show_screenshot_preview": "Show preview",
+	"screenshot_overhaul.config.show_preview": "Show preview",
 	"screenshot_overhaul.config.preview_placement": "Preview placement",
 	"screenshot_overhaul.config.preview_placement.top_left": "Top left ⬉",
 	"screenshot_overhaul.config.preview_placement.top_right": "Top right ⬈",

@@ -25,8 +25,8 @@ import me.Azz_9.flex_lib.client.gui.style.grid.*;
 import me.Azz_9.flex_lib.client.gui.style.properties.*;
 import me.Azz_9.screenshot_overhaul.client.Colors;
 import me.Azz_9.screenshot_overhaul.client.CommonSprites;
-import me.Azz_9.screenshot_overhaul.client.config.Config;
-import me.Azz_9.screenshot_overhaul.client.config.SavableObject;
+import me.Azz_9.screenshot_overhaul.client.config.ConfigFlexLib;
+import me.Azz_9.flex_lib.config.ConfigEntry;
 import me.Azz_9.screenshot_overhaul.client.screenshot.ScreenshotList;
 import me.Azz_9.screenshot_overhaul.client.screenshot.ScreenshotManager;
 
@@ -55,7 +55,7 @@ public abstract class ScrollableGallery<T extends AbstractGalleryEntryWidget> ex
 	private boolean rebuildPending = false;
 
 	protected ScrollableGallery(
-			final @NotNull SavableObject<SortMode> sortConfig,
+			final @NotNull ConfigEntry<SortMode> sortConfig,
 			final @NotNull Length minThumbnailWidth,
 			final float aspectRatio,
 			final @NotNull String emptyMessageKey
@@ -109,7 +109,7 @@ public abstract class ScrollableGallery<T extends AbstractGalleryEntryWidget> ex
 		openFolderButton = FlexIconButton.basic20x20(CommonSprites.FOLDER_SPRITE);
 		openFolderButton.tooltip("screenshot_overhaul.gallery_widget.open_screenshot_folder");
 		openFolderButton.events().addEventListener(MouseDownEvent.class, _ ->
-				Util.getPlatform().openPath(Config.getInstance().getAbsoluteScreenshotsDir()));
+				Util.getPlatform().openPath(ConfigFlexLib.getAbsoluteScreenshotsDir()));
 		openFolderButton.declaredStyle()
 				.set(StyleProperties.MARGIN_LEFT, Dimension.auto());
 
@@ -131,7 +131,7 @@ public abstract class ScrollableGallery<T extends AbstractGalleryEntryWidget> ex
 		emptyMessage = new Div();
 		styleOverlay(emptyMessage);
 		emptyMessage.declaredStyle()
-				.set(StyleProperties.COLOR, Colors.GRAY)
+				.set(StyleProperties.MINECRAFT_COLOR, Colors.GRAY)
 				.set(StyleProperties.FONT_STYLE, FontStyle.ITALIC)
 				.set(StyleProperties.DISPLAY, Display.NONE);
 		emptyMessage.addText(emptyMessageKey);
@@ -319,7 +319,7 @@ public abstract class ScrollableGallery<T extends AbstractGalleryEntryWidget> ex
 				.set(StyleProperties.DISPLAY, Display.FLEX)
 				.set(StyleProperties.ALIGN_ITEMS, AlignItems.CENTER)
 				.set(StyleProperties.GAP, Length.px(5))
-				.set(StyleProperties.COLOR, Colors.GRAY);
+				.set(StyleProperties.MINECRAFT_COLOR, Colors.GRAY);
 
 		separator.addAll(createSeparatorLine(), FlexText.ofTranslatable(label), createSeparatorLine());
 		return separator;

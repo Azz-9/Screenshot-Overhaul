@@ -15,13 +15,13 @@ import java.nio.file.Path;
 import java.util.HashMap;
 
 import me.Azz_9.screenshot_overhaul.ScreenshotLogger;
-import me.Azz_9.screenshot_overhaul.client.config.Config;
+import me.Azz_9.screenshot_overhaul.client.config.ConfigFlexLib;
 
 public class ScreenshotManager {
 
 	private static final @NonNull String STATES_FILE_NAME = "screenshot-states.json";
 
-	private static @NonNull Path statesFile = Config.getInstance().getAbsoluteScreenshotsDir().resolve(STATES_FILE_NAME);
+	private static @NonNull Path statesFile = ConfigFlexLib.getAbsoluteScreenshotsDir().resolve(STATES_FILE_NAME);
 
 	private static @NonNull HashMap<String, ScreenshotState> states = new HashMap<>();
 
@@ -95,8 +95,8 @@ public class ScreenshotManager {
 
 	public static void changeAbsoluteFilePath(@NonNull Path oldAbsoluteFilePath, @NonNull Path newAbsoluteFilePath) {
 		changeFilePath(
-				Config.getInstance().getAbsoluteScreenshotsDir().relativize(oldAbsoluteFilePath),
-				Config.getInstance().getAbsoluteScreenshotsDir().relativize(newAbsoluteFilePath)
+				ConfigFlexLib.getAbsoluteScreenshotsDir().relativize(oldAbsoluteFilePath),
+				ConfigFlexLib.getAbsoluteScreenshotsDir().relativize(newAbsoluteFilePath)
 		);
 	}
 
@@ -105,7 +105,7 @@ public class ScreenshotManager {
 	}
 
 	public static void clean() {
-		Path screenshotsDir = Config.getInstance().getAbsoluteScreenshotsDir();
+		Path screenshotsDir = ConfigFlexLib.getAbsoluteScreenshotsDir();
 
 		states.entrySet().removeIf(entry -> {
 			ScreenshotState state = entry.getValue();

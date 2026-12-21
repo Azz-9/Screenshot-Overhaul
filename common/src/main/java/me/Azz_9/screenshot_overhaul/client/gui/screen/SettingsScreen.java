@@ -11,7 +11,7 @@ import java.util.List;
 import java.util.Map;
 
 import me.Azz_9.screenshot_overhaul.client.config.AddonConfigRegistry;
-import me.Azz_9.screenshot_overhaul.client.config.ConfigLoader;
+import me.Azz_9.screenshot_overhaul.client.config.ConfigFlexLib;
 import me.Azz_9.screenshot_overhaul.client.config.option.ConfigOption;
 import me.Azz_9.screenshot_overhaul.client.gui.components.config.ConfigOptionListWidget;
 import me.Azz_9.screenshot_overhaul.client.gui.components.config.ConfigTabContent;
@@ -103,7 +103,7 @@ public class SettingsScreen extends TabsScreen {
 	@Override
 	protected void onSave() {
 		super.onSave();
-		ConfigLoader.trySave();
+		ConfigFlexLib.CONFIG.trySave();
 		AddonConfigRegistry.getEntries().forEach(e -> {
 			if (e.onSave() != null) e.onSave().run();
 		});

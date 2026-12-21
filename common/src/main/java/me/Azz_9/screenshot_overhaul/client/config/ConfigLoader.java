@@ -1,7 +1,5 @@
 package me.Azz_9.screenshot_overhaul.client.config;
 
-import static me.Azz_9.screenshot_overhaul.Constants.MOD_ID;
-
 import com.google.gson.*;
 import com.google.gson.stream.JsonReader;
 import com.google.gson.stream.JsonToken;
@@ -16,7 +14,6 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 
 import me.Azz_9.screenshot_overhaul.ScreenshotLogger;
-import me.Azz_9.screenshot_overhaul.platform.Services;
 
 
 public class ConfigLoader {
@@ -44,17 +41,12 @@ public class ConfigLoader {
 				}
 			})
 			.create();
-	private static final @NonNull Path CONFIG_FILE = Services.PLATFORM.getConfigDir().resolve(MOD_ID + ".json");
 
 	public static void save(@NonNull Object holder, @NonNull Path file) throws IOException {
 		ScreenshotLogger.info("Saving config...");
 		JsonObject root = new JsonObject();
 		collectFields(holder, root);
 		Files.writeString(file, GSON.toJson(root));
-	}
-
-	public static void save() throws IOException {
-		save(Config.getInstance(), CONFIG_FILE);
 	}
 
 	public static void trySave(@NonNull Object holder, @NonNull Path file) {
@@ -65,10 +57,6 @@ public class ConfigLoader {
 		}
 	}
 
-	public static void trySave() {
-		trySave(Config.getInstance(), CONFIG_FILE);
-	}
-
 	public static void load(@NonNull Object holder, @NonNull Path file) throws IOException {
 		ScreenshotLogger.info("Loading config...");
 		if (!Files.exists(file)) {
@@ -77,10 +65,6 @@ public class ConfigLoader {
 			return;
 		}
 		applyFields(holder, JsonParser.parseString(Files.readString(file)).getAsJsonObject());
-	}
-
-	public static void load() throws IOException {
-		load(Config.getInstance(), CONFIG_FILE);
 	}
 
 	private static void collectFields(@NonNull Object holder, @NonNull JsonObject root) {

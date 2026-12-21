@@ -1,5 +1,7 @@
 package me.Azz_9.screenshot_overhaul.client.guiFlexLib.components.screenshotGallery;
 
+import static me.Azz_9.screenshot_overhaul.CommonClass.MINECRAFT;
+
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -15,7 +17,7 @@ import me.Azz_9.flex_lib.client.gui.screens.FlexScreen;
 import me.Azz_9.flex_lib.client.gui.style.Length;
 import me.Azz_9.screenshot_overhaul.ScreenshotLogger;
 import me.Azz_9.screenshot_overhaul.client.CommonSprites;
-import me.Azz_9.screenshot_overhaul.client.config.Config;
+import me.Azz_9.screenshot_overhaul.client.config.ConfigFlexLib;
 import me.Azz_9.screenshot_overhaul.client.guiFlexLib.components.gallery.ScrollableGallery;
 import me.Azz_9.screenshot_overhaul.client.guiFlexLib.components.screenshotGallery.content.ScreenshotEntryWidget;
 import me.Azz_9.screenshot_overhaul.client.guiFlexLib.components.screenshotGallery.content.ScreenshotThumbnailWidget;
@@ -39,17 +41,15 @@ public class ScreenshotGalleryWidget extends ScrollableGallery<ScreenshotEntryWi
 			@NotNull Consumer<Screenshot> onDeleteRequested,
 			@NotNull Class<T> screenClass
 	) {
-		super(Config.getInstance().screenshotSortOrder, Length.px(140), 16f / 9f,
-				"screenshot_overhaul.gallery_widget.no_screenshot");
+		super(ConfigFlexLib.screenshotSortOrder, Length.px(140), 16f / 9f, "screenshot_overhaul.gallery_widget.no_screenshot");
 		this.onEntriesChanged = onEntriesChanged;
 		this.onThumbnailClicked = onThumbnailClicked;
 		this.onDeleteRequested = onDeleteRequested;
 
 		FlexIconButton settingsButton = FlexIconButton.basic20x20(CommonSprites.SETTINGS_SPRITE);
 		settingsButton.tooltip("screenshot_overhaul.settings");
-		settingsButton.events().addEventListener(MouseDownEvent.class, _ -> {
-			System.out.println("settings"); // TODO
-		});
+		settingsButton.events().addEventListener(MouseDownEvent.class, _ ->
+				MINECRAFT.gui.setScreen(ConfigFlexLib.screen(MINECRAFT.gui.screen())));
 		getTopBar().add(settingsButton);
 
 		ScreenshotList.whenScreenshotsLoaded((screenshots -> {

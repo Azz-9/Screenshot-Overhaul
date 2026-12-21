@@ -84,6 +84,8 @@
 	"screenshot_overhaul.settings.default_file_dialog_title.files_only": "Choisir un fichier",
 	"screenshot_overhaul.settings.default_file_dialog_title.directories_only": "Choisir un dossier",
 
+	"screenshot_overhaul.config.title": "Écran de configuration de Screenshot overhaul",
+
 	"screenshot_overhaul.config.category.general": "Général",
 	"screenshot_overhaul.config.category.screenshot": "Capture d'écran",
 	"screenshot_overhaul.config.category.panorama": "Panorama",
@@ -93,7 +95,8 @@
 	"screenshot_overhaul.config.section.panorama_animation": "Animation du panorama",
 
 	"screenshot_overhaul.config.enable_whole_mod": "Activer le mod",
-	"screenshot_overhaul.config.button_style": "Style du bouton dans l'écran titre",
+	"screenshot_overhaul.config.title_screen_button_style": "Style du bouton dans l'écran titre",
+	"screenshot_overhaul.config.pause_screen_button_style": "Style du bouton dans l'écran pause",
 	"screenshot_overhaul.config.button_style.icon": "Icône",
 	"screenshot_overhaul.config.button_style.classic": "Classique",
 	"screenshot_overhaul.config.show_screenshots_on_xaeros_world_map": "Afficher les captures d'écran sur la Xaero's World Map",
@@ -109,9 +112,9 @@
 	"screenshot_overhaul.config.hide_chat_on_screenshot": "Cacher le tchat sur les captures d'écran",
 	"screenshot_overhaul.config.hide_hud_on_screenshot": "Cacher le hud sur les captures d'écran",
 	"screenshot_overhaul.config.hide_hand_on_screenshot": "Cacher la main sur les captures d'écran",
-	"screenshot_overhaul.config.grab_on_advancement": "Faire une capture d'écran lors d'un succcès",
+	"screenshot_overhaul.config.grab_screenshot_on_advancement": "Faire une capture d'écran lors d'un succcès",
 	"screenshot_overhaul.config.advancement_screenshot_delay": "Retard des captures d'écran des succès en ticks",
-	"screenshot_overhaul.config.show_screenshot_preview": "Afficher la prévisualisation",
+	"screenshot_overhaul.config.show_preview": "Afficher la prévisualisation",
 	"screenshot_overhaul.config.preview_placement": "Placement de l'aperçu",
 	"screenshot_overhaul.config.preview_placement.top_left": "Haut gauche ⬉",
 	"screenshot_overhaul.config.preview_placement.top_right": "Haut droit ⬈",
