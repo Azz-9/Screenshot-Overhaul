@@ -1,5 +1,7 @@
 package me.Azz_9.screenshot_overhaul.compat.xaeroWorldmap.mixin;
 
+import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.blaze3d.platform.cursor.CursorTypes;
 
@@ -16,7 +18,6 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
@@ -44,8 +45,6 @@ public abstract class GuiMapMixin extends ScreenBase {
 	private static final int DONE_BUTTON_BOTTOM_MARGIN = (SCREENSHOT_PADDING - DONE_BUTTON_HEIGHT) / 2;
 	@Unique
 	private Button screenshot_overhaul$doneButton;
-	@Unique
-	private int screenshot_overhaul$mouseX, screenshot_overhaul$mouseY;
 
 	protected GuiMapMixin(Screen parent, Screen escape, Component titleIn) {
 		super(parent, escape, titleIn);
@@ -74,8 +73,15 @@ public abstract class GuiMapMixin extends ScreenBase {
 		screenshot_overhaul$selectScreenshot(screenshot);
 	}
 
-	@Inject(method = "extractRenderState", at = @At("TAIL"))
-	private void onExtractRenderState(GuiGraphicsExtractor guiGraphics, int scaledMouseX, int scaledMouseY, float partialTicks, CallbackInfo ci) {
+	@WrapMethod(method = "extractRenderState")
+	private void wrapExtractRenderState(GuiGraphicsExtractor guiGraphics, Operation<Void> original) {
+		// hide the mouse from the map while a screenshot is opened, so nothing under the overlay gets hovered
+		if (screenshot_overhaul$selectedScreenshot == null) {
+			original.call(guiGraphics);
+		} else {
+			guiGraphics.extractWithoutMouse(() -> original.call(guiGraphics));
+		}
+
 		if (screenshot_overhaul$selectedScreenshot == null) {
 			// hover cursor
 			HoveredMapElementHolder<?, ?> viewed = ((GuiMapAccessor) this).getViewed();
@@ -116,7 +122,6 @@ public abstract class GuiMapMixin extends ScreenBase {
 			);
 		}
 
-		// graphics.mouseX()/mouseY() are the real mouse coordinates, same as the ones captured at HEAD
 		screenshot_overhaul$doneButton.extractRenderState(guiGraphics);
 	}
 
@@ -130,20 +135,6 @@ public abstract class GuiMapMixin extends ScreenBase {
 	private void screenshot_overhaul$deselectScreenshot() {
 		screenshot_overhaul$selectedScreenshot = null;
 		screenshot_overhaul$doneButton.active = false;
-	}
-
-	@ModifyVariable(method = "extractRenderState", at = @At("HEAD"), argsOnly = true, name = "scaledMouseX")
-	private int modifyScaledMouseX(int scaledMouseX) {
-		screenshot_overhaul$mouseX = scaledMouseX;
-		if (screenshot_overhaul$selectedScreenshot != null) return -1;
-		return scaledMouseX;
-	}
-
-	@ModifyVariable(method = "extractRenderState", at = @At("HEAD"), argsOnly = true, name = "scaledMouseY")
-	private int modifyScaledMouseY(int scaledMouseY) {
-		screenshot_overhaul$mouseY = scaledMouseY;
-		if (screenshot_overhaul$selectedScreenshot != null) return -1;
-		return scaledMouseY;
 	}
 
 	@Inject(method = "mouseClicked", at = @At("HEAD"), cancellable = true)
