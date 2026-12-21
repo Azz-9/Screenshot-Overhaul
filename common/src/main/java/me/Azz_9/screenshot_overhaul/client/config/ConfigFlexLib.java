@@ -39,7 +39,7 @@ import me.Azz_9.screenshot_overhaul.compat.CompatManager;
 import me.Azz_9.screenshot_overhaul.utils.PathUtils;
 
 /**
- * The config of the mod, on Flex Lib's config API. It replaces {@link Config}: the values are the
+ * The config of the mod, on Flex Lib's config API. The values are the
  * {@link ConfigEntry}s below, the screen is {@link #screen}.
  *
  * <p>The key of an entry is also the end of its label key ({@code screenshot_overhaul.config.<key>}), which is why

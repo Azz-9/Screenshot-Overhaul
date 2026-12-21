@@ -1,4 +1,4 @@
-package me.Azz_9.screenshot_overhaul.client.gui.components.config;
+package me.Azz_9.screenshot_overhaul.client.gui.components;
 
 import static me.Azz_9.screenshot_overhaul.CommonClass.MINECRAFT;
 

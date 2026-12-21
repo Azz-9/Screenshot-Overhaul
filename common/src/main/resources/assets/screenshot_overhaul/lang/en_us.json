@@ -74,9 +74,6 @@
 	"screenshot_overhaul.favorite": "Favorite",
 
 	"screenshot_overhaul.settings": "Settings",
-	"screenshot_overhaul.settings.reset_to_default": "Reset to default",
-	"screenshot_overhaul.settings.validation.invalid": "Invalid value",
-	"screenshot_overhaul.settings.validation.out_of_range": "Value must be between %s and %s",
 	"screenshot_overhaul.settings.unsaved.title": "Unsaved changes",
 	"screenshot_overhaul.settings.unsaved.body": "You have unsaved changes. Are you sure you want to quit without saving?",
 	"screenshot_overhaul.settings.unsaved.cancel": "Cancel",

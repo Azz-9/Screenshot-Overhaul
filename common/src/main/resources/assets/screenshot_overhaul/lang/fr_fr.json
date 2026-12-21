@@ -74,9 +74,6 @@
 	"screenshot_overhaul.favorite": "Favoris",
 
 	"screenshot_overhaul.settings": "Paramètres",
-	"screenshot_overhaul.settings.reset_to_default": "Réinitialiser à la valeur par défaut",
-	"screenshot_overhaul.settings.validation.invalid": "Valeur invalide",
-	"screenshot_overhaul.settings.validation.out_of_range": "La valeur doit être comprise entre %s et %s",
 	"screenshot_overhaul.settings.unsaved.title": "Changements non sauvegardés",
 	"screenshot_overhaul.settings.unsaved.body": "Vous avez des changements non sauvegardés. Êtes vous sûr de vouloir quitter sans sauvegarder ?",
 	"screenshot_overhaul.settings.unsaved.cancel": "Annuler",

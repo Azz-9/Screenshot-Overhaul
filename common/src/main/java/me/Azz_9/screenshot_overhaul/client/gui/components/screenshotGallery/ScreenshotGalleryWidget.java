@@ -20,7 +20,7 @@ import java.util.function.Consumer;
 import me.Azz_9.screenshot_overhaul.ScreenshotLogger;
 import me.Azz_9.screenshot_overhaul.client.Colors;
 import me.Azz_9.screenshot_overhaul.client.cache.ScreenshotTextureCache;
-import me.Azz_9.screenshot_overhaul.client.config.Config;
+import me.Azz_9.screenshot_overhaul.client.config.ConfigFlexLib;
 import me.Azz_9.screenshot_overhaul.client.config.ConfigFlexLib;
 import me.Azz_9.screenshot_overhaul.client.gui.Loading;
 import me.Azz_9.screenshot_overhaul.client.gui.components.gallery.ScrollableGallery;
@@ -83,7 +83,7 @@ public class ScreenshotGalleryWidget extends ScrollableGallery<ScreenshotEntryWi
 	private @NonNull Button createSettingsButton() {
 		SpriteIconButton button = SpriteIconButton.TextAndIcon.builder(
 						Component.translatable("screenshot_overhaul.settings"),
-						(_) -> MINECRAFT.gui.setScreen(Config.getInstance().getSettingsScreen(MINECRAFT.gui.screen())),
+						(_) -> MINECRAFT.gui.setScreen(ConfigFlexLib.screen(MINECRAFT.gui.screen())),
 						true
 				)
 				.withTootip()
