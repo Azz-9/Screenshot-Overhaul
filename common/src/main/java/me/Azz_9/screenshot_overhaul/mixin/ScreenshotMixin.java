@@ -60,7 +60,9 @@ public abstract class ScreenshotMixin {
 			FutureScreenshotState.suppressChat = !Config.getInstance().hideHudOnScreenshot.getValue() && Config.getInstance().hideChatOnScreenshot.getValue();
 			FutureScreenshotState.suppressHand = Config.getInstance().hideHandOnScreenshot.getValue();
 			FutureScreenshotState.captureRequested = true;
-			FutureScreenshotState.pendingCapture = () -> original.call(workDir, forceName, target, downscaleFactor, callback);
+			String advancement = ScreenshotContext.ADVANCEMENT.get();
+			FutureScreenshotState.pendingCapture = () -> ScreenshotContext.runWithAdvancement(advancement,
+					() -> original.call(workDir, forceName, target, downscaleFactor, callback));
 		} else {
 			original.call(workDir, forceName, target, downscaleFactor, callback);
 		}
@@ -115,7 +117,10 @@ public abstract class ScreenshotMixin {
 				MINECRAFT.gameRenderer.renderLevel();
 			}
 
-			original.call(target, downscaleFactor, callback);
+			// the file name is resolved in the callback, which runs later: carry the advancement over to it
+			String advancement = ScreenshotContext.ADVANCEMENT.get();
+			original.call(target, downscaleFactor, (Consumer<NativeImage>) image ->
+					ScreenshotContext.runWithAdvancement(advancement, () -> callback.accept(image)));
 
 			if (Config.getInstance().allowCustomResolution()) {
 				window.setWidth(originalWidth);
@@ -220,7 +225,11 @@ public abstract class ScreenshotMixin {
 
 	@Inject(method = "getFile", at = @At("HEAD"), cancellable = true)
 	private static void getFile(File picDir, CallbackInfoReturnable<File> cir) {
-		String pattern = Config.getInstance().screenshotsFileName.getValue();
+		boolean useAdvancementPattern = ScreenshotContext.ADVANCEMENT.get() != null
+				&& Config.getInstance().useAdvancementFileName.getValue();
+		String pattern = useAdvancementPattern
+				? Config.getInstance().advancementFileName.getValue()
+				: Config.getInstance().screenshotsFileName.getValue();
 		cir.setReturnValue(ScreenshotFileNameParser.resolve(picDir.toPath(), pattern).toFile());
 	}
 }

@@ -52,6 +52,9 @@ public final class Config {
 	public final @NonNull ConfigObject<Boolean> grabScreenshotOnAdvancement = ConfigObject.nonNull(false, "screenshot_overhaul.config.grab_on_advancement", Boolean.class);
 	public final @NonNull ConfigObject<Integer> advancementScreenshotDelay = ConfigObject.withApplier(20, "screenshot_overhaul.config.advancement_screenshot_delay", Integer.class, integer -> integer != null ? Math.clamp(integer, 0, 100) : 20);
 
+	public final @NonNull ConfigObject<Boolean> useAdvancementFileName = ConfigObject.nonNull(false, "screenshot_overhaul.config.use_advancement_file_name", Boolean.class);
+	public final @NonNull ConfigObject<String> advancementFileName = ConfigObject.withApplier("<datetime>", "screenshot_overhaul.config.advancement_file_name", String.class, pattern -> ScreenshotFileNameParser.validate(pattern) ? pattern : "<datetime>");
+
 	public final @NonNull ConfigObject<String> panoramaFolderName = ConfigObject.withApplier("panorama_<datetime>", "screenshot_overhaul.config.panorama_folder_name", String.class, pattern -> ScreenshotFileNameParser.validate(pattern) ? pattern : "panorama_<datetime>");
 	public final @NonNull ConfigObject<Integer> panoramaResolution = ConfigObject.withApplier(1024, "screenshot_overhaul.config.panorama_resolution", Integer.class, integer -> integer != null ? Math.clamp(integer, 256, 4096) : 1024);
 	// TODO peut être faire en sorte que cette option soit juste un raccourci pour minecraft.gameRenderer.getGameRenderState().optionsRenderState.panoramaSpeed qui est déjà une option de base du jeu
@@ -186,6 +189,19 @@ public final class Config {
 				.dependsOn(enableWholeMod)
 				.build();
 
+		BooleanConfigOption useAdvancementFileName = BooleanConfigOption.builder(getInstance().useAdvancementFileName)
+				.dependsOn(grabScreenshotOnAdvancement)
+				.dependsOn(enableWholeMod)
+				.build();
+		StringConfigOption advancementFileName = StringConfigOption.builder(getInstance().advancementFileName)
+				.maxLength(MAX_FILE_STEM_LENGTH)
+				.tooltip(Component.translatable("screenshot_overhaul.config.advancement_file_name.tooltip"))
+				.validate(ScreenshotFileNameParser::validate, Component.translatable("screenshot_overhaul.config.screenshots_file_name.invalid"))
+				.dependsOn(useAdvancementFileName)
+				.dependsOn(grabScreenshotOnAdvancement)
+				.dependsOn(enableWholeMod)
+				.build();
+
 		ConfigTabContent screenshotContent = ConfigTabContent.builder()
 				.option(screenshotsFileName)
 				.option(screenshotsDir)
@@ -203,6 +219,8 @@ public final class Config {
 				.section(Component.translatable("screenshot_overhaul.config.section.advancement"))
 				.option(grabScreenshotOnAdvancement)
 				.option(advancementScreenshotDelay)
+				.option(useAdvancementFileName)
+				.option(advancementFileName)
 				.build();
 
 		screen.addConfigTab(Component.translatable("screenshot_overhaul.config.category.screenshot"), screenshotContent);
