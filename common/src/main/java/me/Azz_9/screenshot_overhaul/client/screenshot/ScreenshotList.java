@@ -270,22 +270,9 @@ public class ScreenshotList {
 
 							if (event.kind() == StandardWatchEventKinds.ENTRY_CREATE) {
 								if (Files.isDirectory(fullPath)) {
-									try {
-										registerDirectory(currentWatcher, fullPath);
-									} catch (IOException e) {
-										ScreenshotLogger.warn("Could not watch directory {}: {}", fullPath, e.getMessage());
-										continue;
-									}
-								}
-
-								if (!isScreenshot(fullPath)) continue;
-
-								File file = fullPath.toFile();
-								Metadata metadata;
-								metadata = readMetadataWithRetry(file);
-								Screenshot screenshot = new Screenshot(file, metadata);
-								synchronized (lock) {
-									screenshots.add(screenshot);
+									if (!watchNewDirectory(currentWatcher, fullPath)) continue;
+								} else {
+									if (!isScreenshot(fullPath) || !addScreenshot(fullPath)) continue;
 								}
 							} else if (event.kind() == StandardWatchEventKinds.ENTRY_DELETE) {
 								synchronized (lock) {
@@ -354,6 +341,51 @@ public class ScreenshotList {
 				return FileVisitResult.CONTINUE;
 			}
 		});
+	}
+
+	/**
+	 * Watches a newly created directory and everything already inside it: subdirectories and screenshots
+	 * may have been created before the directory could be registered, so no event will be sent for them.
+	 *
+	 * @return true if at least one screenshot was added
+	 */
+	private static boolean watchNewDirectory(@NonNull WatchService watcher, @NonNull Path directory) {
+		List<Path> files = new ArrayList<>();
+		try {
+			// register every directory found, and collect the files that may not get a creation event
+			walkFollowingLinks(directory, dir -> {
+				try {
+					registerDirectory(watcher, dir);
+				} catch (IOException e) {
+					ScreenshotLogger.warn("Could not watch directory {}: {}", dir, e.getMessage());
+				}
+			}, files::add);
+		} catch (IOException e) {
+			ScreenshotLogger.warn("Could not read directory {}: {}", directory, e.getMessage());
+		}
+
+		boolean added = false;
+		for (Path file : files) {
+			if (isScreenshot(file)) added |= addScreenshot(file);
+		}
+		return added;
+	}
+
+	/**
+	 * @return false if the screenshot was already in the list
+	 */
+	private static boolean addScreenshot(@NonNull Path path) {
+		File file = path.toFile();
+		// a file can be reported both by the directory walk and by its own creation event
+		synchronized (lock) {
+			if (screenshots.stream().anyMatch(screenshot -> screenshot.file().equals(file))) return false;
+		}
+
+		Screenshot screenshot = new Screenshot(file, readMetadataWithRetry(file));
+		synchronized (lock) {
+			screenshots.add(screenshot);
+		}
+		return true;
 	}
 
 	private static void registerDirectory(@NonNull WatchService watcher, @NonNull Path dir) throws IOException {
