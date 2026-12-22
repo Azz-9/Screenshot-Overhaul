@@ -192,6 +192,11 @@ public abstract class ScrollableGallery<T extends AbstractGalleryEntryWidget> ex
 			case WORLD_NAME_DESC -> Comparator.comparing(AbstractGalleryEntryWidget::getWorldName, Comparator.nullsLast(Comparator.reverseOrder()));
 			case SERVER_IP_ASC -> Comparator.comparing(AbstractGalleryEntryWidget::getServerIp, Comparator.nullsLast(Comparator.naturalOrder()));
 			case SERVER_IP_DESC -> Comparator.comparing(AbstractGalleryEntryWidget::getServerIp, Comparator.nullsLast(Comparator.reverseOrder()));
+			// newest first inside each folder
+			case FOLDER_ASC -> Comparator.comparing((T e) -> e.getFolder(), Comparator.nullsLast(Comparator.<String>naturalOrder()))
+					.thenComparingLong(e -> -e.getTimestampOrLastModified());
+			case FOLDER_DESC -> Comparator.comparing((T e) -> e.getFolder(), Comparator.nullsLast(Comparator.<String>reverseOrder()))
+					.thenComparingLong(e -> -e.getTimestampOrLastModified());
 		});
 	}
 
@@ -317,6 +322,9 @@ public abstract class ScrollableGallery<T extends AbstractGalleryEntryWidget> ex
 					.format(DateTimeFormatter.ofPattern("dd LLLL yyyy"));
 			case WORLD_NAME_ASC, WORLD_NAME_DESC -> entry.getWorldName() == null ? "No world" : entry.getWorldName();
 			case SERVER_IP_ASC, SERVER_IP_DESC -> entry.getServerIp() == null ? "No server" : entry.getServerIp();
+			case FOLDER_ASC, FOLDER_DESC -> entry.getFolder() == null
+					? Component.translatable("screenshot_overhaul.gallery_widget.no_folder").getString()
+					: entry.getFolder();
 		};
 
 		if (!entryLabel.equals(lastLayoutLabel)) {
@@ -371,7 +379,9 @@ public abstract class ScrollableGallery<T extends AbstractGalleryEntryWidget> ex
 		WORLD_NAME_DESC("screenshot_overhaul.gallery_widget.sort_mode.world_name_desc"),
 		WORLD_NAME_ASC("screenshot_overhaul.gallery_widget.sort_mode.world_name_asc"),
 		SERVER_IP_DESC("screenshot_overhaul.gallery_widget.sort_mode.server_ip_desc"),
-		SERVER_IP_ASC("screenshot_overhaul.gallery_widget.sort_mode.server_ip_asc");
+		SERVER_IP_ASC("screenshot_overhaul.gallery_widget.sort_mode.server_ip_asc"),
+		FOLDER_DESC("screenshot_overhaul.gallery_widget.sort_mode.folder_desc"),
+		FOLDER_ASC("screenshot_overhaul.gallery_widget.sort_mode.folder_asc");
 
 		private final @NonNull String translationKey;
 
