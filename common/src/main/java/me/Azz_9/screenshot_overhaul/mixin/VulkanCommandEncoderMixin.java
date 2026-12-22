@@ -25,8 +25,13 @@ public abstract class VulkanCommandEncoderMixin {
 	@Inject(method = "awaitSubmitCompletion", at = @At("HEAD"), cancellable = true)
 	private void awaitSubmitCompletion(long submitIndex, long timeoutNS, CallbackInfoReturnable<Boolean> cir) {
 		if (ScreenshotContext.capturingPanorama && Services.PLATFORM.isModLoaded("sodium")) {
+			// a non-blocking poll on the current submit must stay false: its commands are not submitted yet,
+			// so running the screenshot readback now would give a black image
+			if (submitIndex >= this.currentSubmitIndex && timeoutNS == 0) return;
+
 			this.device.graphicsQueue().waitIdle();
-			this.completedSubmitIndex = this.currentSubmitIndex;
+			// waitIdle only covers what has been submitted, not the current submit
+			this.completedSubmitIndex = this.currentSubmitIndex - 1;
 			cir.setReturnValue(true);
 		}
 	}
