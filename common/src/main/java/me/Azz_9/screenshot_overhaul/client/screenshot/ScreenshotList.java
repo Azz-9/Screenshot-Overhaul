@@ -9,11 +9,11 @@ import org.jspecify.annotations.Nullable;
 import java.io.File;
 import java.io.IOException;
 import java.nio.file.*;
+import java.nio.file.attribute.BasicFileAttributes;
 import java.util.*;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
-import java.util.stream.Stream;
 
 import me.Azz_9.screenshot_overhaul.ScreenshotLogger;
 import me.Azz_9.screenshot_overhaul.client.config.Config;
@@ -63,25 +63,23 @@ public class ScreenshotList {
 
 	private static void runAsync(@NonNull String threadName, @Nullable Runnable onComplete) {
 		Thread thread = new Thread(() -> {
-			List<Screenshot> result;
+			List<Screenshot> result = new ArrayList<>();
 			try {
-				try (Stream<Path> paths = Files.walk(Config.getInstance().getAbsoluteScreenshotsDir())) {
-					result = paths.filter(ScreenshotList::isScreenshot)
-							.map(path -> {
-								File file = path.toFile();
-								Metadata metadata;
-								try {
-									metadata = MetadataUtils.read(file);
-								} catch (Exception e) {
-									metadata = Metadata.empty();
-								}
-								return new Screenshot(file, metadata);
-							})
-							.collect(Collectors.toCollection(ArrayList::new));
-				}
+				walkFollowingLinks(Config.getInstance().getAbsoluteScreenshotsDir(), dir -> {
+				}, path -> {
+					if (!isScreenshot(path)) return;
+
+					File file = path.toFile();
+					Metadata metadata;
+					try {
+						metadata = MetadataUtils.read(file);
+					} catch (Exception e) {
+						metadata = Metadata.empty();
+					}
+					result.add(new Screenshot(file, metadata));
+				});
 			} catch (IOException e) {
 				ScreenshotLogger.warn("Could not load screenshots: {}", e.getMessage());
-				result = new ArrayList<>();
 			}
 
 			synchronized (lock) {
@@ -237,16 +235,14 @@ public class ScreenshotList {
 
 			Path root = Config.getInstance().getAbsoluteScreenshotsDir();
 
-			try (Stream<Path> paths = Files.walk(root)) {
-				paths.filter(Files::isDirectory)
-						.forEach(dir -> {
-							try {
-								registerDirectory(currentWatcher, dir);
-							} catch (IOException e) {
-								ScreenshotLogger.warn("Could not watch directory {}: {}", dir, e.getMessage());
-							}
-						});
-			}
+			walkFollowingLinks(root, dir -> {
+				try {
+					registerDirectory(currentWatcher, dir);
+				} catch (IOException e) {
+					ScreenshotLogger.warn("Could not watch directory {}: {}", dir, e.getMessage());
+				}
+			}, file -> {
+			});
 
 			Thread watchThread = new Thread(() -> {
 				try {
@@ -325,6 +321,39 @@ public class ScreenshotList {
 		} catch (IOException e) {
 			ScreenshotLogger.warn("Could not initialize watch service: {}", e.getMessage());
 		}
+	}
+
+	/**
+	 * Walks the tree under {@code root}, following symbolic links (including {@code root} itself).
+	 * The visited paths keep the link path as prefix, so they can be relativized against {@code root}.
+	 * Unreadable entries and link cycles are logged and skipped.
+	 */
+	private static void walkFollowingLinks(@NonNull Path root, @NonNull Consumer<Path> onDirectory, @NonNull Consumer<Path> onFile) throws IOException {
+		Files.walkFileTree(root, EnumSet.of(FileVisitOption.FOLLOW_LINKS), Integer.MAX_VALUE, new SimpleFileVisitor<>() {
+			@Override
+			public @NonNull FileVisitResult preVisitDirectory(@NonNull Path dir, @NonNull BasicFileAttributes attrs) {
+				onDirectory.accept(dir);
+				return FileVisitResult.CONTINUE;
+			}
+
+			@Override
+			public @NonNull FileVisitResult visitFile(@NonNull Path file, @NonNull BasicFileAttributes attrs) {
+				onFile.accept(file);
+				return FileVisitResult.CONTINUE;
+			}
+
+			@Override
+			public @NonNull FileVisitResult visitFileFailed(@NonNull Path file, @NonNull IOException e) {
+				ScreenshotLogger.warn("Could not visit {}: {}", file, e.toString());
+				return FileVisitResult.CONTINUE;
+			}
+
+			@Override
+			public @NonNull FileVisitResult postVisitDirectory(@NonNull Path dir, @Nullable IOException e) {
+				if (e != null) ScreenshotLogger.warn("Could not read directory {}: {}", dir, e.toString());
+				return FileVisitResult.CONTINUE;
+			}
+		});
 	}
 
 	private static void registerDirectory(@NonNull WatchService watcher, @NonNull Path dir) throws IOException {
