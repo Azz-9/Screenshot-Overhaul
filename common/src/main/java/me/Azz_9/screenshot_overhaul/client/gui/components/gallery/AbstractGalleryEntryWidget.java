@@ -80,6 +80,14 @@ public abstract class AbstractGalleryEntryWidget extends SimpleParentWidget impl
 
 	public abstract @NonNull String getPathRelativeToScreenshotDir();
 
+	/**
+	 * @return the folder containing this entry, relative to the screenshot directory, or null if it is directly inside it
+	 */
+	public @Nullable String getFolder() {
+		Path parent = Path.of(getPathRelativeToScreenshotDir()).getParent();
+		return parent == null ? null : parent.toString().replace('\\', '/');
+	}
+
 	public abstract long getTimestampOrLastModified();
 
 	public abstract @Nullable String getWorldName();
