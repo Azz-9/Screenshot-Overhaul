@@ -16,6 +16,7 @@ import java.time.LocalDateTime;
 import java.util.*;
 import java.util.function.Supplier;
 
+import me.Azz_9.screenshot_overhaul.client.panorama.ScreenshotContext;
 import me.Azz_9.screenshot_overhaul.compat.CompatManager;
 import me.Azz_9.screenshot_overhaul.platform.Services;
 import me.Azz_9.screenshot_overhaul.utils.PathUtils;
@@ -55,6 +56,10 @@ public final class ScreenshotFileNameParser {
 			if (CompatManager.irisPresent())
 				return Services.PLATFORM.getShaderName();
 			else return "";
+		});
+		map.put("advancement", () -> {
+			String advancement = ScreenshotContext.ADVANCEMENT.get();
+			return advancement != null ? advancement : "";
 		});
 		TOKENS = Collections.unmodifiableMap(map);
 	}
