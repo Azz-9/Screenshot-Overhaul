@@ -5,7 +5,9 @@ import static me.Azz_9.screenshot_overhaul.CommonClass.MINECRAFT;
 
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import com.llamalad7.mixinextras.sugar.Local;
 
+import net.minecraft.advancements.AdvancementNode;
 import net.minecraft.client.Screenshot;
 import net.minecraft.client.gui.components.toasts.Toast;
 import net.minecraft.client.gui.components.toasts.ToastManager;
@@ -16,6 +18,7 @@ import org.spongepowered.asm.mixin.injection.At;
 
 import me.Azz_9.screenshot_overhaul.CommonClass;
 import me.Azz_9.screenshot_overhaul.client.config.Config;
+import me.Azz_9.screenshot_overhaul.client.panorama.ScreenshotContext;
 
 @Mixin(ClientAdvancements.class)
 public abstract class ClientAdvancementsMixin {
@@ -27,16 +30,20 @@ public abstract class ClientAdvancementsMixin {
 					target = "Lnet/minecraft/client/gui/components/toasts/ToastManager;addToast(Lnet/minecraft/client/gui/components/toasts/Toast;)V"
 			)
 	)
-	private void update(ToastManager instance, Toast toast, Operation<Void> original) {
+	private void update(ToastManager instance, Toast toast, Operation<Void> original, @Local AdvancementNode node) {
 		if (Config.getInstance().grabScreenshotOnAdvancement.getValue()) {
-			CommonClass.runLater(() -> Screenshot.grab(
+			// last segment of the id (e.g. "story/mine_diamond" -> "mine_diamond"), independent of the game language
+			String path = node.holder().id().getPath();
+			String advancement = path.substring(path.lastIndexOf('/') + 1);
+
+			CommonClass.runLater(() -> ScreenshotContext.runWithAdvancement(advancement, () -> Screenshot.grab(
 					MINECRAFT.gameDirectory,
 					MINECRAFT.getMainRenderTarget(),
 					message -> {
 						MINECRAFT.gui.getChat().addClientSystemMessage(message);
 						MINECRAFT.getNarrator().saySystemQueued(message);
 					}
-			), Config.getInstance().advancementScreenshotDelay.getValue());
+			)), Config.getInstance().advancementScreenshotDelay.getValue());
 		}
 	}
 }
