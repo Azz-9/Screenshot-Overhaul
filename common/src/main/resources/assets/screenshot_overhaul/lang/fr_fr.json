@@ -21,7 +21,7 @@
 	"screenshot_overhaul.gallery_widget.sort_mode.date_asc": "Les plus anciens",
 	"screenshot_overhaul.gallery_widget.sort_mode.date_desc": "Les plus récents",
 	"screenshot_overhaul.gallery_widget.sort_mode.world_name_asc": "Nom du monde <",
-	"screenshot_overhaul.gallery_widget.sort_mode.world_name_desc": "World name >",
+	"screenshot_overhaul.gallery_widget.sort_mode.world_name_desc": "Nom du monde >",
 	"screenshot_overhaul.gallery_widget.sort_mode.server_ip_asc": "IP serveur <",
 	"screenshot_overhaul.gallery_widget.sort_mode.folder_desc": "Dossier >",
 	"screenshot_overhaul.gallery_widget.sort_mode.folder_asc": "Dossier <",
