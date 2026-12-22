@@ -4,14 +4,9 @@ import static me.Azz_9.screenshot_overhaul.CommonClass.MINECRAFT;
 
 import com.mojang.blaze3d.platform.InputConstants;
 
-import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.components.Button;
-import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.components.toasts.SystemToast;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
-import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 
 import org.jspecify.annotations.NonNull;
@@ -19,229 +14,211 @@ import org.jspecify.annotations.Nullable;
 
 import java.util.concurrent.CompletableFuture;
 
-import me.Azz_9.screenshot_overhaul.client.gui.components.FullViewWidget;
+import me.Azz_9.flex_lib.client.gui.components.Div;
+import me.Azz_9.flex_lib.client.gui.components.button.FlexButton;
+import me.Azz_9.flex_lib.client.gui.events.mouse.mouseButton.MouseDownEvent;
+import me.Azz_9.flex_lib.client.gui.renderer.ScreenGeometry;
+import me.Azz_9.flex_lib.client.gui.style.Length;
+import me.Azz_9.flex_lib.client.gui.style.Sides;
+import me.Azz_9.flex_lib.client.gui.style.StyleProperties;
+import me.Azz_9.screenshot_overhaul.client.config.ConfigFlexLib;
+import me.Azz_9.screenshot_overhaul.client.gui.components.gallery.content.NameWidget;
+import me.Azz_9.screenshot_overhaul.client.gui.components.rightClickMenu.RightClickMenu;
+import me.Azz_9.screenshot_overhaul.client.gui.components.screenshotGallery.FullViewWidget;
 import me.Azz_9.screenshot_overhaul.client.gui.components.screenshotGallery.ScreenshotGalleryWidget;
+import me.Azz_9.screenshot_overhaul.client.gui.components.screenshotGallery.content.ScreenshotEntryWidget;
 import me.Azz_9.screenshot_overhaul.client.gui.components.toasts.CustomToastId;
 import me.Azz_9.screenshot_overhaul.client.screenshot.DeleteScreenshot;
 import me.Azz_9.screenshot_overhaul.client.screenshot.Screenshot;
 import me.Azz_9.screenshot_overhaul.client.screenshot.ScreenshotList;
 import me.Azz_9.screenshot_overhaul.client.screenshot.ScreenshotManager;
 
-public class ScreenshotGalleryScreen extends AbstractSavableScreen {
+public class ScreenshotGalleryScreen extends AbstractGalleryScreen {
 
-	// layout
-	private static final int GLOBAL_PADDING = 10;
-	private static final int PANORAMA_BUTTON_WIDTH = 160;
-	private static final int PANORAMA_BUTTON_HEIGHT = 20;
+	private static final int MARGIN = 10;
 
-	// widgets
 	private @Nullable ScreenshotGalleryWidget gallery;
+	/** The full view overlay while a screenshot is open, null otherwise. It lives in the root only while open. */
 	private @Nullable FullViewWidget fullView;
 
-	public ScreenshotGalleryScreen(Screen parent) {
+	public ScreenshotGalleryScreen(@Nullable Screen parent) {
 		super(Component.translatable("screenshot_overhaul.narrator.screenshot_gallery"), parent);
 	}
 
 	@Override
-	protected void initContent() {
-		// Bouton pour passer au panorama, placé en haut à gauche
-		addRenderableWidget(Button.builder(
-						Component.translatable("screenshot_overhaul.options.panoramas"),
-						_ -> MINECRAFT.gui.setScreen(new PanoramaGalleryScreen(Component.empty(), this)))
-				.bounds(GLOBAL_PADDING, GLOBAL_PADDING, PANORAMA_BUTTON_WIDTH, PANORAMA_BUTTON_HEIGHT)
-				.build());
+	protected void onInitContent(final @NonNull Div content) {
+		FlexButton panoramasButton = new FlexButton();
+		panoramasButton.addText("screenshot_overhaul.options.panoramas");
+		panoramasButton.events().addEventListener(MouseDownEvent.class, _ ->
+				MINECRAFT.gui.setScreen(new PanoramaGalleryScreen(this)));
+		panoramasButton.declaredStyle()
+				.set(StyleProperties.WIDTH, Length.px(160))
+				.set(StyleProperties.HEIGHT, Length.px(20))
+				.set(StyleProperties.MARGIN, Sides.of(Length.px(MARGIN / 2.0f), Length.zero()))
+				.set(StyleProperties.MARGIN_LEFT, Length.px(MARGIN));
 
-		gallery = createGallery();
-		fullView = createFullView();
+		gallery = new ScreenshotGalleryWidget(
+				this::setTrackedItems,
+				this::openFullView,
+				this::onDeleteRequested,
+				getClass());
+		gallery.declaredStyle()
+				.set(StyleProperties.MARGIN, Sides.of(Length.zero(), Length.px(MARGIN)))
+				.set(StyleProperties.FLEX_GROW, 1f);
 
-		addRenderableWidget(gallery);
-		// fullView is added last so it renders on top of everything, including the bottom bar
-		addRenderableWidget(fullView);
+		content.addAll(panoramasButton, gallery);
 
+		// the root starts empty each time the screen is initialized
+		fullView = null;
+		ScreenshotList.setOnChangeListener(_ -> refresh(false));
+	}
+
+	@Override
+	public void removed() {
+		// the listener is global: a closed screen must not keep refreshing
 		ScreenshotList.setOnChangeListener(_ -> {
-			if (fullView == null || gallery == null) return;
+		});
+		super.removed();
+	}
 
-			Screenshot current = fullView.getCurrentScreenshot();
-			boolean currentDeleted = current != null && !current.file().exists();
+	private void refresh(final boolean clearCache) {
+		if (gallery == null) return;
 
-			Screenshot next = currentDeleted ? gallery.getNextVisibleScreenshot(current) : null;
-			Screenshot prev = (currentDeleted && next == null) ? gallery.getPreviousVisibleScreenshot(current) : null;
+		// the neighbours are found before the screenshot of the full view goes away
+		Screenshot current = fullView != null ? fullView.getCurrentScreenshot() : null;
+		Screenshot next = current != null ? gallery.getNextVisibleScreenshot(current).orElse(null) : null;
+		Screenshot previous = current != null ? gallery.getPreviousVisibleScreenshot(current).orElse(null) : null;
 
-			gallery.refresh(false, () -> {
-				if (fullView != null) {
-					if (currentDeleted) {
-						if (next != null) fullView.show(next);
-						else if (prev != null) fullView.show(prev);
-						else closeFullView();
-					}
-					if (fullView.isVisible()) fullView.refreshNavButtons();
-				}
+		gallery.refresh(clearCache, () -> {
+			// a focused name field whose entry is gone would keep the keystrokes
+			if (focusedElement() instanceof NameWidget name && !ScreenGeometry.isRendered(name)) {
+				requestFocus(null);
+			}
+			if (current != null) refreshFullView(current, next, previous);
+		});
+	}
+
+	/** Makes the full view follow the refreshed gallery: {@code current} was shown before the refresh. */
+	private void refreshFullView(
+			final @NonNull Screenshot current,
+			final @Nullable Screenshot next,
+			final @Nullable Screenshot previous
+	) {
+		if (gallery == null || fullView == null) return;
+
+		Screenshot shown = gallery.find(current);
+		if (shown == null && next != null) shown = gallery.find(next);
+		if (shown == null && previous != null) shown = gallery.find(previous);
+
+		if (shown == null || !shown.file().exists()) {
+			closeFullView();
+		} else if (shown != fullView.getCurrentScreenshot()) {
+			// the metadata panel must edit the object of the entry, else its edits are not saved
+			fullView.show(shown);
+		} else {
+			fullView.refreshNavButtons();
+		}
+	}
+
+	// full view
+
+	private void openFullView(final @NonNull Screenshot screenshot) {
+		if (gallery == null || fullView != null || !screenshot.file().exists()) return;
+
+		fullView = new FullViewWidget(
+				screenshot,
+				this::onFullViewScreenshotChanged,
+				this::onDeleteRequested,
+				this::closeFullView,
+				() -> requestFocus(null),
+				gallery::getNextVisibleScreenshot,
+				gallery::getPreviousVisibleScreenshot
+		);
+		// added last, so it is painted over everything, the bottom bar included
+		root().add(fullView);
+		// the search bar must not keep receiving the keystrokes
+		requestFocus(null);
+
+		gallery.preloadAround(screenshot);
+	}
+
+	private void closeFullView() {
+		if (fullView == null) return;
+		root().remove(fullView);
+		fullView = null;
+		requestFocus(null);
+	}
+
+	private void onFullViewScreenshotChanged(final @NonNull Screenshot screenshot) {
+		if (gallery != null) gallery.preloadAround(screenshot);
+	}
+
+	private void onDeleteRequested(final @NonNull Screenshot screenshot) {
+		if (gallery == null) return;
+
+		// the neighbours are found before the entry goes away
+		Screenshot next = gallery.getNextVisibleScreenshot(screenshot).orElse(null);
+		Screenshot replacement = next != null ? next : gallery.getPreviousVisibleScreenshot(screenshot).orElse(null);
+
+		ScreenshotEntryWidget removedEntry = gallery.removeEntry(screenshot);
+
+		if (fullView != null) {
+			if (!fullView.getCurrentScreenshot().equals(screenshot)) {
+				fullView.refreshNavButtons();
+			} else if (replacement != null && replacement.file().exists()) {
+				fullView.show(replacement);
+				gallery.preloadAround(replacement);
+			} else {
+				closeFullView();
+			}
+		}
+
+		CompletableFuture.runAsync(() -> {
+			if (DeleteScreenshot.delete(screenshot)) {
+				return;
+			}
+			MINECRAFT.execute(() -> {
+				// rollback: the same entry goes back in, with its pending edits
+				if (gallery != null && removedEntry != null) gallery.restoreEntry(removedEntry);
+				SystemToast.add(
+						MINECRAFT.gui.toastManager(),
+						CustomToastId.SCREENSHOT_DELETE_FAILED,
+						Component.translatable("screenshot_overhaul.delete_failed.title"),
+						Component.translatable("screenshot_overhaul.delete_failed.message", screenshot.file().getName())
+				);
 			});
 		});
 	}
 
-	private ScreenshotGalleryWidget createGallery() {
-		// La galerie commence en dessous du bouton panorama (padding + hauteur bouton + padding)
-		int galleryTop = GLOBAL_PADDING + PANORAMA_BUTTON_HEIGHT + GLOBAL_PADDING / 2;
-		return new ScreenshotGalleryWidget(
-				GLOBAL_PADDING, galleryTop,
-				width - GLOBAL_PADDING * 2, getBottomBarTop() - galleryTop,
-				this::setTrackedItems, this::openFullView, this::onDeleteRequested);
-	}
-
-	private FullViewWidget createFullView() {
-		FullViewWidget fullView = new FullViewWidget(
-				width, height,
-				this::onFullViewScreenshotChanged,
-				this::onDeleteRequested,
-				this::closeFullView,
-				s -> gallery != null ? gallery.getNextVisibleScreenshot(s) : null,
-				s -> gallery != null ? gallery.getPreviousVisibleScreenshot(s) : null);
-
-		fullView.hide(); // starts hidden
-		return fullView;
-	}
-
-	// fullview
-
-	public void openFullView(@NonNull Screenshot screenshot) {
-		if (fullView == null) return;
-		fullView.show(screenshot);
-		getFocusManager().clearFocus();
-
-		// Freeze the gallery layer and the settings button
-		if (gallery != null) {
-			gallery.preloadAround(screenshot);
-		}
-	}
-
-	private void closeFullView() {
-		if (fullView != null)
-			fullView.hide();
-	}
-
-	private void onFullViewScreenshotChanged(@NonNull Screenshot screenshot) {
-		if (gallery != null) gallery.preloadAround(screenshot);
-	}
-
-	private void onDeleteRequested(@NonNull Screenshot screenshot) {
-		if (gallery == null) return;
-
-		final double savedScroll = gallery.getScrollOffset();
-		gallery.removeEntry(screenshot);
-		gallery.setScrollOffset(savedScroll);
-
-		if (fullView != null && fullView.isVisible()) {
-			Screenshot next = gallery.getNextVisibleScreenshot(screenshot);
-			Screenshot prev = next == null ? gallery.getPreviousVisibleScreenshot(screenshot) : null;
-
-			if (next != null) fullView.show(next);
-			else if (prev != null) fullView.show(prev);
-			else closeFullView();
-
-			if (fullView.isVisible()) fullView.refreshNavButtons();
-		}
-
-		CompletableFuture.runAsync(() -> {
-			boolean success = DeleteScreenshot.delete(screenshot);
-			if (!success) {
-				MINECRAFT.execute(() -> {
-					// Rollback : refresh remet le screenshot dans la liste
-					if (gallery != null) gallery.refresh(false, null);
-					// Toaster
-					SystemToast.add(
-							MINECRAFT.gui.toastManager(),
-							CustomToastId.SCREENSHOT_DELETE_FAILED,
-							Component.translatable("screenshot_overhaul.delete_failed.title"),
-							Component.translatable("screenshot_overhaul.delete_failed.message", screenshot.file().getName())
-					);
-				});
-			}
-			// Si succès : le WatchService va déclencher un refresh,
-			// mais removeEntry a déjà retiré le screenshot — buildEntries
-			// reconstruira la liste sans lui, aucun effet visible
-		});
-	}
-
-	// render
-
-
+	// Escape never reaches the elements (FlexScreen closes the screen first), so the menu and the full view get it here
 	@Override
-	public boolean overlayHovered(int mouseX, int mouseY) {
-		return fullView != null && fullView.isVisible() || super.overlayHovered(mouseX, mouseY);
-	}
-
-	@Override
-	public void extractAfterChildren(@NonNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float deltaTicks) {
-		if (fullView != null) fullView.extractRenderState(graphics, mouseX, mouseY, deltaTicks);
-		super.extractAfterChildren(graphics, mouseX, mouseY, deltaTicks);
-	}
-
-	/* ---------------- Inputs ---------------- */
-
-	@Override
-	public boolean mouseClicked(@NonNull MouseButtonEvent event, boolean doubleClick) {
-		// FullView intercepts everything when active
-		if (fullView != null && fullView.isVisible())
-			return fullView.mouseClicked(event, doubleClick);
-		boolean handled = super.mouseClicked(event, doubleClick);
-		if (!handled) {
-			getFocusManager().clearFocus();
-		}
-
-		return handled;
-	}
-
-	@Override
-	public boolean mouseReleased(@NonNull MouseButtonEvent event) {
-		if (fullView != null && fullView.isVisible())
-			return fullView.mouseReleased(event);
-		return super.mouseReleased(event);
-	}
-
-	@Override
-	public boolean mouseDragged(@NonNull MouseButtonEvent event, double dx, double dy) {
-		if (fullView != null && fullView.isVisible())
-			return fullView.mouseDragged(event, dx, dy);
-		return super.mouseDragged(event, dx, dy);
-	}
-
-	@Override
-	public boolean mouseScrolled(double x, double y, double scrollX, double scrollY) {
-		if (fullView != null && fullView.isVisible())
-			return fullView.mouseScrolled(x, y, scrollX, scrollY);
-		return super.mouseScrolled(x, y, scrollX, scrollY);
-	}
-
-	@Override
-	public boolean keyPressed(@NonNull KeyEvent event) {
-		if (getGlobalFocused() instanceof GuiEventListener l && l.keyPressed(event))
+	public boolean keyPressed(final @NonNull KeyEvent event) {
+		if (event.isEscape() && RightClickMenu.closeIn(root())) {
 			return true;
-
-		if (fullView != null && fullView.isVisible())
-			return fullView.keyPressed(event);
-
-		if (event.key() == InputConstants.KEY_F5 && gallery != null) {
-			gallery.refresh(true);
+		}
+		if (event.key() == InputConstants.KEY_F5 && fullView == null && !isUnsavedDialogShown()) {
+			refresh(true);
+			return true;
+		}
+		if (fullView != null && event.isEscape()) {
+			fullView.handleEscape();
 			return true;
 		}
 		return super.keyPressed(event);
 	}
 
 	@Override
-	public boolean charTyped(@NonNull CharacterEvent event) {
-		if (getGlobalFocused() instanceof GuiEventListener l && l.charTyped(event))
-			return true;
-		if (fullView != null && fullView.isVisible())
-			return fullView.charTyped(event);
-		return super.charTyped(event);
+	protected void onSave() {
+		super.onSave();
+		// "Save and quit" does not go through onClose(): the renamed paths must be written here
+		ScreenshotManager.save();
+		ConfigFlexLib.CONFIG.trySave();
 	}
-
-	/* ---------------- Cleanup ---------------- */
 
 	@Override
 	public void onClose() {
 		ScreenshotManager.save();
 		super.onClose();
+		ConfigFlexLib.CONFIG.trySave();
 	}
 }

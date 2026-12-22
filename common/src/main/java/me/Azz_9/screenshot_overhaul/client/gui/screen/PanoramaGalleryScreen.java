@@ -14,8 +14,16 @@ import org.jspecify.annotations.Nullable;
 
 import java.util.concurrent.CompletableFuture;
 
+import me.Azz_9.flex_lib.client.gui.components.Div;
+import me.Azz_9.flex_lib.client.gui.renderer.ScreenGeometry;
+import me.Azz_9.flex_lib.client.gui.style.Length;
+import me.Azz_9.flex_lib.client.gui.style.Sides;
+import me.Azz_9.flex_lib.client.gui.style.StyleProperties;
 import me.Azz_9.screenshot_overhaul.client.config.ConfigFlexLib;
+import me.Azz_9.screenshot_overhaul.client.gui.components.gallery.content.NameWidget;
 import me.Azz_9.screenshot_overhaul.client.gui.components.panoramaGallery.PanoramaGalleryWidget;
+import me.Azz_9.screenshot_overhaul.client.gui.components.panoramaGallery.content.PanoramaEntryWidget;
+import me.Azz_9.screenshot_overhaul.client.gui.components.rightClickMenu.RightClickMenu;
 import me.Azz_9.screenshot_overhaul.client.gui.components.toasts.CustomToastId;
 import me.Azz_9.screenshot_overhaul.client.panorama.Panorama;
 import me.Azz_9.screenshot_overhaul.client.panorama.PanoramaHolder;
@@ -23,73 +31,96 @@ import me.Azz_9.screenshot_overhaul.client.screenshot.DeleteScreenshot;
 import me.Azz_9.screenshot_overhaul.client.screenshot.ScreenshotList;
 import me.Azz_9.screenshot_overhaul.client.screenshot.ScreenshotManager;
 
-public class PanoramaGalleryScreen extends AbstractSavableScreen {
+public class PanoramaGalleryScreen extends AbstractGalleryScreen {
 
-	private static final int GLOBAL_PADDING = 10;
+	private static final int MARGIN = 10;
 
 	private @Nullable PanoramaGalleryWidget gallery;
 
-	public PanoramaGalleryScreen(@NonNull Component title, @Nullable Screen parent) {
-		super(title, parent);
+	public PanoramaGalleryScreen(@Nullable Screen parent) {
+		super(Component.translatable("screenshot_overhaul.options.panoramas"), parent);
 	}
 
 	@Override
-	protected void initContent() {
-		gallery = createGallery();
+	protected void onInitContent(final @NonNull Div content) {
+		gallery = new PanoramaGalleryWidget(
+				this::setTrackedItems,
+				PanoramaHolder::usePanoramaAsync,
+				this::onDeleteRequested,
+				PanoramaHolder::resetToDefaultAsync,
+				getClass()
+		);
+		gallery.declaredStyle()
+				.set(StyleProperties.MARGIN, Sides.of(Length.px(MARGIN), Length.px(MARGIN), Length.zero(), Length.px(MARGIN)))
+				.set(StyleProperties.FLEX_GROW, 1f);
 
-		addRenderableWidget(gallery);
+		content.add(gallery);
 
+		ScreenshotList.setOnChangeListener(_ -> refresh(false));
+	}
+
+	@Override
+	public void removed() {
+		// the listener is global: a closed screen must not keep refreshing
 		ScreenshotList.setOnChangeListener(_ -> {
-			if (gallery != null) gallery.refresh(false);
+		});
+		super.removed();
+	}
+
+	private void refresh(final boolean clearCache) {
+		if (gallery == null) return;
+
+		gallery.refresh(clearCache, () -> {
+			// a focused name field whose entry is gone would keep the keystrokes
+			if (focusedElement() instanceof NameWidget name && !ScreenGeometry.isRendered(name)) {
+				requestFocus(null);
+			}
 		});
 	}
 
-	private @NonNull PanoramaGalleryWidget createGallery() {
-		return new PanoramaGalleryWidget(
-				GLOBAL_PADDING, GLOBAL_PADDING,
-				width - GLOBAL_PADDING * 2, getBottomBarTop() - GLOBAL_PADDING,
-				this::setTrackedItems, PanoramaHolder::usePanoramaAsync, this::onDeleteRequested,
-				PanoramaHolder::resetToDefaultAsync
-		);
-	}
-
-	private void onDeleteRequested(@NonNull Panorama panorama) {
+	private void onDeleteRequested(final @NonNull Panorama panorama) {
 		if (gallery == null) return;
 
-		final double savedScroll = gallery.getScrollOffset();
-		gallery.removeEntry(panorama);
-		gallery.setScrollOffset(savedScroll);
+		PanoramaEntryWidget removedEntry = gallery.removeEntry(panorama);
 
 		CompletableFuture.runAsync(() -> {
-			boolean success = DeleteScreenshot.deletePanorama(panorama);
-			if (!success) {
-				MINECRAFT.execute(() -> {
-					// Rollback : refresh remet le panorama dans la liste
-					if (gallery != null) gallery.refresh(false, null);
-					// Toaster
-					SystemToast.add(
-							MINECRAFT.gui.toastManager(),
-							CustomToastId.SCREENSHOT_DELETE_FAILED,
-							Component.translatable("screenshot_overhaul.delete_failed.title"),
-							Component.translatable("screenshot_overhaul.delete_failed.message", panorama.folderName())
-					);
-				});
+			if (DeleteScreenshot.deletePanorama(panorama)) {
+				return;
 			}
-			// Si succès : le WatchService va déclencher un refresh,
-			// mais removeEntry a déjà retiré le screenshot — buildEntries
-			// reconstruira la liste sans lui, aucun effet visible
+			MINECRAFT.execute(() -> {
+				// rollback: the same entry goes back in, with its pending edits
+				if (gallery != null && removedEntry != null) gallery.restoreEntry(removedEntry);
+				SystemToast.add(
+						MINECRAFT.gui.toastManager(),
+						CustomToastId.SCREENSHOT_DELETE_FAILED,
+						Component.translatable("screenshot_overhaul.delete_failed.title"),
+						Component.translatable("screenshot_overhaul.delete_failed.message", panorama.folderName())
+				);
+			});
 		});
 	}
 
 	// input
 
 	@Override
-	public boolean keyPressed(@NonNull KeyEvent event) {
-		if (event.key() == InputConstants.KEY_F5 && gallery != null) {
-			gallery.refresh(true);
+	public boolean keyPressed(final @NonNull KeyEvent event) {
+		// Escape never reaches the elements (FlexScreen closes the screen first), so the menu gets it here
+		if (event.isEscape() && RightClickMenu.closeIn(root())) {
+			return true;
+		}
+		if (event.key() == InputConstants.KEY_F5 && !isUnsavedDialogShown()) {
+			refresh(true);
 			return true;
 		}
 		return super.keyPressed(event);
+	}
+
+	@Override
+	protected void onSave() {
+		super.onSave();
+		// "Save and quit" does not go through onClose()
+		ScreenshotManager.save();
+		ConfigFlexLib.CONFIG.trySave();
 	}
 
 	@Override

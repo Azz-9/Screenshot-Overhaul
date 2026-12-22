@@ -9,9 +9,9 @@
 	"mixins": [
 	],
 	"client": [
-		"AbstractWidgetAccessor",
 		"AWTHackMixin",
 		"ClientAdvancementsMixin",
+		"FlexScreenMixin",
 		"GameRendererMixin",
 		"GlCommandEncoderMixin",
 		"GuiGraphicsExtractorAccessor",

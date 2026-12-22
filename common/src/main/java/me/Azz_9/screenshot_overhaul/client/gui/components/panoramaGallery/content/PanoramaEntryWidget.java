@@ -1,22 +1,23 @@
 package me.Azz_9.screenshot_overhaul.client.gui.components.panoramaGallery.content;
 
-import net.minecraft.ChatFormatting;
-import net.minecraft.client.gui.components.Tooltip;
-import net.minecraft.client.gui.narration.NarrationElementOutput;
-import net.minecraft.network.chat.Component;
-
-import org.jspecify.annotations.NonNull;
-import org.jspecify.annotations.Nullable;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.function.Consumer;
 
+import me.Azz_9.flex_lib.client.gui.FlexColors;
+import me.Azz_9.flex_lib.client.gui.components.inputs.TextInput;
+import me.Azz_9.flex_lib.client.gui.events.input.InputEvent;
+import me.Azz_9.flex_lib.client.gui.style.Length;
+import me.Azz_9.flex_lib.client.gui.style.StyleProperties;
+import me.Azz_9.flex_lib.client.gui.style.properties.FontStyle;
 import me.Azz_9.screenshot_overhaul.ScreenshotLogger;
 import me.Azz_9.screenshot_overhaul.client.gui.components.gallery.AbstractGalleryEntryWidget;
 import me.Azz_9.screenshot_overhaul.client.gui.components.gallery.EntryToggleButton;
-import me.Azz_9.screenshot_overhaul.client.gui.components.screenshotGallery.content.ScreenshotNameWidget;
+import me.Azz_9.screenshot_overhaul.client.gui.components.gallery.content.NameWidget;
 import me.Azz_9.screenshot_overhaul.client.panorama.Panorama;
 import me.Azz_9.screenshot_overhaul.client.screenshot.Screenshot;
 import me.Azz_9.screenshot_overhaul.client.screenshot.ScreenshotManager;
@@ -24,67 +25,60 @@ import me.Azz_9.screenshot_overhaul.utils.PathUtils;
 
 public class PanoramaEntryWidget extends AbstractGalleryEntryWidget {
 
-	private final @NonNull String INITIAL_NAME;
+	private final @NotNull String initialName;
 
-	private final @NonNull PanoramaThumbnailWidget thumbnailWidget;
-	private final @NonNull ScreenshotNameWidget nameWidget;
+	// children
+	private final @NotNull PanoramaThumbnailWidget thumbnailWidget;
+	private final @NotNull NameWidget nameWidget;
 
-	private final @NonNull Panorama panorama;
+	private final @NotNull Panorama panorama;
 
-	public PanoramaEntryWidget(@NonNull Panorama panorama, @Nullable Consumer<Panorama> onThumbnailClicked, @NonNull Consumer<Panorama> onDeleteRequested) {
-		this(0, 0, 0, 0, panorama, onThumbnailClicked, onDeleteRequested);
-	}
-
-	public PanoramaEntryWidget(int x, int y, int thumbnailWidth, int thumbnailHeight, @NonNull Panorama panorama,
-							   @Nullable Consumer<Panorama> onThumbnailClicked, @NonNull Consumer<Panorama> onDeleteRequested) {
-		super(x, y, thumbnailWidth, thumbnailHeight, panorama.folder().getParentFile().toPath());
-		this.INITIAL_NAME = panorama.folderName();
-
+	public PanoramaEntryWidget(
+			final @NotNull Panorama panorama,
+			final @Nullable Consumer<Panorama> onThumbnailClicked,
+			final @NotNull Consumer<Panorama> onDeleteRequested
+	) {
+		super(panorama.folder().getParentFile().toPath());
+		this.initialName = panorama.folderName();
 		this.panorama = panorama;
 
-		this.thumbnailWidget = new PanoramaThumbnailWidget(
-				x, y,
-				thumbnailWidth, thumbnailHeight,
-				panorama,
-				onThumbnailClicked,
-				onDeleteRequested
-		);
+		this.thumbnailWidget = new PanoramaThumbnailWidget(panorama, onThumbnailClicked, onDeleteRequested);
+		this.nameWidget = new NameWidget(Length.px(DEFAULT_NAME_HEIGHT), initialName);
 
-		this.nameWidget = new ScreenshotNameWidget(
-				x, y + thumbnailHeight,
-				thumbnailWidth, DEFAULT_NAME_HEIGHT,
-				INITIAL_NAME
-		);
-		nameWidget.setTextPredicate(PathUtils::isValidString);
-		nameWidget.setChangedListener(string -> {
-			nameWidget.clearChatFormattings();
-			if (hasNameChanged()) {
-				nameWidget.addChatFormatting(ChatFormatting.ITALIC);
-			}
-			boolean nameAlreadyTaken = PathUtils.exists(getParentFolder(), getName()) && hasNameChanged();
-			if (!PathUtils.isValidFileName(string) || nameAlreadyTaken) {
-				nameWidget.addChatFormatting(ChatFormatting.RED);
-				if (nameAlreadyTaken) {
-					nameWidget.setTooltip(Tooltip.create(Component.translatable("screenshot_overhaul.gallery_widget.entry.name_already_taken")));
-				}
-			}
-		});
+		nameWidget.setValidator(PathUtils::isValidString);
+		nameWidget.events().addEventListener(InputEvent.class, _ -> updateNameStyle());
 
-		setTopRightButton(EntryToggleButton.createFavorite(
-				getRight() - BUTTON_SIZE, getY(), BUTTON_SIZE, BUTTON_SIZE,
-				(btn, favorite) -> ScreenshotManager.setFavorite(panorama.pathRelativeToScreenshotDir(), favorite),
+		thumbnailWidget.setTopRightButton(EntryToggleButton.createFavorite(
+				BUTTON_SIZE,
+				favorite -> ScreenshotManager.setFavorite(panorama.pathRelativeToScreenshotDir(), favorite),
 				ScreenshotManager.isFavorite(panorama.pathRelativeToScreenshotDir())
 		));
 
-		addRenderableChild(thumbnailWidget);
-		addRenderableChild(nameWidget);
+		add(thumbnailWidget);
+		add(nameWidget);
+	}
+
+	private void updateNameStyle() {
+		boolean hasNameChanged = hasNameChanged();
+		boolean nameAlreadyTaken = hasNameChanged && PathUtils.exists(getParentFolder(), getName());
+		boolean invalidName = !PathUtils.isValidFileName(getName()) || nameAlreadyTaken;
+
+		nameWidget.declaredStyle()
+				.set(StyleProperties.FONT_STYLE, hasNameChanged ? FontStyle.ITALIC : FontStyle.NORMAL)
+				.set(StyleProperties.MINECRAFT_COLOR, invalidName ? FlexColors.MINECRAFT_RED : TextInput.TEXT_COLOR);
+		nameWidget.tooltip(nameAlreadyTaken
+				? "screenshot_overhaul.gallery_widget.entry.name_already_taken"
+				: null
+		);
+	}
+
+	public @NotNull Panorama getPanorama() {
+		return panorama;
 	}
 
 	@Override
-	protected void updateChildrenPos() {
-		super.updateChildrenPos();
-		thumbnailWidget.setRectangle(getWidth(), getHeight() - DEFAULT_NAME_HEIGHT, getX(), getY());
-		nameWidget.setRectangle(getWidth(), DEFAULT_NAME_HEIGHT, getX(), thumbnailWidget.getBottom());
+	protected boolean hasNameChanged() {
+		return !initialName.equals(getName());
 	}
 
 	@Override
@@ -93,23 +87,21 @@ public class PanoramaEntryWidget extends AbstractGalleryEntryWidget {
 	}
 
 	@Override
-	public @NonNull String getName() {
-		return nameWidget.getText();
+	public @NotNull String getName() {
+		return nameWidget.getValue();
 	}
 
 	@Override
-	public @NonNull String getPathRelativeToScreenshotDir() {
+	public @NotNull String getPathRelativeToScreenshotDir() {
 		return panorama.pathRelativeToScreenshotDir();
 	}
 
 	@Override
 	public long getTimestampOrLastModified() {
-		for (Screenshot screenshot : panorama.faces()) {
-			if (screenshot != null && screenshot.getMetadata().getTimestamp() != null) {
-				return screenshot.getMetadata().getTimestamp();
-			}
+		for (Screenshot screenshot : panorama.presentFaces()) {
+			Long timestamp = screenshot.getMetadata().getTimestamp();
+			if (timestamp != null) return timestamp;
 		}
-
 		return panorama.folder().lastModified();
 	}
 
@@ -117,10 +109,6 @@ public class PanoramaEntryWidget extends AbstractGalleryEntryWidget {
 	public @Nullable String getWorldName() {
 		if (panorama.presentFaces().isEmpty()) return null;
 		return panorama.presentFaces().getFirst().getMetadata().getWorldName();
-	}
-
-	public @NonNull Panorama getPanorama() {
-		return panorama;
 	}
 
 	@Override
@@ -135,29 +123,23 @@ public class PanoramaEntryWidget extends AbstractGalleryEntryWidget {
 	}
 
 	@Override
-	protected boolean hasNameChanged() {
-		return !INITIAL_NAME.equals(getName());
-	}
-
-	@Override
 	public void revertChanges() {
-		nameWidget.setText(INITIAL_NAME);
+		nameWidget.setValue(initialName);
+		updateNameStyle();
 	}
 
 	@Override
 	public void commitChanges() {
-		if (hasChanged()) {
-			Path oldPath = panorama.folder().toPath();
-			Path newPath = panorama.folder().toPath().resolveSibling(getName());
-			try {
-				Files.move(oldPath, newPath);
-			} catch (IOException e) {
-				ScreenshotLogger.error("Failed to rename panorama folder : {}", e.getMessage());
-			}
-		}
-	}
+		if (!hasNameChanged()) return;
 
-	@Override
-	protected void updateWidgetNarration(@NonNull NarrationElementOutput output) {
+		Path oldPath = panorama.folder().toPath();
+		Path newPath = oldPath.resolveSibling(getName());
+		try {
+			Files.move(oldPath, newPath);
+			// keeps the favorite state, which is indexed by path
+			ScreenshotManager.changeAbsoluteFilePath(oldPath, newPath);
+		} catch (IOException e) {
+			ScreenshotLogger.error("Failed to rename panorama folder : {}", e.getMessage());
+		}
 	}
 }

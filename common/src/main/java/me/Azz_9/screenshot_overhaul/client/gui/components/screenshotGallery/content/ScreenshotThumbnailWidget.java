@@ -1,169 +1,104 @@
 package me.Azz_9.screenshot_overhaul.client.gui.components.screenshotGallery.content;
 
-import static me.Azz_9.screenshot_overhaul.CommonClass.MINECRAFT;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
-import com.mojang.blaze3d.platform.InputConstants;
-
-import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.network.chat.Component;
-import net.minecraft.util.ARGB;
-
-import org.joml.Matrix3x2fStack;
-import org.jspecify.annotations.NonNull;
-import org.jspecify.annotations.Nullable;
-
-import java.io.File;
+import java.util.List;
 import java.util.function.Consumer;
 
+import me.Azz_9.flex_lib.client.gui.components.img.FlexTextureImg;
+import me.Azz_9.flex_lib.client.gui.components.img.ImgAppearance;
+import me.Azz_9.flex_lib.client.gui.components.img.LoadingSpinner;
+import me.Azz_9.flex_lib.client.gui.events.mouse.mouseButton.MouseDownEvent;
+import me.Azz_9.flex_lib.client.gui.style.Length;
+import me.Azz_9.flex_lib.client.gui.style.PseudoState;
+import me.Azz_9.flex_lib.client.gui.style.StyleProperties;
+import me.Azz_9.flex_lib.client.gui.style.Transition;
+import me.Azz_9.flex_lib.client.gui.style.properties.Cursor;
+import me.Azz_9.flex_lib.client.gui.style.properties.ObjectFit;
+import me.Azz_9.flex_lib.client.gui.style.properties.Overflow;
+import me.Azz_9.flex_lib.client.gui.style.properties.Transform;
 import me.Azz_9.screenshot_overhaul.client.Colors;
 import me.Azz_9.screenshot_overhaul.client.CommonSprites;
-import me.Azz_9.screenshot_overhaul.client.cache.ScreenshotTextureCache;
-import me.Azz_9.screenshot_overhaul.client.gui.Loading;
-import me.Azz_9.screenshot_overhaul.client.gui.ScreenshotDrawHelper;
 import me.Azz_9.screenshot_overhaul.client.gui.components.gallery.AbstractThumbnailWidget;
-import me.Azz_9.screenshot_overhaul.client.gui.rightClickMenu.RightClickMenu;
-import me.Azz_9.screenshot_overhaul.client.gui.rightClickMenu.RightClickMenuScreen;
+import me.Azz_9.screenshot_overhaul.client.gui.components.rightClickMenu.RightClickMenu;
 import me.Azz_9.screenshot_overhaul.client.screenshot.CopyScreenshot;
 import me.Azz_9.screenshot_overhaul.client.screenshot.Screenshot;
-import me.Azz_9.screenshot_overhaul.client.texture.ScreenshotTexture;
 
 public class ScreenshotThumbnailWidget extends AbstractThumbnailWidget {
 
-	private static final float HOVER_SCALE = 1.04f;
-	private static final float HOVER_SPEED = 10f;
-	private static final float APPEAR_SPEED = 8f;
+	public static final int MAX_THUMBNAIL_IMAGE_WIDTH = 512;
 
-	private @Nullable ScreenshotTexture texture;
-	private final @NonNull Screenshot screenshot;
-	private final @NonNull File screenshotFile;
-	private boolean loaded = false;
-	private final @Nullable Consumer<Screenshot> onClick;
-	private final @NonNull Consumer<Screenshot> onDeleteRequested;
+	private final @NotNull FlexTextureImg innerImage;
 
-	private float currentScale = 1.0f;
-	private float appearProgress = 0f; // 0 → 1
-	private boolean appeared = false;
+	private final @NotNull Screenshot screenshot;
+	private final @NotNull Consumer<Screenshot> onDeleteRequested;
 
-	public ScreenshotThumbnailWidget(int x, int y, int width, int height, @NonNull Screenshot screenshot,
-									 @Nullable Consumer<Screenshot> onClick, @NonNull Consumer<Screenshot> onDeleteRequested) {
-		super(x, y, width, height, Component.literal(screenshot.file().getName()));
-		this.screenshotFile = screenshot.file();
+	public ScreenshotThumbnailWidget(
+			final float aspectRatio,
+			final @NotNull Screenshot screenshot,
+			final @Nullable Consumer<Screenshot> onClick,
+			final @NotNull Consumer<Screenshot> onDeleteRequested
+	) {
 		this.screenshot = screenshot;
-		this.onClick = onClick;
 		this.onDeleteRequested = onDeleteRequested;
+
+		declaredStyle()
+				.set(StyleProperties.WIDTH, Length.percent(100))
+				.set(StyleProperties.ASPECT_RATIO, aspectRatio)
+				.set(StyleProperties.OVERFLOW, Overflow.HIDDEN)
+				.set(StyleProperties.CURSOR, Cursor.POINTER);
+
+		this.innerImage = new FlexTextureImg(
+				screenshot.file(),
+				MAX_THUMBNAIL_IMAGE_WIDTH,
+				LoadingSpinner.SPINNING_SQUARES,
+				ImgAppearance.FADE_IN,
+				true
+		);
+		this.innerImage.setFadeDuration(200);
+		this.innerImage.setLazyLoadingMargin(200);
+		this.innerImage.declaredStyle()
+				.set(StyleProperties.BACKGROUND_COLOR, Colors.BLACK_SEMI_TRANSPARENT)
+				.set(StyleProperties.WIDTH, Length.percent(100))
+				.set(StyleProperties.HEIGHT, Length.percent(100))
+				.set(StyleProperties.OBJECT_FIT, ObjectFit.COVER)
+				.set(StyleProperties.POINTER_EVENTS, false)
+				.transition(new Transition<>(StyleProperties.TRANSFORM, 200));
+		this.innerImage.declaredStyle().parentOn(PseudoState.HOVER)
+				.set(StyleProperties.TRANSFORM, Transform.builder().scale(1.04f).build());
+
+		events().addEventListener(MouseDownEvent.class, event -> {
+			if (event.target() == this) {
+				if (event.leftClick() && onClick != null) {
+					onClick.accept(screenshot);
+				} else if (event.rightClick()) {
+					showRightClickMenu(event.mouseX(), event.mouseY());
+				}
+			}
+		});
+
+		add(innerImage);
 	}
 
-	/**
-	 * Déclenche le chargement de la texture. Idempotent.
-	 */
 	@Override
 	public void load() {
-		if (!loaded) {
-			loaded = true;
-			texture = ScreenshotTextureCache.getThumbnail(screenshotFile.toPath());
-		}
-	}
-
-	// rendering
-
-	@Override
-	public void extractWidgetRenderState(@NonNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
-		if (texture != null && texture.isClosed()) {
-			loaded = false;
-			texture = null;
-		}
-		if (texture == null || !texture.isReady()) {
-			Loading.drawLoadingSpinner(
-					graphics,
-					getX() + getWidth() / 2,
-					getY() + getHeight() / 2,
-					(int) (Math.min(getWidth(), getHeight()) * 0.05f),
-					10
-			);
-			return;
-		}
-
-		if (active) {
-			float dt = delta / 20f;
-
-			updateAppearProgress(dt);
-			updateHoverScale(dt);
-
-			graphics.enableScissor(getX(), getY(), getRight(), getBottom());
-
-			Matrix3x2fStack matrices = graphics.pose();
-			matrices.pushMatrix();
-
-			float cx = getX() + getWidth() / 2f;
-			float cy = getY() + getHeight() / 2f;
-
-			matrices.translate(cx, cy);
-			matrices.scale(currentScale, currentScale);
-			matrices.translate(-cx, -cy);
-		}
-
-		ScreenshotDrawHelper.drawCover(
-				graphics,
-				texture,
-				getX(), getY(),
-				getWidth(), getHeight(),
-				ARGB.color(appearProgress, Colors.WHITE)
-		);
-
-		if (active) {
-			graphics.pose().popMatrix();
-			graphics.disableScissor();
-		}
-
-		super.extractWidgetRenderState(graphics, mouseX, mouseY, delta);
-	}
-
-	private void updateAppearProgress(float dt) {
-		if (!appeared) {
-			appearProgress += (float) ((1f - appearProgress) * (1f - Math.exp(-APPEAR_SPEED * dt)));
-			if (appearProgress > 0.999f) {
-				appearProgress = 1f;
-				appeared = true;
-			}
-		}
-	}
-
-
-	private void updateHoverScale(float dt) {
-		float targetScale = (isHovered() && shouldTakeFocusAfterInteraction()) ? HOVER_SCALE : 1.0f;
-		currentScale += (float) ((targetScale - currentScale) * (1f - Math.exp(-HOVER_SPEED * dt)));
-	}
-
-	// input
-
-	@Override
-	public void onClick(@NonNull MouseButtonEvent click, boolean doubled) {
-		super.onClick(click, doubled);
-		if (click.buttonInfo().button() == InputConstants.MOUSE_BUTTON_RIGHT) {
-			showRightClickMenu(click.x(), click.y());
-		} else if (onClick != null && click.buttonInfo().button() == InputConstants.MOUSE_BUTTON_LEFT) {
-			onClick.accept(screenshot);
-		}
+		this.innerImage.load();
 	}
 
 	@Override
 	public void showRightClickMenu(double mouseX, double mouseY) {
-		if (MINECRAFT.gui.screen() instanceof RightClickMenuScreen screen) {
-			screen.clearRightClickMenuItems();
-
-			screen.addRightClickMenuItem(new RightClickMenu.MenuItem(
-					CommonSprites.COPY_SPRITE,
-					Component.translatable("screenshot_overhaul.copy"),
-					_ -> CopyScreenshot.copyToClipboardWithToastError(screenshotFile, null, null)
-			));
-			screen.addRightClickMenuItem(new RightClickMenu.MenuItem(
-					CommonSprites.DELETE_SPRITE,
-					Component.translatable("screenshot_overhaul.delete"),
-					_ -> onDeleteRequested.accept(screenshot)
-			));
-
-			screen.showRightClickMenu(mouseX, mouseY);
-		}
+		RightClickMenu.open(root(), (float) mouseX, (float) mouseY, List.of(
+				new RightClickMenu.Item(
+						CommonSprites.COPY_SPRITE,
+						"screenshot_overhaul.copy",
+						() -> CopyScreenshot.copyToClipboardWithToastError(screenshot.file(), null, null)
+				),
+				new RightClickMenu.Item(
+						CommonSprites.DELETE_SPRITE,
+						"screenshot_overhaul.delete",
+						() -> onDeleteRequested.accept(screenshot)
+				)
+		));
 	}
 }

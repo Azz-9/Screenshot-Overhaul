@@ -46,7 +46,6 @@
 	"screenshot_overhaul.reset": "Réinitialiser",
 	"screenshot_overhaul.empty": "vide",
 	"screenshot_overhaul.edit_metadata": "Modifier les metadonnées",
-	"screenshot_overhaul.save": "Enregistrer",
 	"screenshot_overhaul.width": "Largeur",
 	"screenshot_overhaul.height": "Hauteur",
 
@@ -68,16 +67,9 @@
 	"screenshot_overhaul.hide_from_worldmap": "Cacher de la carte",
 	"screenshot_overhaul.hidden_from_worldmap": "Caché de la carte",
 
-	"screenshot_overhaul.save_and_quit": "Sauvegarder et quitter",
-	"screenshot_overhaul.cancel": "Annuler",
-
 	"screenshot_overhaul.favorite": "Favoris",
 
 	"screenshot_overhaul.settings": "Paramètres",
-	"screenshot_overhaul.settings.unsaved.title": "Changements non sauvegardés",
-	"screenshot_overhaul.settings.unsaved.body": "Vous avez des changements non sauvegardés. Êtes vous sûr de vouloir quitter sans sauvegarder ?",
-	"screenshot_overhaul.settings.unsaved.cancel": "Annuler",
-	"screenshot_overhaul.settings.unsaved.discard": "Quitter et annuler les modifications",
 	"screenshot_overhaul.settings.default_file_dialog_title.files_only": "Choisir un fichier",
 	"screenshot_overhaul.settings.default_file_dialog_title.directories_only": "Choisir un dossier",
 

@@ -1,368 +1,348 @@
 package me.Azz_9.screenshot_overhaul.client.gui.components.gallery;
 
-import static me.Azz_9.screenshot_overhaul.CommonClass.MINECRAFT;
-import static me.Azz_9.screenshot_overhaul.client.CommonSprites.FOLDER_SPRITE;
-
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.components.AbstractWidget;
-import net.minecraft.client.gui.components.CycleButton;
-import net.minecraft.client.gui.components.SpriteIconButton;
-import net.minecraft.client.gui.narration.NarrationElementOutput;
-import net.minecraft.network.chat.Component;
 import net.minecraft.util.Util;
 
-import org.jspecify.annotations.NonNull;
-import org.jspecify.annotations.Nullable;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.UnmodifiableView;
 
+import java.text.Normalizer;
 import java.time.Instant;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
 
+import me.Azz_9.flex_lib.client.gui.components.Div;
+import me.Azz_9.flex_lib.client.gui.components.FlexText;
+import me.Azz_9.flex_lib.client.gui.components.button.FlexCycleButton;
+import me.Azz_9.flex_lib.client.gui.components.button.FlexIconButton;
+import me.Azz_9.flex_lib.client.gui.components.img.LoadingSpinner;
+import me.Azz_9.flex_lib.client.gui.components.inputs.TextInput;
+import me.Azz_9.flex_lib.client.gui.events.input.InputEvent;
+import me.Azz_9.flex_lib.client.gui.events.mouse.mouseButton.MouseDownEvent;
+import me.Azz_9.flex_lib.client.gui.style.*;
+import me.Azz_9.flex_lib.client.gui.style.grid.*;
+import me.Azz_9.flex_lib.client.gui.style.properties.*;
 import me.Azz_9.screenshot_overhaul.client.Colors;
+import me.Azz_9.screenshot_overhaul.client.CommonSprites;
 import me.Azz_9.screenshot_overhaul.client.config.ConfigFlexLib;
 import me.Azz_9.flex_lib.config.ConfigEntry;
-import me.Azz_9.screenshot_overhaul.client.gui.components.SmoothScrollableWidget;
-import me.Azz_9.screenshot_overhaul.client.gui.components.gallery.headerWidget.SearchBar;
-import me.Azz_9.screenshot_overhaul.client.gui.focusSystem.FocusableScreen;
-import me.Azz_9.screenshot_overhaul.client.guiFlexLib.components.gallery.FilterMode;
-import me.Azz_9.screenshot_overhaul.client.guiFlexLib.components.gallery.SortMode;
+import me.Azz_9.screenshot_overhaul.client.screenshot.ScreenshotList;
 import me.Azz_9.screenshot_overhaul.client.screenshot.ScreenshotManager;
 
-public abstract class ScrollableGallery<T extends AbstractGalleryEntryWidget> extends SmoothScrollableWidget {
+public abstract class ScrollableGallery<T extends AbstractGalleryEntryWidget> extends Div {
 
-	protected static final int PADDING = 10;
-	protected static final int ROW_SPACING = 14;
-	private static final int PRELOAD_MARGIN = 200;
+	private static final int PADDING = 10;
+	private static final int GRID_GAP = 14;
 
-	private final int minThumbWidth;
-	private final int maxThumbWidth;
-	private final double aspectRatio;
+	private final float aspectRatio;
 
-	// header
-	// search bar
-	protected static final int SEARCH_BAR_HEIGHT = 20;
-	private static final int SEARCH_BAR_WIDTH = 150;
-	private final @NonNull SearchBar searchBar;
-	// filter
-	private static final int FILTER_BUTTON_WIDTH = 100;
-	private static final int FILTER_BUTTON_HEIGHT = SEARCH_BAR_HEIGHT;
-	private final @NonNull CycleButton<FilterMode> filterButton;
-	// sort button
-	private static final int SORT_BUTTON_WIDTH = 120;
-	private static final int SORT_BUTTON_HEIGHT = SEARCH_BAR_HEIGHT;
-	private final @NonNull CycleButton<SortMode> sortButton;
-	private final @NonNull ConfigEntry<SortMode> sortConfig;
-	// open screenshot folder button
-	protected static final int OPEN_FOLDER_BUTTON_SIZE = SEARCH_BAR_HEIGHT;
-	private final @NonNull SpriteIconButton openFolderButton;
+	private final @NotNull Div topBar;
+	private final @NotNull TextInput searchBar;
+	private final @NotNull FlexCycleButton<FilterMode> filterButton;
+	private final @NotNull FlexCycleButton<SortMode> sortButton;
+	private final @NotNull FlexIconButton openFolderButton;
 
-	protected static final int HEADER_HEIGHT = SEARCH_BAR_HEIGHT + PADDING * 2;
+	private final @NotNull Div scrollableContent;
+	/** Shown over the gallery when it has no entry. */
+	private final @NotNull Div emptyMessage;
 
-	// separator
-	private static final int SEPARATOR_HEIGHT = MINECRAFT.font.lineHeight;
-	private final @NonNull List<Separator> separators = new ArrayList<>();
-	private @Nullable String lastLayoutLabel = null;
+	private final @NotNull List<T> entries = new ArrayList<>();
 
-	private record Separator(int contentY, String label) {
-	}
+	/** Sort mode the separators are computed for. */
+	private @NotNull SortMode currentSortMode;
+	private int batchDepth = 0;
+	private boolean rebuildPending = false;
 
-	private final @NonNull List<T> entries = new ArrayList<>();
-	private int totalContentHeight = 0;
-
-	protected ScrollableGallery(int x, int y, int width, int height,
-	                            int minThumbWidth, int maxThumbWidth, double aspectRatio,
-	                            final @NonNull ConfigEntry<SortMode> sortConfig) {
-		super(x, y, width, height);
-		this.minThumbWidth = minThumbWidth;
-		this.maxThumbWidth = maxThumbWidth;
+	protected ScrollableGallery(
+			final @NotNull ConfigEntry<SortMode> sortConfig,
+			final @NotNull Length minThumbnailWidth,
+			final float aspectRatio,
+			final @NotNull String emptyMessageKey
+	) {
 		this.aspectRatio = aspectRatio;
+		this.currentSortMode = sortConfig.getValue();
 
-		this.sortConfig = sortConfig;
+		declaredStyle()
+				.set(StyleProperties.MIN_HEIGHT, Length.zero())
+				.set(StyleProperties.PADDING, Sides.of(Length.px(PADDING), Length.zero(), Length.px(PADDING), Length.px(PADDING)))
+				.set(StyleProperties.BACKGROUND_COLOR, Colors.BLACK_TRANSPARENT)
+				.set(StyleProperties.POSITION, Position.RELATIVE)
+				.set(StyleProperties.DISPLAY, Display.FLEX)
+				.set(StyleProperties.FLEX_DIRECTION, FlexDirection.COLUMN);
 
-		this.searchBar = createSearchBar();
-		this.filterButton = createFilterButton();
-		this.sortButton = createSortButton();
-		this.openFolderButton = createOpenFolderButton();
-		addFixedChild(searchBar);
-		addFixedChild(filterButton);
-		addFixedChild(sortButton);
-		addFixedChild(openFolderButton);
-	}
+		topBar = new Div();
+		topBar.declaredStyle()
+				.set(StyleProperties.DISPLAY, Display.FLEX)
+				.set(StyleProperties.GAP, Length.px(PADDING))
+				.set(StyleProperties.MARGIN, Sides.of(Length.zero(), Length.px(PADDING), Length.px(PADDING), Length.zero()));
 
-	// header widget factories
+		searchBar = new TextInput();
+		searchBar.narrationLabel("screenshot_overhaul.gallery_widget.search_bar");
+		searchBar.setHint("screenshot_overhaul.gallery_widget.search_bar.placeholder");
+		searchBar.events().addEventListener(InputEvent.class, _ -> searchAndFilter(getSearchBar().getValue(), getFilterButton().getValue()));
+		searchBar.declaredStyle()
+				.set(StyleProperties.WIDTH, Length.px(150))
+				.set(StyleProperties.HEIGHT, Length.px(20))
+				.set(StyleProperties.FLEX_SHRINK, 2f);
 
-	private @NonNull SearchBar createSearchBar() {
-		SearchBar searchBar = new SearchBar(
-				getX() + PADDING, getY() + PADDING,
-				SEARCH_BAR_WIDTH, SEARCH_BAR_HEIGHT
+		filterButton = FlexCycleButton.ofEnum(
+				"screenshot_overhaul.gallery_widget.filter",
+				FilterMode.ALL,
+				filterMode -> searchAndFilter(getSearchBar().getValue(), filterMode)
 		);
-		searchBar.setResponder((text) -> {
-			searchAndFilter(text, filterButton.getValue());
-			layoutEntries();
-		});
+		filterButton.declaredStyle()
+				.set(StyleProperties.WIDTH, Length.px(100))
+				.set(StyleProperties.HEIGHT, Length.px(20));
 
+		sortButton = FlexCycleButton.ofEnum(
+				"screenshot_overhaul.gallery_widget.sort_by",
+				sortConfig.getValue(),
+				sortMode -> {
+					sortConfig.setValue(sortMode);
+					sortEntries(sortMode);
+				}
+		);
+		sortButton.declaredStyle()
+				.set(StyleProperties.WIDTH, Length.px(120))
+				.set(StyleProperties.HEIGHT, Length.px(20));
+
+		openFolderButton = FlexIconButton.basic20x20(CommonSprites.FOLDER_SPRITE);
+		openFolderButton.tooltip("screenshot_overhaul.gallery_widget.open_screenshot_folder");
+		openFolderButton.events().addEventListener(MouseDownEvent.class, _ ->
+				Util.getPlatform().openPath(ConfigFlexLib.getAbsoluteScreenshotsDir()));
+		openFolderButton.declaredStyle()
+				.set(StyleProperties.MARGIN_LEFT, Dimension.auto());
+
+		topBar.addAll(searchBar, filterButton, sortButton, openFolderButton);
+
+		scrollableContent = new Div();
+		scrollableContent.declaredStyle()
+				.set(StyleProperties.FLEX_GROW, 1f)
+				.set(StyleProperties.DISPLAY, Display.GRID)
+				.set(StyleProperties.GRID_TEMPLATE_COLUMNS, TrackList.of(Track.autoFill(TrackSize.minmax(minThumbnailWidth, TrackBreadth.fr(1)))))
+				// keep the rows at their content height instead of stretching them to fill the grid
+				.set(StyleProperties.ALIGN_CONTENT, AlignContent.START)
+				.set(StyleProperties.GAP, Length.px(GRID_GAP))
+				.set(StyleProperties.OVERFLOW_Y, Overflow.AUTO)
+				.set(StyleProperties.SCROLL_BEHAVIOR, ScrollBehavior.SMOOTH)
+				.set(StyleProperties.SCROLLBAR_INSET, new ScrollbarInset(ScrollbarWidth.THIN, PADDING))
+				.set(StyleProperties.SCROLLBAR_WIDTH, ScrollbarWidth.THIN);
+
+		emptyMessage = new Div();
+		styleOverlay(emptyMessage);
+		emptyMessage.declaredStyle()
+				.set(StyleProperties.MINECRAFT_COLOR, Colors.GRAY)
+				.set(StyleProperties.FONT_STYLE, FontStyle.ITALIC)
+				.set(StyleProperties.DISPLAY, Display.NONE);
+		emptyMessage.addText(emptyMessageKey);
+
+		this.addAll(topBar, scrollableContent, emptyMessage, createLoadingOverlay());
+	}
+
+	/** A spinner over the gallery while the screenshots are being read from the disk. */
+	private static @NotNull Div createLoadingOverlay() {
+		Div overlay = new Div() {
+			@Override
+			public void render(final @NotNull GuiGraphicsExtractor graphics, final float opacity) {
+				super.render(graphics, opacity);
+				if (!ScreenshotList.isLoaded()) {
+					LoadingSpinner.SPINNING_SQUARES.render(graphics, contentBox(), opacity);
+				}
+			}
+		};
+		styleOverlay(overlay);
+		return overlay;
+	}
+
+	/** Makes {@code overlay} cover the gallery, center its content and let the pointer through. */
+	private static void styleOverlay(final @NotNull Div overlay) {
+		overlay.declaredStyle()
+				.set(StyleProperties.POSITION, Position.ABSOLUTE)
+				.set(StyleProperties.TOP, Length.zero())
+				.set(StyleProperties.RIGHT, Length.zero())
+				.set(StyleProperties.BOTTOM, Length.zero())
+				.set(StyleProperties.LEFT, Length.zero())
+				.set(StyleProperties.DISPLAY, Display.FLEX)
+				.set(StyleProperties.JUSTIFY_CONTENT, JustifyContent.CENTER)
+				.set(StyleProperties.ALIGN_ITEMS, AlignItems.CENTER)
+				.set(StyleProperties.POINTER_EVENTS, false);
+	}
+
+	public float getAspectRatio() {
+		return aspectRatio;
+	}
+
+	public @NotNull Div getTopBar() {
+		return topBar;
+	}
+
+	public @NotNull TextInput getSearchBar() {
 		return searchBar;
 	}
 
-	private @NonNull CycleButton<FilterMode> createFilterButton() {
-		return CycleButton.builder(filterMode -> Component.translatable(filterMode.getTranslationKey()), FilterMode.ALL)
-				.withValues(FilterMode.values())
-				.create(getX() + SEARCH_BAR_WIDTH + PADDING * 2, getY() + PADDING,
-						FILTER_BUTTON_WIDTH, FILTER_BUTTON_HEIGHT,
-						Component.translatable("screenshot_overhaul.gallery_widget.filter"),
-						(btn, val) -> {
-							if (MINECRAFT.gui.screen() instanceof FocusableScreen focusableScreen)
-								focusableScreen.requestFocus(btn);
-
-							searchAndFilter(searchBar.getValue(), val);
-							layoutEntries();
-						}
-				);
-	}
-
-	private @NonNull CycleButton<SortMode> createSortButton() {
-
-		return CycleButton.<SortMode>builder(sortMode -> Component.translatable(sortMode.getTranslationKey()), sortConfig::getValue)
-				.withValues(SortMode.values())
-				.create(getX() + SEARCH_BAR_WIDTH + FILTER_BUTTON_WIDTH + PADDING * 3, getY() + PADDING,
-						SORT_BUTTON_WIDTH, SORT_BUTTON_HEIGHT, Component.translatable("screenshot_overhaul.gallery_widget.sort_by"), (button, sortMode) -> {
-							sortEntries(sortMode);
-							layoutEntries();
-						});
-	}
-
-	protected @NonNull SpriteIconButton createOpenFolderButton() {
-		SpriteIconButton openFolderButton = SpriteIconButton.TextAndIcon.builder(
-						Component.translatable("screenshot_overhaul.gallery_widget.open_screenshot_folder"),
-						(btn) -> {
-							if (MINECRAFT.gui.screen() instanceof FocusableScreen focusableScreen)
-								focusableScreen.requestFocus(btn);
-
-							Util.getPlatform().openPath(ConfigFlexLib.getAbsoluteScreenshotsDir());
-						},
-						true
-				)
-				.withTootip()
-				.size(OPEN_FOLDER_BUTTON_SIZE, OPEN_FOLDER_BUTTON_SIZE)
-				.sprite(FOLDER_SPRITE, 15, 15)
-				.build();
-
-		openFolderButton.setPosition(getRight() - PADDING - OPEN_FOLDER_BUTTON_SIZE, getY() + PADDING);
-
-		return openFolderButton;
-	}
-
-	protected @NonNull SearchBar getSearchBar() {
-		return searchBar;
-	}
-
-	protected @NonNull CycleButton<SortMode> getSortButton() {
-		return sortButton;
-	}
-
-	protected @NonNull SpriteIconButton getOpenFolderButton() {
-		return openFolderButton;
-	}
-
-	protected @NonNull CycleButton<FilterMode> getFilterButton() {
+	public @NotNull FlexCycleButton<FilterMode> getFilterButton() {
 		return filterButton;
 	}
 
-	@Override
-	protected @NonNull ScrollArea getScrollArea() {
-		return new ScrollArea(getX(), getY() + HEADER_HEIGHT, getRight(), getBottom());
+	public @NotNull FlexCycleButton<SortMode> getSortButton() {
+		return sortButton;
 	}
 
-	protected void searchAndFilter(@NonNull String query, @NonNull FilterMode mode) {
-		String q = query.trim().toLowerCase(Locale.ROOT);
+	public @NotNull FlexIconButton getOpenFolderButton() {
+		return openFolderButton;
+	}
 
-		for (T entry : entries) {
-			boolean visible = isEntryVisible(entry, mode, q);
+	protected void setEntries(final @NotNull List<T> newEntries) {
+		entries.clear();
+		entries.addAll(newEntries);
+		requestRebuild();
+	}
 
-			entry.setVisible(visible);
-			entry.setActive(visible);
+	/** Removes {@code entry} from the gallery and rebuilds the grid. No-op when it is not an entry of this gallery. */
+	protected void removeEntry(final @NotNull T entry) {
+		if (entries.remove(entry)) {
+			requestRebuild();
 		}
 	}
 
-	protected void sortEntries(@NonNull SortMode mode) {
+	/**
+	 * Adds {@code entry} at the end of the gallery and rebuilds the grid. The caller sorts and filters afterwards,
+	 * see {@link #batchUpdate}.
+	 */
+	protected void addEntry(final @NotNull T entry) {
+		entries.add(entry);
+		requestRebuild();
+	}
+
+	public @NotNull @UnmodifiableView List<T> getEntries() {
+		return Collections.unmodifiableList(entries);
+	}
+
+	protected void searchAndFilter(final @NotNull String query, final @NotNull FilterMode mode) {
+		for (T entry : entries) {
+			if (isEntryVisible(entry, mode, query)) {
+				entry.showInGallery();
+			} else {
+				entry.hideFromGallery();
+			}
+		}
+		// the separators depend on which entries are visible
+		requestRebuild();
+	}
+
+	protected void sortEntries(@NotNull SortMode mode) {
 		entries.sort(switch (mode) {
 			case DATE_ASC -> Comparator.comparingLong(e -> e.getTimestampOrLastModified());
 			case DATE_DESC -> Comparator.comparingLong(e -> -e.getTimestampOrLastModified());
-			case WORLD_NAME_ASC -> Comparator.comparing(AbstractGalleryEntryWidget::getWorldName, Comparator.nullsLast(Comparator.naturalOrder()));
-			case WORLD_NAME_DESC -> Comparator.comparing(AbstractGalleryEntryWidget::getWorldName, Comparator.nullsLast(Comparator.reverseOrder()));
-			case SERVER_IP_ASC -> Comparator.comparing(AbstractGalleryEntryWidget::getServerIp, Comparator.nullsLast(Comparator.naturalOrder()));
-			case SERVER_IP_DESC -> Comparator.comparing(AbstractGalleryEntryWidget::getServerIp, Comparator.nullsLast(Comparator.reverseOrder()));
+			case WORLD_NAME_ASC ->
+					Comparator.comparing(AbstractGalleryEntryWidget::getWorldName, Comparator.nullsLast(Comparator.naturalOrder()));
+			case WORLD_NAME_DESC ->
+					Comparator.comparing(AbstractGalleryEntryWidget::getWorldName, Comparator.nullsLast(Comparator.reverseOrder()));
+			case SERVER_IP_ASC ->
+					Comparator.comparing(AbstractGalleryEntryWidget::getServerIp, Comparator.nullsLast(Comparator.naturalOrder()));
+			case SERVER_IP_DESC ->
+					Comparator.comparing(AbstractGalleryEntryWidget::getServerIp, Comparator.nullsLast(Comparator.reverseOrder()));
 		});
+
+		currentSortMode = mode;
+		requestRebuild();
 	}
 
-	protected boolean isEntryVisible(@NonNull T entry, @NonNull FilterMode mode, @NonNull String query) {
-		return (mode == FilterMode.ALL || mode == FilterMode.FAVORITES && ScreenshotManager.isFavorite(entry.getPathRelativeToScreenshotDir()))
-				&& (query.isEmpty() || entry.getName().toLowerCase(Locale.ROOT).contains(query));
-	}
-
-	@Override
-	protected int getTotalScrollableHeight() {
-		return totalContentHeight;
-	}
-
-	protected void setEntries(@NonNull List<T> newEntries) {
-		clearScrollableChildren();
-		entries.clear();
-		for (T entry : newEntries) {
-			entries.add(entry);
-			addScrollableChild(entry);
-		}
-		layoutEntries();
-	}
-
-	protected void clearEntries() {
-		clearScrollableChildren();
-		entries.clear();
-		totalContentHeight = 0;
-	}
-
-	protected void layoutEntries() {
-		beforeLayoutEntries();
-
-		int availableWidth = getWidth() - PADDING;
-		int columns = Math.max(1, availableWidth / (minThumbWidth + PADDING));
-		int thumbWidth = Math.min(maxThumbWidth, availableWidth / columns - PADDING);
-		int thumbHeight = (int) (thumbWidth * aspectRatio);
-		int entryHeight = thumbHeight + getEntryNameHeight();
-
-		int xCursor = getX() + PADDING;
-		int yCursor = PADDING;
-		int col = 0;
-		boolean laidOutAny = false;
-
-		for (T entry : entries) {
-			if (!entry.isVisible()) continue;
-
-			LayoutCursor cursor = beforeLayoutEntry(entry, xCursor, yCursor, col, entryHeight);
-			xCursor = cursor.x();
-			yCursor = cursor.y();
-			col = cursor.column();
-
-			entry.setX(xCursor);
-			entry.setY(yCursor);
-			entry.setWidth(thumbWidth);
-			entry.setHeight(entryHeight);
-			laidOutAny = true;
-
-			col++;
-			xCursor += thumbWidth + PADDING;
-
-			if (col >= columns) {
-				col = 0;
-				xCursor = getX() + PADDING;
-				yCursor += entryHeight + ROW_SPACING;
+	/**
+	 * Runs {@code updates} and rebuilds the grid once at the end instead of after each of
+	 * {@link #setEntries}, {@link #searchAndFilter} and {@link #sortEntries} it calls.
+	 */
+	protected void batchUpdate(final @NotNull Runnable updates) {
+		batchDepth++;
+		try {
+			updates.run();
+		} finally {
+			batchDepth--;
+			if (batchDepth == 0 && rebuildPending) {
+				rebuildPending = false;
+				rebuildContent();
 			}
 		}
+	}
 
-		if (!laidOutAny) {
-			totalContentHeight = 0;
+	private void requestRebuild() {
+		if (batchDepth > 0) {
+			rebuildPending = true;
 		} else {
-			if (col == 0) yCursor -= entryHeight + ROW_SPACING;
-			totalContentHeight = yCursor + entryHeight + PADDING;
+			rebuildContent();
 		}
-
-		afterLayoutEntries();
-		clampScroll();
 	}
 
-	@Override
-	protected void extractWidgetRenderState(@NonNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float deltaTicks) {
-		super.extractWidgetRenderState(graphics, mouseX, mouseY, deltaTicks);
-		renderSeparators(graphics);
-	}
+	/**
+	 * Fills the grid with the entries in their current order. A separator spanning the whole width is added
+	 * before the first visible entry of each group (day, world or server depending on the sort mode).
+	 */
+	private void rebuildContent() {
+		emptyMessage.declaredStyle()
+				.set(StyleProperties.DISPLAY, entries.isEmpty() ? Display.FLEX : Display.NONE);
 
-	protected void renderSeparators(@NonNull GuiGraphicsExtractor graphics) {
-		ScrollArea area = getScrollArea();
-		int baseY = area.top() - (int) getScrollOffset();
+		scrollableContent.removeAll();
 
-		graphics.enableScissor(area.left(), area.top(), area.right(), area.bottom());
-
-		for (Separator sep : List.copyOf(separators)) {
-			int y = baseY + sep.contentY();
-			if (y + SEPARATOR_HEIGHT < area.top() || y > area.bottom()) continue;
-
-			int textWidth = MINECRAFT.font.width(sep.label());
-			int textLeft = getX() + (getWidth() - textWidth) / 2;
-			int textRight = textLeft + textWidth;
-			int textPad = 5;
-			int lineY = y + MINECRAFT.font.lineHeight / 2;
-
-			graphics.text(MINECRAFT.font, sep.label(), textLeft, y, Colors.GRAY, false);
-			graphics.fill(getX() + PADDING, lineY, textLeft - textPad, lineY + 1, Colors.GRAY);
-			graphics.fill(textRight + textPad, lineY, getRight() - PADDING, lineY + 1, Colors.GRAY);
+		String lastLabel = null;
+		for (T entry : entries) {
+			if (entry.isShownInGallery()) {
+				String label = getSeparatorLabel(entry, currentSortMode);
+				if (!label.equals(lastLabel)) {
+					scrollableContent.add(createSeparator(label));
+					lastLabel = label;
+				}
+			}
+			// hidden entries stay in the grid (display: none) so they can be shown again without a rebuild
+			scrollableContent.add(entry);
 		}
-
-		graphics.disableScissor();
 	}
 
-	protected int getEntryNameHeight() {
-		return AbstractGalleryEntryWidget.DEFAULT_NAME_HEIGHT;
-	}
-
-	protected void beforeLayoutEntries() {
-		separators.clear();
-		lastLayoutLabel = null;
-	}
-
-	protected @NonNull LayoutCursor beforeLayoutEntry(@NonNull T entry, int xCursor, int yCursor, int column, int entryHeight) {
-		String entryLabel = switch (sortButton.getValue()) {
+	private @NotNull String getSeparatorLabel(final @NotNull T entry, final @NotNull SortMode mode) {
+		return switch (mode) {
 			case DATE_ASC, DATE_DESC -> Instant.ofEpochMilli(entry.getTimestampOrLastModified())
 					.atZone(ZoneId.systemDefault())
 					.toLocalDate()
 					.format(DateTimeFormatter.ofPattern("dd LLLL yyyy"));
-			case WORLD_NAME_ASC, WORLD_NAME_DESC -> entry.getWorldName() == null ? "No world" : entry.getWorldName();
-			case SERVER_IP_ASC, SERVER_IP_DESC -> entry.getServerIp() == null ? "No server" : entry.getServerIp();
+			case WORLD_NAME_ASC, WORLD_NAME_DESC -> entry.getWorldName() == null
+					? "screenshot_overhaul.gallery_widget.separator.no_world"
+					: entry.getWorldName();
+			case SERVER_IP_ASC, SERVER_IP_DESC -> entry.getServerIp() == null
+					? "screenshot_overhaul.gallery_widget.separator.no_server"
+					: entry.getServerIp();
 		};
-
-		if (!entryLabel.equals(lastLayoutLabel)) {
-			if (column != 0) {
-				column = 0;
-				xCursor = getX() + PADDING;
-				yCursor += entryHeight + ROW_SPACING;
-			}
-
-			separators.add(new Separator(yCursor, entryLabel));
-			yCursor += SEPARATOR_HEIGHT + ROW_SPACING;
-		}
-
-		lastLayoutLabel = entryLabel;
-
-		return new LayoutCursor(xCursor, yCursor, column);
 	}
 
-	protected void afterLayoutEntries() {
+	private @NotNull Div createSeparator(final @NotNull String label) {
+		Div separator = new Div();
+		separator.declaredStyle()
+				.set(StyleProperties.GRID_COLUMN, GridPlacement.lines(1, -1))
+				.set(StyleProperties.DISPLAY, Display.FLEX)
+				.set(StyleProperties.ALIGN_ITEMS, AlignItems.CENTER)
+				.set(StyleProperties.GAP, Length.px(5))
+				.set(StyleProperties.MINECRAFT_COLOR, Colors.GRAY);
+
+		separator.addAll(createSeparatorLine(), FlexText.ofTranslatable(label), createSeparatorLine());
+		return separator;
 	}
 
-	@Override
-	protected void onBeforeRenderScrollableChild(@NonNull GuiGraphicsExtractor graphics, @NonNull AbstractWidget widget, int screenY, int mouseX, int mouseY, float deltaTicks) {
-		if (!(widget instanceof AbstractGalleryEntryWidget entry)) return;
-
-		ScrollArea area = getScrollArea();
-		int entryBottom = screenY + entry.getHeight();
-
-		if (entryBottom >= area.top() - PRELOAD_MARGIN && screenY <= area.bottom() + PRELOAD_MARGIN) {
-			entry.triggerLoad();
-		}
+	private @NotNull Div createSeparatorLine() {
+		Div line = new Div();
+		line.declaredStyle()
+				.set(StyleProperties.FLEX_GROW, 1f)
+				.set(StyleProperties.HEIGHT, Length.px(1))
+				.set(StyleProperties.BACKGROUND_COLOR, Colors.GRAY);
+		return line;
 	}
 
-	protected @NonNull List<T> getMutableEntries() {
-		return entries;
+	protected boolean isEntryVisible(@NotNull T entry, @NotNull FilterMode mode, @NotNull String query) {
+		String q = normalize(query);
+		boolean visibleWithFilter = mode == FilterMode.ALL || mode == FilterMode.FAVORITES && ScreenshotManager.isFavorite(entry.getPathRelativeToScreenshotDir());
+		boolean queryContainsName = q.isEmpty() || normalize(entry.getName()).contains(q);
+		return visibleWithFilter && queryContainsName;
 	}
 
-	public @NonNull List<T> getEntries() {
-		return Collections.unmodifiableList(entries);
-	}
-
-	@Override
-	protected void updateWidgetNarration(@NonNull NarrationElementOutput output) {
-	}
-
-	public record LayoutCursor(int x, int y, int column) {
+	private String normalize(String value) {
+		return Normalizer.normalize(value.strip().toLowerCase(Locale.ROOT), Normalizer.Form.NFD);
 	}
 }

@@ -31,9 +31,9 @@ import me.Azz_9.flex_lib.config.ConfigEntry;
 import me.Azz_9.flex_lib.config.ModConfig;
 import me.Azz_9.screenshot_overhaul.Constants;
 import me.Azz_9.screenshot_overhaul.ScreenshotLogger;
-import me.Azz_9.screenshot_overhaul.client.guiFlexLib.components.gallery.SortMode;
-import me.Azz_9.screenshot_overhaul.client.guiFlexLib.config.PathOption;
-import me.Azz_9.screenshot_overhaul.client.guiFlexLib.config.ResolutionOption;
+import me.Azz_9.screenshot_overhaul.client.gui.components.gallery.SortMode;
+import me.Azz_9.screenshot_overhaul.client.gui.config.PathOption;
+import me.Azz_9.screenshot_overhaul.client.gui.config.ResolutionOption;
 import me.Azz_9.screenshot_overhaul.client.screenshot.ScreenshotFileNameParser;
 import me.Azz_9.screenshot_overhaul.compat.CompatManager;
 import me.Azz_9.screenshot_overhaul.utils.PathUtils;
@@ -174,6 +174,7 @@ public class ConfigFlexLib {
 				.build();
 		PathOption screenshotsDirOption = PathOption.builder(screenshotsDir)
 				.selectionMode(PathOption.SelectionMode.DIRECTORIES_ONLY)
+				.fileDialogTitle("screenshot_overhaul.config.screenshots_dir.file_dialog_title")
 				.dependsOn(enableWholeModOption)
 				.build();
 		BooleanOption useCustomResolutionOption = BooleanOption.builder(useCustomResolution)

@@ -1,156 +1,181 @@
 package me.Azz_9.screenshot_overhaul.client.gui.components.panoramaGallery.content;
 
-
 import static me.Azz_9.screenshot_overhaul.CommonClass.MINECRAFT;
 
-import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.textures.FilterMode;
 
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.network.chat.Component;
+import net.minecraft.client.resources.sounds.SimpleSoundInstance;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 
-import org.jspecify.annotations.NonNull;
-import org.jspecify.annotations.Nullable;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
+import java.util.List;
 import java.util.function.Consumer;
 
+import me.Azz_9.flex_lib.client.gui.components.img.LoadingSpinner;
+import me.Azz_9.flex_lib.client.gui.events.Event;
+import me.Azz_9.flex_lib.client.gui.events.mouse.DragEvent;
+import me.Azz_9.flex_lib.client.gui.events.mouse.mouseButton.MouseClickEvent;
+import me.Azz_9.flex_lib.client.gui.events.mouse.mouseButton.MouseDownEvent;
+import me.Azz_9.flex_lib.client.gui.layout.Box;
+import me.Azz_9.flex_lib.client.gui.renderer.ScreenGeometry;
+import me.Azz_9.flex_lib.client.gui.style.Length;
+import me.Azz_9.flex_lib.client.gui.style.StyleProperties;
+import me.Azz_9.flex_lib.client.gui.style.properties.Cursor;
 import me.Azz_9.screenshot_overhaul.client.CommonSprites;
 import me.Azz_9.screenshot_overhaul.client.cache.PanoramaTextureCache;
-import me.Azz_9.screenshot_overhaul.client.gui.Loading;
 import me.Azz_9.screenshot_overhaul.client.gui.components.gallery.AbstractThumbnailWidget;
-import me.Azz_9.screenshot_overhaul.client.gui.focusSystem.FocusableScreen;
-import me.Azz_9.screenshot_overhaul.client.gui.rightClickMenu.RightClickMenu;
-import me.Azz_9.screenshot_overhaul.client.gui.rightClickMenu.RightClickMenuScreen;
+import me.Azz_9.screenshot_overhaul.client.gui.components.rightClickMenu.RightClickMenu;
 import me.Azz_9.screenshot_overhaul.client.panorama.Panorama;
 import me.Azz_9.screenshot_overhaul.client.renderState.PanoramaThumbnailRenderQueue;
 import me.Azz_9.screenshot_overhaul.client.renderState.PanoramaThumbnailRenderState;
 import me.Azz_9.screenshot_overhaul.client.texture.PanoramaCubeMap;
 import me.Azz_9.screenshot_overhaul.client.texture.PanoramaTexture;
 
+/**
+ * A 3D preview of a panorama: dragging it turns the view, clicking it uses the panorama.
+ */
 public class PanoramaThumbnailWidget extends AbstractThumbnailWidget {
 
 	private static final float DRAG_SENSITIVITY = 0.45f;
 	private static final float PITCH_CLAMP = 85f;
 	private static final double DRAG_THRESHOLD = 4.0;
 
-	private double clickStartX;
-	private double clickStartY;
-	private boolean didDrag = false;
+	private final @NotNull Panorama panorama;
+	private final @Nullable Consumer<Panorama> onClick;
+	private final @NotNull Consumer<Panorama> onDeleteRequested;
 
-	private final @NonNull Panorama panorama;
 	private float yaw = 0f;
 	private float pitch = 0f;
-	private final @Nullable Consumer<Panorama> onClick;
-	private final @NonNull Consumer<Panorama> onDeleteRequested;
 
-	public PanoramaThumbnailWidget(int x, int y, int width, int height, final @NonNull Panorama panorama,
-								   final @Nullable Consumer<Panorama> onClick, @NonNull Consumer<Panorama> onDeleteRequested) {
-		super(x, y, width, height, Component.empty());
+	// drag state of the current left press
+	private boolean pressed = false;
+	private boolean didDrag = false;
+	private float pressX, pressY;
+	private float lastX, lastY;
+
+	public PanoramaThumbnailWidget(
+			final @NotNull Panorama panorama,
+			final @Nullable Consumer<Panorama> onClick,
+			final @NotNull Consumer<Panorama> onDeleteRequested
+	) {
 		this.panorama = panorama;
 		this.onClick = onClick;
 		this.onDeleteRequested = onDeleteRequested;
+
+		declaredStyle()
+				.set(StyleProperties.WIDTH, Length.percent(100))
+				.set(StyleProperties.ASPECT_RATIO, 1f)
+				.set(StyleProperties.CURSOR, Cursor.POINTER);
+
+		// the events of the children (favorite button) bubble up to here, hence the target checks
+		events().addEventListener(MouseDownEvent.class, this::onMouseDown);
+		events().addEventListener(DragEvent.class, this::onDrag);
+		events().addEventListener(MouseClickEvent.class, this::onMouseClick);
+	}
+
+	// input
+
+	private void onMouseDown(final @NotNull MouseDownEvent event) {
+		if (event.target() != this) return;
+
+		pressed = event.leftClick();
+		didDrag = false;
+
+		if (pressed) {
+			pressX = lastX = event.mouseX();
+			pressY = lastY = event.mouseY();
+			// the drag goes on when the pointer leaves the thumbnail
+			event.setPointerCapture();
+		} else if (event.rightClick()) {
+			showRightClickMenu(event.mouseX(), event.mouseY());
+		}
+	}
+
+	private void onDrag(final @NotNull DragEvent event) {
+		if (!pressed) return;
+
+		if (Math.hypot(event.mouseX() - pressX, event.mouseY() - pressY) > DRAG_THRESHOLD) didDrag = true;
+
+		if (didDrag) {
+			yaw = Mth.wrapDegrees(yaw + (event.mouseX() - lastX) * DRAG_SENSITIVITY);
+			pitch = Mth.clamp(pitch - (event.mouseY() - lastY) * DRAG_SENSITIVITY, -PITCH_CLAMP, PITCH_CLAMP);
+		}
+		lastX = event.mouseX();
+		lastY = event.mouseY();
+	}
+
+	private void onMouseClick(final @NotNull MouseClickEvent event) {
+		if (event.target() != this || !event.leftClick()) return;
+
+		pressed = false;
+		if (didDrag) return;
+
+		MINECRAFT.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
+		if (onClick != null) onClick.accept(panorama);
+	}
+
+	@Override
+	public void defaultAction(final @NotNull Event event) {
+		// not calling super: the click sound must not play on a press that starts a drag
 	}
 
 	@Override
 	public void showRightClickMenu(double mouseX, double mouseY) {
-		if (MINECRAFT.gui.screen() instanceof RightClickMenuScreen screen) {
-			screen.clearRightClickMenuItems();
+		RightClickMenu.open(root(), (float) mouseX, (float) mouseY, List.of(new RightClickMenu.Item(
+				CommonSprites.DELETE_SPRITE,
+				"screenshot_overhaul.delete",
+				() -> onDeleteRequested.accept(panorama)
+		)));
+	}
 
-			screen.addRightClickMenuItem(new RightClickMenu.MenuItem(
-					CommonSprites.DELETE_SPRITE,
-					Component.translatable("screenshot_overhaul.delete"),
-					_ -> onDeleteRequested.accept(panorama)
-			));
+	// rendering
 
-			screen.showRightClickMenu(mouseX, mouseY);
-		}
+	@Override
+	public void load() {
+		PanoramaTextureCache.getThumbnail(panorama);
 	}
 
 	@Override
-	public void extractWidgetRenderState(@NonNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
+	public void render(final @NotNull GuiGraphicsExtractor graphics, final float opacity) {
+		super.render(graphics, opacity);
+
+		// scrolled out thumbnails are still rendered (only clipped): they must neither load nor be drawn offscreen,
+		// else the texture cache would keep evicting the visible ones
+		if (ScreenGeometry.visibleRectOnScreen(this, 0) == null) return;
+
+		Box box = contentBox();
+		int width = box.roundedWidth();
+		int height = box.roundedHeight();
+		if (width <= 0 || height <= 0) return;
+
 		PanoramaTexture panoramaTexture = PanoramaTextureCache.getThumbnail(panorama);
 		PanoramaCubeMap cubeMap = panoramaTexture.getCubeMap();
 		if (!panoramaTexture.isReady() || cubeMap == null) {
-			int min = Math.min(getWidth(), getHeight());
-			Loading.drawLoadingSpinner(
-					graphics,
-					getX() + getWidth() / 2, getY() + getHeight() / 2,
-					min / 20, min / 10
-			);
+			LoadingSpinner.SPINNING_SQUARES.render(graphics, box, opacity);
 			return;
 		}
 
+		int x = box.roundedX();
+		int y = box.roundedY();
+
 		PanoramaThumbnailRenderQueue.enqueue(
-				new PanoramaThumbnailRenderState(getX(), getY(), getWidth(), getHeight(), pitch, yaw, cubeMap)
+				new PanoramaThumbnailRenderState(x, y, width, height, pitch, yaw, cubeMap)
 		);
 
 		if (cubeMap.getOffscreenTarget() != null && cubeMap.getOffscreenTarget().getColorTextureView() != null) {
 			graphics.blit(
 					cubeMap.getOffscreenTarget().getColorTextureView(),
 					RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR),
-					getX(), getY(),
-					getX() + getWidth(), getY() + getHeight(),
+					x, y,
+					x + width, y + height,
 					0f, 1f,
 					1f, 0f
 			);
-		}
-
-		super.extractWidgetRenderState(graphics, mouseX, mouseY, delta);
-	}
-
-	// input
-	@Override
-	public boolean mouseClicked(@NonNull MouseButtonEvent click, boolean doubleClick) {
-		if (this.isActive()) {
-			if (click.button() == InputConstants.MOUSE_BUTTON_LEFT && this.isMouseOver(click.x(), click.y())) {
-				if (MINECRAFT.gui.screen() instanceof FocusableScreen screen) screen.requestFocus(this);
-
-				clickStartX = click.x();
-				clickStartY = click.y();
-				didDrag = false;
-				return true;
-			}
-			if (click.button() == InputConstants.MOUSE_BUTTON_RIGHT) {
-				showRightClickMenu(click.x(), click.y());
-			}
-		}
-		return false;
-	}
-
-	@Override
-	public boolean mouseDragged(@NonNull MouseButtonEvent click, double dx, double dy) {
-		if (click.button() == InputConstants.MOUSE_BUTTON_LEFT) {
-			double dist = Math.hypot(click.x() - clickStartX, click.y() - clickStartY);
-			if (dist > DRAG_THRESHOLD) didDrag = true;
-
-			if (didDrag) {
-				yaw = Mth.wrapDegrees(yaw + (float) dx * DRAG_SENSITIVITY);
-				pitch = Mth.clamp(pitch + (float) dy * -DRAG_SENSITIVITY, -PITCH_CLAMP, PITCH_CLAMP);
-				return true;
-			}
-		}
-		return false;
-	}
-
-	@Override
-	public boolean mouseReleased(@NonNull MouseButtonEvent click) {
-		if (click.button() == InputConstants.MOUSE_BUTTON_LEFT && !didDrag) {
-			this.playDownSound(Minecraft.getInstance().getSoundManager());
-			this.onClick(click, false);
-		}
-		didDrag = false;
-		return true;
-	}
-
-	@Override
-	public void onClick(@NonNull MouseButtonEvent click, boolean doubled) {
-		super.onClick(click, doubled);
-		if (onClick != null && click.buttonInfo().button() == InputConstants.MOUSE_BUTTON_LEFT) {
-			onClick.accept(panorama);
 		}
 	}
 }

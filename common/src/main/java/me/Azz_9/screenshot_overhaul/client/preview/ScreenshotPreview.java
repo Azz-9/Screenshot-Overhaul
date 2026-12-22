@@ -14,7 +14,7 @@ import java.util.List;
 import me.Azz_9.screenshot_overhaul.client.Colors;
 import me.Azz_9.screenshot_overhaul.client.cache.ScreenshotTextureCache;
 import me.Azz_9.screenshot_overhaul.client.config.ConfigFlexLib;
-import me.Azz_9.screenshot_overhaul.client.gui.ScreenshotDrawHelper;
+import me.Azz_9.screenshot_overhaul.client.ScreenshotDrawHelper;
 import me.Azz_9.screenshot_overhaul.client.panorama.Panorama;
 import me.Azz_9.screenshot_overhaul.client.screenshot.CopyScreenshot;
 import me.Azz_9.screenshot_overhaul.client.screenshot.DeleteScreenshot;

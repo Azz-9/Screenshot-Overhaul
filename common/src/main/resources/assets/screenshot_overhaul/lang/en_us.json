@@ -46,7 +46,6 @@
 	"screenshot_overhaul.reset": "Reset",
 	"screenshot_overhaul.empty": "empty",
 	"screenshot_overhaul.edit_metadata": "Edit metadata",
-	"screenshot_overhaul.save": "Save",
 	"screenshot_overhaul.width": "Width",
 	"screenshot_overhaul.height": "Height",
 
@@ -68,16 +67,9 @@
 	"screenshot_overhaul.hide_from_worldmap": "Hide from worldmap",
 	"screenshot_overhaul.hidden_from_worldmap": "Hidden from worldmap",
 
-	"screenshot_overhaul.save_and_quit": "Save and quit",
-	"screenshot_overhaul.cancel": "Cancel",
-
 	"screenshot_overhaul.favorite": "Favorite",
 
 	"screenshot_overhaul.settings": "Settings",
-	"screenshot_overhaul.settings.unsaved.title": "Unsaved changes",
-	"screenshot_overhaul.settings.unsaved.body": "You have unsaved changes. Are you sure you want to quit without saving?",
-	"screenshot_overhaul.settings.unsaved.cancel": "Cancel",
-	"screenshot_overhaul.settings.unsaved.discard": "Quit and discard",
 	"screenshot_overhaul.settings.default_file_dialog_title.files_only": "Select a file",
 	"screenshot_overhaul.settings.default_file_dialog_title.directories_only": "Select a directory",
 

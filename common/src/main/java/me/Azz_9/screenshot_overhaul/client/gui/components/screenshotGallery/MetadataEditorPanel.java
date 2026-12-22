@@ -1,24 +1,9 @@
 package me.Azz_9.screenshot_overhaul.client.gui.components.screenshotGallery;
 
-import static me.Azz_9.screenshot_overhaul.CommonClass.MINECRAFT;
-import static me.Azz_9.screenshot_overhaul.client.CommonSprites.CLOSE_SPRITE;
-import static me.Azz_9.screenshot_overhaul.client.CommonSprites.RESET_SPRITE;
-
-import com.mojang.blaze3d.platform.cursor.CursorTypes;
-
-import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.components.Button;
-import net.minecraft.client.gui.components.SpriteIconButton;
-import net.minecraft.client.gui.components.StringWidget;
-import net.minecraft.client.gui.components.Tooltip;
-import net.minecraft.client.gui.narration.NarrationElementOutput;
-import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
-import net.minecraft.util.Ease;
 
-import org.joml.Matrix3x2fStack;
-import org.jspecify.annotations.NonNull;
-import org.jspecify.annotations.Nullable;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 import java.time.Instant;
 import java.time.ZoneId;
@@ -28,539 +13,410 @@ import java.util.Arrays;
 import java.util.Objects;
 import java.util.function.*;
 
+import me.Azz_9.flex_lib.client.gui.FlexColors;
+import me.Azz_9.flex_lib.client.gui.components.Div;
+import me.Azz_9.flex_lib.client.gui.components.button.FlexButton;
+import me.Azz_9.flex_lib.client.gui.components.button.FlexIconButton;
+import me.Azz_9.flex_lib.client.gui.components.inputs.TextInput;
+import me.Azz_9.flex_lib.client.gui.events.mouse.mouseButton.MouseDownEvent;
+import me.Azz_9.flex_lib.client.gui.events.input.InputEvent;
+import me.Azz_9.flex_lib.client.gui.renderer.Ease;
+import me.Azz_9.flex_lib.client.gui.style.*;
+import me.Azz_9.flex_lib.client.gui.style.properties.*;
 import me.Azz_9.screenshot_overhaul.client.Colors;
-import me.Azz_9.screenshot_overhaul.client.gui.components.CustomEditBox;
-import me.Azz_9.screenshot_overhaul.client.gui.components.SimpleParentWidget;
-import me.Azz_9.screenshot_overhaul.client.gui.components.SmoothScrollableWidget;
+import me.Azz_9.screenshot_overhaul.client.CommonSprites;
 import me.Azz_9.screenshot_overhaul.client.metadata.Metadata;
 import me.Azz_9.screenshot_overhaul.client.screenshot.Screenshot;
 
-public class MetadataEditorPanel extends SmoothScrollableWidget {
+/**
+ * Panel sliding in from the right edge of the full view, listing the editable fields of a screenshot's
+ * {@link Metadata}. Each edit is written to the metadata at once, like the rest of the gallery; the entry of the
+ * screenshot tracks the changes and saves or reverts them with the screen.
+ * <p>
+ * The panel stays in the tree: it is only moved off screen when closed, so that the slide is a plain transition of
+ * its {@code transform}.
+ */
+public class MetadataEditorPanel extends Div {
 
-	// layout
 	private static final int PANEL_PADDING = 10;
 	private static final int FIELD_HEIGHT = 20;
 	private static final int LABEL_HEIGHT = 10;
 	private static final int FIELD_GAP = 6;
-	private static final int BUTTON_WIDTH = 20;
-	private static final int HEADER_HEIGHT = PANEL_PADDING + LABEL_HEIGHT + PANEL_PADDING;
+	private static final int BUTTON_SIZE = 20;
+	private static final int SLIDE_DURATION_MS = 400;
+	private static final int MAX_STRING_LENGTH = 200;
 
-	private static final @NonNull Component FIELD_PLACEHOLDER = Component.translatable("screenshot_overhaul.empty");
-	private static final @NonNull DateTimeFormatter TIMESTAMP_TOOLTIP_FORMATTER = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm:ss").withZone(ZoneId.systemDefault());
+	private static final @NotNull DateTimeFormatter TIMESTAMP_TOOLTIP_FORMATTER = DateTimeFormatter
+			.ofPattern("dd/MM/yyyy HH:mm:ss")
+			.withZone(ZoneId.systemDefault());
 
-	// animation
-	private static final int ANIMATION_DURATION = 400;
-	private long animationStart;
-	private float progress;
-	private boolean slidingIn = false;
+	private final @NotNull Div fieldList;
+	private final @Nullable Runnable onMetadataChanged;
 
-	// scroll
-	private int totalFieldsHeight = 0;
+	private boolean open = false;
 
-	// callback
-	private @Nullable Consumer<Boolean> onVisibilityChange;
+	/**
+	 * @param width             width of the panel, in pixels
+	 * @param onMetadataChanged called each time a field writes a new value to the metadata
+	 * @param onClosed          called when the panel is closed by its own close button
+	 */
+	public MetadataEditorPanel(
+			final int width,
+			final @Nullable Runnable onMetadataChanged,
+			final @NotNull Runnable onClosed
+	) {
+		this.onMetadataChanged = onMetadataChanged;
 
-	public MetadataEditorPanel(int width, int height) {
-		super(MINECRAFT.getWindow().getGuiScaledWidth() - width,
-				(MINECRAFT.getWindow().getGuiScaledHeight() - height) / 2,
-				width, height);
+		declaredStyle()
+				.set(StyleProperties.POSITION, Position.ABSOLUTE)
+				.set(StyleProperties.TOP, Length.zero())
+				.set(StyleProperties.RIGHT, Length.zero())
+				.set(StyleProperties.BOTTOM, Length.zero())
+				.set(StyleProperties.WIDTH, Length.px(width))
+				.set(StyleProperties.BACKGROUND_COLOR, Colors.BLACK_SEMI_TRANSPARENT)
+				.set(StyleProperties.DISPLAY, Display.FLEX)
+				.set(StyleProperties.FLEX_DIRECTION, FlexDirection.COLUMN)
+				.set(StyleProperties.TRANSFORM, Transform.builder().translateX(Length.percent(100)).build())
+				.transition(new Transition<>(StyleProperties.TRANSFORM, SLIDE_DURATION_MS, Ease.EASE_OUT));
+
+		Div header = new Div();
+		header.declaredStyle()
+				.set(StyleProperties.DISPLAY, Display.FLEX)
+				.set(StyleProperties.ALIGN_ITEMS, AlignItems.CENTER)
+				.set(StyleProperties.PADDING, Sides.of(Length.px(PANEL_PADDING)));
+
+		Div title = new Div();
+		title.addText("screenshot_overhaul.edit_metadata");
+		title.declaredStyle()
+				.set(StyleProperties.FLEX_GROW, 1f);
+
+		FlexIconButton closeButton = FlexIconButton.basic20x20(CommonSprites.CLOSE_SPRITE);
+		closeButton.tooltip("screenshot_overhaul.close");
+		closeButton.events().addEventListener(MouseDownEvent.class, _ -> {
+			setOpen(false);
+			onClosed.run();
+		});
+		closeButton.declaredStyle()
+				.set(StyleProperties.FLEX_SHRINK, 0f);
+
+		header.addAll(title, closeButton);
+
+		fieldList = new Div();
+		fieldList.declaredStyle()
+				.set(StyleProperties.FLEX_GROW, 1f)
+				.set(StyleProperties.MIN_HEIGHT, Length.zero())
+				.set(StyleProperties.DISPLAY, Display.FLEX)
+				.set(StyleProperties.FLEX_DIRECTION, FlexDirection.COLUMN)
+				.set(StyleProperties.GAP, Length.px(FIELD_GAP))
+				.set(StyleProperties.OVERFLOW_Y, Overflow.AUTO)
+				.set(StyleProperties.SCROLL_BEHAVIOR, ScrollBehavior.SMOOTH)
+				.set(StyleProperties.PADDING, Sides.of(Length.zero(), Length.zero(), Length.px(PANEL_PADDING), Length.px(PANEL_PADDING)))
+				.set(StyleProperties.SCROLLBAR_INSET, new ScrollbarInset(ScrollbarWidth.THIN, PANEL_PADDING));
+
+		addAll(header, fieldList);
 	}
 
-	public void init(@NonNull Screenshot screenshot) {
-		clearChildren();
-		clearScrollableChildren();
+	public boolean isOpen() {
+		return open;
+	}
 
-		// fixed header
-
-		StringWidget title = new StringWidget(
-				getX() + PANEL_PADDING, getY() + PANEL_PADDING,
-				getWidth() - PANEL_PADDING * 2, LABEL_HEIGHT,
-				Component.translatable("screenshot_overhaul.edit_metadata"), MINECRAFT.font
+	/** Slides the panel in or out. */
+	public void setOpen(final boolean open) {
+		this.open = open;
+		declaredStyle().set(
+				StyleProperties.TRANSFORM,
+				open ? Transform.builder().translateX(Length.zero()).build()
+						: Transform.builder().translateX(Length.percent(100)).build()
 		);
-		addFixedChild(title);
+	}
 
-		addFixedChild(createCloseButton());
-
-		// scrollable fields
+	/** Rebuilds the fields for {@code screenshot}. */
+	public void init(final @NotNull Screenshot screenshot) {
+		fieldList.removeAll();
 
 		Metadata meta = screenshot.getMetadata();
 
-		new FieldListBuilder(this)
-				.intField(meta::getX, meta::setX, Component.translatable("screenshot_overhaul.metadata.x"))
-				.intField(meta::getY, meta::setY, Component.translatable("screenshot_overhaul.metadata.y"))
-				.intField(meta::getZ, meta::setZ, Component.translatable("screenshot_overhaul.metadata.z"))
-				.stringField(() -> meta.getDimension() == null ? null : meta.getDimension().toString(),
-						v -> meta.setDimension(v == null ? null : Identifier.tryParse(v)),
-						Component.translatable("screenshot_overhaul.metadata.dimension"))
-				.stringField(() -> meta.getBiome() == null ? null : meta.getBiome().toString(),
-						v -> meta.setBiome(v == null ? null : Identifier.tryParse(v)),
-						Component.translatable("screenshot_overhaul.metadata.biome"))
-				.longField(meta::getSeed, meta::setSeed, Component.translatable("screenshot_overhaul.metadata.seed"))
-				.stringField(meta::getWorldName, meta::setWorldName, Component.translatable("screenshot_overhaul.metadata.world_name"))
-				.stringField(meta::getServerIp, meta::setServerIp, Component.translatable("screenshot_overhaul.metadata.server"))
-				.stringField(meta::getWorldId, meta::setWorldId, Component.translatable("screenshot_overhaul.metadata.world_id"))
-				.stringField(meta::getVersion, meta::setVersion, Component.translatable("screenshot_overhaul.metadata.version"))
-				.stringField(() -> String.join(", ", meta.getResourcePacks()),
-						v -> meta.setResourcePacks(v == null
-								? new ArrayList<>()
-								: Arrays.stream(v.split(",")).map(String::trim).toList()),
-						Component.translatable("screenshot_overhaul.metadata.resource_packs"),
-						Component.translatable("screenshot_overhaul.metadata.resource_packs.placeholder"))
-				.stringField(meta::getShader, meta::setShader, Component.translatable("screenshot_overhaul.metadata.shader"))
-				.positiveLongField(
-						meta::getTimestamp, meta::setTimestamp,
-						Component.translatable("screenshot_overhaul.metadata.timestamp"),
-						MetadataEditorPanel::timestampTooltip)
-				.build();
+		intField(meta::getX, meta::setX, "screenshot_overhaul.metadata.x");
+		intField(meta::getY, meta::setY, "screenshot_overhaul.metadata.y");
+		intField(meta::getZ, meta::setZ, "screenshot_overhaul.metadata.z");
+		stringField(
+				() -> meta.getDimension() == null ? null : meta.getDimension().toString(),
+				v -> meta.setDimension(v == null ? null : Identifier.tryParse(v)),
+				"screenshot_overhaul.metadata.dimension", null);
+		stringField(
+				() -> meta.getBiome() == null ? null : meta.getBiome().toString(),
+				v -> meta.setBiome(v == null ? null : Identifier.tryParse(v)),
+				"screenshot_overhaul.metadata.biome", null);
+		numberField(
+				meta.getSeed(), meta::setSeed, "screenshot_overhaul.metadata.seed",
+				Long::parseLong, _ -> true, v -> v == Long.MAX_VALUE ? v : v + 1, v -> v - 1, null);
+		stringField(meta::getWorldName, meta::setWorldName, "screenshot_overhaul.metadata.world_name", null);
+		stringField(meta::getServerIp, meta::setServerIp, "screenshot_overhaul.metadata.server", null);
+		stringField(meta::getWorldId, meta::setWorldId, "screenshot_overhaul.metadata.world_id", null);
+		stringField(meta::getVersion, meta::setVersion, "screenshot_overhaul.metadata.version", null);
+		stringField(
+				() -> String.join(", ", meta.getResourcePacks()),
+				v -> meta.setResourcePacks(v == null
+						? new ArrayList<>()
+						: Arrays.stream(v.split(",")).map(String::trim).toList()),
+				"screenshot_overhaul.metadata.resource_packs",
+				"screenshot_overhaul.metadata.resource_packs.placeholder");
+		stringField(meta::getShader, meta::setShader, "screenshot_overhaul.metadata.shader", null);
+		numberField(
+				meta.getTimestamp(), meta::setTimestamp, "screenshot_overhaul.metadata.timestamp",
+				Long::parseLong, v -> v >= 0, v -> v == Long.MAX_VALUE ? v : v + 1, v -> v - 1,
+				timestamp -> TIMESTAMP_TOOLTIP_FORMATTER.format(Instant.ofEpochMilli(timestamp)));
 	}
 
-	private static @Nullable Component timestampTooltip(@Nullable Long timestamp) {
-		if (timestamp == null) return null;
-		return Component.literal(TIMESTAMP_TOOLTIP_FORMATTER.format(Instant.ofEpochMilli(timestamp)));
+	// field builders
+
+	private void intField(
+			final @NotNull Supplier<@Nullable Integer> getter,
+			final @NotNull Consumer<@Nullable Integer> setter,
+			final @NotNull String labelKey
+	) {
+		numberField(
+				getter.get(), setter, labelKey,
+				Integer::parseInt, _ -> true, v -> v == Integer.MAX_VALUE ? v : v + 1, v -> v - 1, null);
 	}
 
-	private @NonNull Button createCloseButton() {
-		Button closeButton = SpriteIconButton.CenteredIcon.builder(
-						Component.translatable("screenshot_overhaul.close"),
-						_ -> setVisible(false),
-						true
-				)
-				.withTootip()
-				.sprite(CLOSE_SPRITE, 15, 15)
-				.size(BUTTON_WIDTH, FIELD_HEIGHT)
-				.build();
-		closeButton.setPosition(getRight() - BUTTON_WIDTH - PANEL_PADDING, PANEL_PADDING);
-		return closeButton;
+	private <N extends Number> void numberField(
+			final @Nullable N initialValue,
+			final @NotNull Consumer<@Nullable N> setter,
+			final @NotNull String labelKey,
+			final @NotNull Function<String, N> parser,
+			final @NotNull Predicate<N> validator,
+			final @NotNull UnaryOperator<N> increment,
+			final @NotNull UnaryOperator<N> decrement,
+			final @Nullable Function<N, String> tooltip
+	) {
+		fieldList.add(new NumberField<>(
+				labelKey, initialValue, parser, validator, increment, decrement,
+				value -> {
+					setter.accept(value);
+					notifyChanged();
+				},
+				tooltip));
 	}
 
-	// SmoothScrollableWidget contract
-
-	@Override
-	protected int getTotalScrollableHeight() {
-		return totalFieldsHeight;
+	private void stringField(
+			final @NotNull Supplier<@Nullable String> getter,
+			final @NotNull Consumer<@Nullable String> setter,
+			final @NotNull String labelKey,
+			final @Nullable String hintKey
+	) {
+		fieldList.add(new StringField(
+				labelKey, getter.get(), hintKey,
+				value -> {
+					setter.accept(value);
+					notifyChanged();
+				}));
 	}
 
-	@Override
-	protected @NonNull ScrollArea getScrollArea() {
-		return new ScrollArea(getX(), getY() + HEADER_HEIGHT, getRight(), getBottom());
+	private void notifyChanged() {
+		if (onMetadataChanged != null) onMetadataChanged.run();
 	}
 
-	// render
-	@Override
-	protected void extractWidgetRenderState(@NonNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float deltaTicks) {
-		updateAnimationProgress();
+	// field widgets
 
-		Matrix3x2fStack matrices = graphics.pose();
-		matrices.pushMatrix();
-		matrices.translate(getWidth() * (1.0f - progress), 0);
+	private static @NotNull Div createFieldContainer(final @NotNull String labelKey, final @NotNull Div row) {
+		Div container = new Div();
+		container.declaredStyle()
+				.set(StyleProperties.DISPLAY, Display.FLEX)
+				.set(StyleProperties.FLEX_DIRECTION, FlexDirection.COLUMN)
+				.set(StyleProperties.FLEX_SHRINK, 0f);
 
-		graphics.fill(getX(), getY(), getRight(), getBottom(), Colors.BLACK_SEMI_TRANSPARENT);
+		Div label = new Div();
+		label.addText(labelKey);
+		label.declaredStyle()
+				.set(StyleProperties.HEIGHT, Length.px(LABEL_HEIGHT));
 
-		if (isMouseOver(mouseX, mouseY)) graphics.requestCursor(CursorTypes.ARROW);
+		row.declaredStyle()
+				.set(StyleProperties.DISPLAY, Display.FLEX)
+				.set(StyleProperties.HEIGHT, Length.px(FIELD_HEIGHT));
 
-		super.extractWidgetRenderState(graphics, mouseX, mouseY, deltaTicks);
-
-		matrices.popMatrix();
+		container.addAll(label, row);
+		return container;
 	}
 
-	// animation
-
-	private void updateAnimationProgress() {
-		float t = Math.min(1.0f,
-				(float) (System.currentTimeMillis() - animationStart) / ANIMATION_DURATION);
-		progress = slidingIn ? Ease.outQuad(t) : 1.0f - Ease.outQuad(t);
-		if (!slidingIn && t >= 1.0f) super.setVisible(false);
+	private static @NotNull TextInput createInput(final @NotNull String initialText) {
+		TextInput input = new TextInput();
+		input.setValue(initialText);
+		input.declaredStyle()
+				.set(StyleProperties.WIDTH, Dimension.auto())
+				.set(StyleProperties.HEIGHT, Length.px(FIELD_HEIGHT))
+				.set(StyleProperties.MIN_WIDTH, Length.zero())
+				.set(StyleProperties.FLEX_BASIS, Length.zero())
+				.set(StyleProperties.FLEX_GROW, 1f)
+				.set(StyleProperties.FLEX_SHRINK, 1f);
+		return input;
 	}
 
-	@Override
-	public void setVisible(boolean visible) {
-		slidingIn = visible;
-		animationStart = System.currentTimeMillis();
-		if (onVisibilityChange != null) onVisibilityChange.accept(visible);
-		if (visible) super.setVisible(true);
+	private static @NotNull FlexButton createSquareButton(final @NotNull String literal, final @NotNull String tooltipKey, final @NotNull Runnable onPress) {
+		FlexButton button = new FlexButton();
+		button.addTextLiteral(literal);
+		button.tooltip(tooltipKey);
+		button.events().addEventListener(MouseDownEvent.class, _ -> onPress.run());
+		button.declaredStyle()
+				.set(StyleProperties.WIDTH, Length.px(BUTTON_SIZE))
+				.set(StyleProperties.HEIGHT, Length.px(FIELD_HEIGHT))
+				.set(StyleProperties.FLEX_SHRINK, 0f);
+		return button;
 	}
 
-	@Override
-	public boolean isVisible() {
-		return slidingIn;
-	}
-
-	public void setOnVisibilityChange(@Nullable Consumer<Boolean> onVisibilityChange) {
-		this.onVisibilityChange = onVisibilityChange;
-	}
-
-
-	void registerField(@NonNull SimpleParentWidget widget) {
-		addScrollableChild(widget);
-	}
-
-	void setTotalFieldsHeight(int height) {
-		this.totalFieldsHeight = height;
-	}
-
-	@Override
-	protected void updateWidgetNarration(@NonNull NarrationElementOutput output) {
+	private static @NotNull FlexIconButton createResetButton(final @NotNull Runnable onPress) {
+		FlexIconButton button = FlexIconButton.basic20x20(CommonSprites.RESET_SPRITE);
+		button.tooltip("screenshot_overhaul.reset");
+		button.events().addEventListener(MouseDownEvent.class, _ -> onPress.run());
+		button.declaredStyle()
+				.set(StyleProperties.FLEX_SHRINK, 0f);
+		button.setDisabled(true);
+		return button;
 	}
 
 	/**
-	 * Fluent builder that creates field widgets and registers them with the panel.
-	 * Tracks a running Y cursor so callers never deal with layout arithmetic.
+	 * A numeric field: {@code -} and {@code +} buttons around the input and a reset button. An empty input means
+	 * "no value"; an input that does not parse or is rejected by the validator is shown in red and not written.
 	 */
-	private static final class FieldListBuilder {
+	private static final class NumberField<N extends Number> extends Div {
 
-		private final @NonNull MetadataEditorPanel panel;
-		private int cursorY = 0;
-
-		@NonNull FieldListBuilder intField(
-				@NonNull Supplier<@Nullable Integer> getter,
-				@NonNull Consumer<@Nullable Integer> setter,
-				@NonNull Component label
-		) {
-			return intField(getter, setter, label, null);
-		}
-
-		@NonNull FieldListBuilder intField(
-				@NonNull Supplier<@Nullable Integer> getter,
-				@NonNull Consumer<@Nullable Integer> setter,
-				@NonNull Component label,
-				@Nullable Function<@Nullable Integer, @Nullable Component> tooltip
-		) {
-			return addField(new NumberField<>(
-					label,
-					fieldX(), cursorY, fieldWidth(), LABEL_HEIGHT + FIELD_HEIGHT,
-					getter.get(),
-					v -> Integer.parseInt(v.trim()),
-					v -> true,
-					v -> v == Integer.MAX_VALUE ? v : v + 1,
-					v -> v - 1,
-					setter,
-					tooltip));
-		}
-
-		FieldListBuilder(@NonNull MetadataEditorPanel panel) {
-			this.panel = panel;
-		}
-
-		@NonNull FieldListBuilder longField(
-				@NonNull Supplier<@Nullable Long> getter,
-				@NonNull Consumer<@Nullable Long> setter,
-				@NonNull Component label
-		) {
-			return longField(getter, setter, label, null);
-		}
-
-		@NonNull FieldListBuilder longField(
-				@NonNull Supplier<@Nullable Long> getter,
-				@NonNull Consumer<@Nullable Long> setter,
-				@NonNull Component label,
-				@Nullable Function<@Nullable Long, @Nullable Component> tooltip
-		) {
-			return addField(new NumberField<>(
-					label,
-					fieldX(), cursorY, fieldWidth(), LABEL_HEIGHT + FIELD_HEIGHT,
-					getter.get(),
-					v -> Long.parseLong(v.trim()),
-					v -> true,
-					v -> v == Long.MAX_VALUE ? v : v + 1,
-					v -> v - 1,
-					setter,
-					tooltip));
-		}
-
-		@NonNull FieldListBuilder positiveLongField(
-				@NonNull Supplier<@Nullable Long> getter,
-				@NonNull Consumer<@Nullable Long> setter,
-				@NonNull Component label
-		) {
-			return positiveLongField(getter, setter, label, null);
-		}
-
-		@NonNull FieldListBuilder positiveLongField(
-				@NonNull Supplier<@Nullable Long> getter,
-				@NonNull Consumer<@Nullable Long> setter,
-				@NonNull Component label,
-				@Nullable Function<@Nullable Long, @Nullable Component> tooltip
-		) {
-			return addField(new NumberField<>(
-					label,
-					fieldX(), cursorY, fieldWidth(), LABEL_HEIGHT + FIELD_HEIGHT,
-					getter.get(),
-					v -> Long.parseLong(v.trim()),
-					v -> v >= 0,
-					v -> v == Long.MAX_VALUE ? v : v + 1,
-					v -> v - 1,
-					setter,
-					tooltip));
-		}
-
-		@NonNull FieldListBuilder stringField(
-				@NonNull Supplier<@Nullable String> getter,
-				@NonNull Consumer<@Nullable String> setter,
-				@NonNull Component label
-		) {
-			return stringField(getter, setter, label, null);
-		}
-
-		@NonNull FieldListBuilder stringField(
-				@NonNull Supplier<@Nullable String> getter,
-				@NonNull Consumer<@Nullable String> setter,
-				@NonNull Component label,
-				@Nullable Component placeholder
-		) {
-			return stringField(getter, setter, label, placeholder, null);
-		}
-
-		@NonNull FieldListBuilder stringField(
-				@NonNull Supplier<@Nullable String> getter,
-				@NonNull Consumer<@Nullable String> setter,
-				@NonNull Component label,
-				@Nullable Component placeholder,
-				@Nullable Function<@Nullable String, @Nullable Component> tooltip
-		) {
-			return addField(new StringField(
-					label,
-					fieldX(), cursorY, fieldWidth(), LABEL_HEIGHT + FIELD_HEIGHT,
-					getter.get(),
-					setter,
-					placeholder != null ? placeholder : FIELD_PLACEHOLDER,
-					tooltip));
-		}
-
-		void build() {
-			panel.setTotalFieldsHeight(cursorY);
-		}
-
-		private @NonNull FieldListBuilder addField(@NonNull SimpleParentWidget widget) {
-			// Store content-space Y inside widget.y — the render loop uses and
-			// restores this value so hit-testing stays consistent between frames.
-			widget.setY(cursorY);
-			panel.registerField(widget);
-			cursorY += widget.getHeight() + FIELD_GAP;
-			return this;
-		}
-
-		private int fieldX() {
-			return panel.getX() + PANEL_PADDING;
-		}
-
-		private int fieldWidth() {
-			return panel.getWidth() - PANEL_PADDING * 2;
-		}
-	}
-
-	private static final class NumberField<N extends Number> extends SimpleParentWidget {
-
-		private final @NonNull CustomEditBox editBox;
-		private final @Nullable Function<@Nullable N, @Nullable Component> tooltip;
-		private final N[] current;
-		private boolean valid = true;
-
-		private final @NonNull Predicate<N> validator;
-		private final @NonNull Consumer<@Nullable N> callback;
 		private final @Nullable N initialValue;
-		private final @NonNull Button resetBtn;
+		private final @NotNull Function<String, N> parser;
+		private final @NotNull Predicate<N> validator;
+		private final @NotNull Consumer<@Nullable N> callback;
+		private final @Nullable Function<N, String> tooltip;
 
-		@SuppressWarnings("unchecked")
+		private final @NotNull TextInput input;
+		private final @NotNull FlexIconButton resetButton;
+
+		private @Nullable N current;
+
 		NumberField(
-				@NonNull Component label,
-				int x, int y, int width, int height,
-				@Nullable N initialValue,
-				@NonNull Function<String, N> parser,
-				@NonNull Predicate<N> validator,
-				@NonNull UnaryOperator<N> increment,
-				@NonNull UnaryOperator<N> decrement,
-				@NonNull Consumer<@Nullable N> callback,
-				@Nullable Function<@Nullable N, @Nullable Component> tooltip
+				final @NotNull String labelKey,
+				final @Nullable N initialValue,
+				final @NotNull Function<String, N> parser,
+				final @NotNull Predicate<N> validator,
+				final @NotNull UnaryOperator<N> increment,
+				final @NotNull UnaryOperator<N> decrement,
+				final @NotNull Consumer<@Nullable N> callback,
+				final @Nullable Function<N, String> tooltip
 		) {
-			super(x, y, width, height);
-			this.tooltip = tooltip;
+			this.initialValue = initialValue;
+			this.parser = parser;
 			this.validator = validator;
 			this.callback = callback;
-			this.initialValue = initialValue;
+			this.tooltip = tooltip;
+			this.current = initialValue;
 
-			// Mutable box — lambdas need a stable reference to the current value
-			this.current = (N[]) new Number[]{initialValue};
+			input = createInput(initialValue == null ? "" : initialValue.toString());
+			input.setHint("screenshot_overhaul.empty");
+			input.events().addEventListener(InputEvent.class, _ -> onTextChanged(input.getValue()));
+			input.declaredStyle().on(PseudoState.INVALID)
+					.set(StyleProperties.MINECRAFT_COLOR, FlexColors.MINECRAFT_RED);
 
-			addRenderableChild(new StringWidget(
-					x, y, width, LABEL_HEIGHT, label, MINECRAFT.font));
+			resetButton = createResetButton(() -> {
+				input.setValue(initialValue == null ? "" : initialValue.toString());
+				apply(initialValue, true);
+			});
 
-			editBox = new CustomEditBox(
-					x + BUTTON_WIDTH, y + LABEL_HEIGHT,
-					width - BUTTON_WIDTH * 3, FIELD_HEIGHT,
-					Component.empty());
-			editBox.setPlaceholder(FIELD_PLACEHOLDER);
-			editBox.setValue(initialValue == null ? "" : initialValue.toString());
+			Div row = new Div();
+			row.addAll(
+					createSquareButton("-", "screenshot_overhaul.int_field.decrement", () -> applyOperator(decrement)),
+					input,
+					createSquareButton("+", "screenshot_overhaul.int_field.increment", () -> applyOperator(increment)),
+					resetButton
+			);
 
-			resetBtn = SpriteIconButton.CenteredIcon.builder(
-							Component.translatable("screenshot_overhaul.reset"),
-							btn -> {
-								current[0] = initialValue;
-								valid = true;
-								editBox.setValue(initialValue == null ? "" : initialValue.toString());
-								editBox.setTextColor(Colors.WHITE);
-								callback.accept(initialValue);
-								btn.active = false;
-							}, true)
-					.withTootip()
-					.sprite(RESET_SPRITE, 15, 15)
-					.size(BUTTON_WIDTH, FIELD_HEIGHT)
-					.build();
-			resetBtn.setPosition(x + width - BUTTON_WIDTH, y + LABEL_HEIGHT);
-			resetBtn.active = false;
+			updateTooltip();
+			add(createFieldContainer(labelKey, row));
+		}
 
-			Button decrementBtn = Button.builder(Component.literal("-"), _ -> applyOperator(decrement))
-					.tooltip(Tooltip.create(
-							Component.translatable("screenshot_overhaul.int_field.decrement")))
-					.bounds(x, y + LABEL_HEIGHT, BUTTON_WIDTH, FIELD_HEIGHT)
-					.build();
-
-			Button incrementBtn = Button.builder(Component.literal("+"), _ -> applyOperator(increment))
-					.tooltip(Tooltip.create(
-							Component.translatable("screenshot_overhaul.int_field.increment")))
-					.bounds(x + width - BUTTON_WIDTH * 2, y + LABEL_HEIGHT, BUTTON_WIDTH, FIELD_HEIGHT)
-					.build();
-
-			editBox.setResponder(text -> {
-				if (text.isEmpty()) {
-					current[0] = null;
-					valid = true;
-					callback.accept(null);
-					editBox.setTextColor(Colors.WHITE);
-					resetBtn.active = initialValue != null;
+		private void onTextChanged(final @NotNull String text) {
+			if (text.isEmpty()) {
+				apply(null, true);
+				return;
+			}
+			try {
+				N parsed = parser.apply(text.trim());
+				if (!validator.test(parsed)) {
+					input.setInvalid(true);
 					return;
 				}
-				try {
-					N parsed = parser.apply(text);
-					if (!validator.test(parsed)) {
-						valid = false;
-						editBox.setTextColor(Colors.RED);
-						return;
-					}
-					current[0] = parsed;
-					valid = true;
-					editBox.setTextColor(Colors.WHITE);
-					callback.accept(parsed);
-					resetBtn.active = !Objects.equals(parsed, initialValue);
-				} catch (NumberFormatException ignored) {
-					valid = false;
-					editBox.setTextColor(Colors.RED);
-				}
-			});
-
-			addRenderableChild(decrementBtn);
-			addRenderableChild(editBox);
-			addRenderableChild(incrementBtn);
-			addRenderableChild(resetBtn);
+				apply(parsed, true);
+				//input.setInvalid(false);
+			} catch (NumberFormatException _) {
+				input.setInvalid(true);
+			}
 		}
 
-		private void applyOperator(@NonNull UnaryOperator<N> operator) {
-			if (current[0] == null) return;
-			N next = operator.apply(current[0]);
+		private void applyOperator(final @NotNull UnaryOperator<N> operator) {
+			if (current == null) return;
+			N next = operator.apply(current);
 			if (!validator.test(next)) return;
-			current[0] = next;
-			editBox.setValue(next.toString());
-			callback.accept(next);
-			resetBtn.active = !Objects.equals(next, initialValue);
+			input.setValue(next.toString());
+			apply(next, true);
 		}
 
-		@Override
-		protected void extractWidgetRenderState(@NonNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float deltaTicks) {
-			super.extractWidgetRenderState(graphics, mouseX, mouseY, deltaTicks);
-			renderFieldTooltip(graphics, editBox, tooltip, valid ? current[0] : null, mouseX, mouseY);
+		/** Takes {@code value} as the current one: shows the input as valid and writes it to the metadata. */
+		private void apply(final @Nullable N value, final boolean write) {
+			current = value;
+			input.setInvalid(false);
+			if (write) callback.accept(value);
+			resetButton.setDisabled(Objects.equals(value, initialValue));
+			updateTooltip();
 		}
 
-		@Override
-		public void updateWidgetNarration(@NonNull NarrationElementOutput output) {
+		private void updateTooltip() {
+			// tooltips only take a key: a formatted date goes through as its own translation fallback
+			input.tooltip(tooltip != null && current != null ? tooltip.apply(current) : null);
 		}
 	}
 
-	private static final class StringField extends SimpleParentWidget {
+	/** A text field: the input and a reset button. An empty input means "no value". */
+	private static final class StringField extends Div {
 
-		private final @NonNull CustomEditBox editBox;
-		private final @Nullable Function<@Nullable String, @Nullable Component> tooltip;
-		private @Nullable String currentValue;
-		private boolean valid = true;
+		private final @NotNull TextInput input;
+		private final @NotNull FlexIconButton resetButton;
 
 		StringField(
-				@NonNull Component label,
-				int x, int y, int width, int height,
-				@Nullable String initialValue,
-				@NonNull Consumer<@Nullable String> setter,
-				@NonNull Component placeholder,
-				@Nullable Function<@Nullable String, @Nullable Component> tooltip
+				final @NotNull String labelKey,
+				final @Nullable String initialValue,
+				final @Nullable String hintKey,
+				final @NotNull Consumer<@Nullable String> setter
 		) {
-			super(x, y, width, height);
-			this.tooltip = tooltip;
-			currentValue = initialValue;
+			input = createInput(initialValue == null ? "" : initialValue);
+			input.setMaxLength(MAX_STRING_LENGTH);
+			input.setHint(hintKey != null ? hintKey : "screenshot_overhaul.empty");
+			input.declaredStyle().on(PseudoState.INVALID)
+					.set(StyleProperties.MINECRAFT_COLOR, FlexColors.MINECRAFT_RED);
 
-			addRenderableChild(new StringWidget(
-					x, y, width, LABEL_HEIGHT, label, MINECRAFT.font));
-
-			editBox = new CustomEditBox(
-					x, y + LABEL_HEIGHT,
-					width - BUTTON_WIDTH, FIELD_HEIGHT,
-					Component.empty());
-			editBox.setMaxLength(200);
-			editBox.setValue(initialValue == null ? "" : initialValue);
-			editBox.setPlaceholder(placeholder);
-
-			Button resetBtn = SpriteIconButton.CenteredIcon.builder(
-							Component.translatable("screenshot_overhaul.reset"),
-							btn -> {
-								currentValue = initialValue;
-								valid = true;
-								editBox.setValue(initialValue == null ? "" : initialValue);
-								editBox.setTextColor(Colors.WHITE);
-								setter.accept(initialValue);
-								btn.active = false;
-							}, true)
-					.withTootip()
-					.sprite(RESET_SPRITE, 15, 15)
-					.size(BUTTON_WIDTH, FIELD_HEIGHT)
-					.build();
-			resetBtn.setPosition(x + width - BUTTON_WIDTH, y + LABEL_HEIGHT);
-			resetBtn.active = false;
-
-			editBox.setResponder(text -> {
-				String value = text.isEmpty() ? null : text.trim();
-				resetBtn.active = !Objects.equals(value, initialValue);
-				try {
-					setter.accept(value);
-					currentValue = value;
-					valid = true;
-					editBox.setTextColor(Colors.WHITE);
-				} catch (Exception ignored) {
-					valid = false;
-					editBox.setTextColor(Colors.RED);
-				}
+			resetButton = createResetButton(() -> {
+				input.setValue(initialValue == null ? "" : initialValue);
+				apply(initialValue, setter, initialValue);
+			});
+			input.events().addEventListener(InputEvent.class, _ -> {
+				String text = input.getValue();
+				apply(text.isEmpty() ? null : text.trim(), setter, initialValue);
 			});
 
-			addRenderableChild(editBox);
-			addRenderableChild(resetBtn);
+			Div row = new Div();
+			row.addAll(input, resetButton);
+
+			add(createFieldContainer(labelKey, row));
 		}
 
-		@Override
-		protected void extractWidgetRenderState(@NonNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float deltaTicks) {
-			super.extractWidgetRenderState(graphics, mouseX, mouseY, deltaTicks);
-			renderFieldTooltip(graphics, editBox, tooltip, valid ? currentValue : null, mouseX, mouseY);
-		}
-
-		@Override
-		public void updateWidgetNarration(@NonNull NarrationElementOutput output) {
-		}
-	}
-
-	private static <T> void renderFieldTooltip(
-			@NonNull GuiGraphicsExtractor graphics,
-			@NonNull CustomEditBox editBox,
-			@Nullable Function<@Nullable T, @Nullable Component> tooltip,
-			@Nullable T value,
-			int mouseX, int mouseY
-	) {
-		if (tooltip == null || !editBox.isHovered()) return;
-		Component component = tooltip.apply(value);
-		if (component != null) {
-			graphics.setTooltipForNextFrame(MINECRAFT.font, component, mouseX, mouseY);
+		private void apply(
+				final @Nullable String value,
+				final @NotNull Consumer<@Nullable String> setter,
+				final @Nullable String initialValue
+		) {
+			resetButton.setDisabled(Objects.equals(value, initialValue));
+			try {
+				setter.accept(value);
+				input.setInvalid(false);
+			} catch (Exception _) {
+				input.setInvalid(true);
+			}
 		}
 	}
 }

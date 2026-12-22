@@ -1,221 +1,197 @@
 package me.Azz_9.screenshot_overhaul.client.gui.components.screenshotGallery;
 
 import static me.Azz_9.screenshot_overhaul.CommonClass.MINECRAFT;
-import static me.Azz_9.screenshot_overhaul.client.CommonSprites.SETTINGS_SPRITE;
 
-import net.minecraft.ChatFormatting;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.components.Button;
-import net.minecraft.client.gui.components.SpriteIconButton;
-import net.minecraft.network.chat.Component;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
-import org.jspecify.annotations.NonNull;
-import org.jspecify.annotations.Nullable;
-
-import java.util.ArrayList;
-import java.util.List;
+import java.util.*;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.Consumer;
 
+import me.Azz_9.flex_lib.FlexLibCommon;
+import me.Azz_9.flex_lib.client.cache.LRUFlexTextureCache;
+import me.Azz_9.flex_lib.client.gui.components.button.FlexIconButton;
+import me.Azz_9.flex_lib.client.gui.events.mouse.mouseButton.MouseDownEvent;
+import me.Azz_9.flex_lib.client.gui.screens.FlexScreen;
+import me.Azz_9.flex_lib.client.gui.style.Length;
 import me.Azz_9.screenshot_overhaul.ScreenshotLogger;
-import me.Azz_9.screenshot_overhaul.client.Colors;
-import me.Azz_9.screenshot_overhaul.client.cache.ScreenshotTextureCache;
+import me.Azz_9.screenshot_overhaul.client.CommonSprites;
 import me.Azz_9.screenshot_overhaul.client.config.ConfigFlexLib;
-import me.Azz_9.screenshot_overhaul.client.config.ConfigFlexLib;
-import me.Azz_9.screenshot_overhaul.client.gui.Loading;
 import me.Azz_9.screenshot_overhaul.client.gui.components.gallery.ScrollableGallery;
 import me.Azz_9.screenshot_overhaul.client.gui.components.screenshotGallery.content.ScreenshotEntryWidget;
-import me.Azz_9.screenshot_overhaul.client.gui.screen.ScreenshotGalleryScreen;
+import me.Azz_9.screenshot_overhaul.client.gui.components.screenshotGallery.content.ScreenshotThumbnailWidget;
 import me.Azz_9.screenshot_overhaul.client.screenshot.Screenshot;
 import me.Azz_9.screenshot_overhaul.client.screenshot.ScreenshotList;
 
 public class ScreenshotGalleryWidget extends ScrollableGallery<ScreenshotEntryWidget> {
 
-	// settings
-	private static final int SETTINGS_BUTTON_SIZE = 20;
-
-	// thumbnail
-	public static final int MIN_THUMB_WIDTH = 140;
-	public static final int MAX_THUMB_WIDTH = 260;
-	private static final double ASPECT_RATIO = 9.0 / 16.0;
+	private static final int THUMBNAIL_PRELOAD_RADIUS = 2;
 
 	// gallery content
 	private final @Nullable Consumer<List<ScreenshotEntryWidget>> onEntriesChanged;
 	private final @Nullable Consumer<Screenshot> onThumbnailClicked;
-	private final @NonNull Consumer<Screenshot> onDeleteRequested;
-	// Marge de préchargement en pixels au-delà de la zone visible
-	private static final int FULLVIEW_PRELOAD_RADIUS = 2;
+	private final @NotNull Consumer<Screenshot> onDeleteRequested;
 
-	private final @NonNull AtomicBoolean refreshing = new AtomicBoolean(false);
+	private final @NotNull AtomicBoolean refreshing = new AtomicBoolean(false);
 
-	public ScreenshotGalleryWidget(int x, int y, int width, int height,
-	                               @Nullable Consumer<List<ScreenshotEntryWidget>> onEntriesChanged,
-								   @Nullable Consumer<Screenshot> onThumbnailClicked,
-								   @NonNull Consumer<Screenshot> onDeleteRequested) {
-		super(x, y, width, height, MIN_THUMB_WIDTH, MAX_THUMB_WIDTH, ASPECT_RATIO, ConfigFlexLib.screenshotSortOrder);
+	public <T extends FlexScreen> ScreenshotGalleryWidget(
+			@Nullable Consumer<List<ScreenshotEntryWidget>> onEntriesChanged,
+			@Nullable Consumer<Screenshot> onThumbnailClicked,
+			@NotNull Consumer<Screenshot> onDeleteRequested,
+			@NotNull Class<T> screenClass
+	) {
+		super(ConfigFlexLib.screenshotSortOrder, Length.px(140), 16f / 9f, "screenshot_overhaul.gallery_widget.no_screenshot");
 		this.onEntriesChanged = onEntriesChanged;
 		this.onThumbnailClicked = onThumbnailClicked;
 		this.onDeleteRequested = onDeleteRequested;
 
-		addFixedChild(createSettingsButton());
+		FlexIconButton settingsButton = FlexIconButton.basic20x20(CommonSprites.SETTINGS_SPRITE);
+		settingsButton.tooltip("screenshot_overhaul.settings");
+		settingsButton.events().addEventListener(MouseDownEvent.class, _ ->
+				MINECRAFT.gui.setScreen(ConfigFlexLib.screen(MINECRAFT.gui.screen())));
+		getTopBar().add(settingsButton);
 
 		ScreenshotList.whenScreenshotsLoaded((screenshots -> {
 			// make sure the player didn't leave the screen before building entries
-			if (MINECRAFT.gui.screen() instanceof ScreenshotGalleryScreen) {
-				buildEntries(screenshots);
-				searchAndFilter(getSearchBar().getValue(), getFilterButton().getValue());
-				sortEntries(getSortButton().getValue());
-				layoutEntries();
+			if (FlexLibCommon.isInFlexScreenClass(screenClass)) {
+				rebuild(screenshots);
 			}
 		}));
 	}
 
-	@Override
-	protected @NonNull SpriteIconButton createOpenFolderButton() {
-		SpriteIconButton openFolderButton = super.createOpenFolderButton();
-		openFolderButton.setPosition(
-				getRight() - SETTINGS_BUTTON_SIZE - OPEN_FOLDER_BUTTON_SIZE - PADDING * 2,
-				getY() + PADDING
-		);
-		return openFolderButton;
-	}
-
-	private @NonNull Button createSettingsButton() {
-		SpriteIconButton button = SpriteIconButton.TextAndIcon.builder(
-						Component.translatable("screenshot_overhaul.settings"),
-						(_) -> MINECRAFT.gui.setScreen(ConfigFlexLib.screen(MINECRAFT.gui.screen())),
-						true
-				)
-				.withTootip()
-				.size(SETTINGS_BUTTON_SIZE, SETTINGS_BUTTON_SIZE)
-				.sprite(SETTINGS_SPRITE, 15, 15)
-				.build();
-		button.setPosition(getRight() - SETTINGS_BUTTON_SIZE - PADDING, getY() + PADDING);
-		return button;
-	}
-
-	// rendering
-
-	@Override
-	protected void extractWidgetRenderState(@NonNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float deltaTicks) {
-		// background
-		graphics.fill(getX(), getY(), getRight(), getBottom(), Colors.BLACK_TRANSPARENT);
-
-		if (!ScreenshotList.isLoaded()) {
-			super.extractWidgetRenderState(graphics, mouseX, mouseY, deltaTicks);
-			Loading.drawLoadingSpinner(
-					graphics,
-					getX() + getWidth() / 2,
-					getY() + getHeight() / 2,
-					getWidth() / 50, getWidth() / 20
-			);
-			return;
-		} else if (getEntries().isEmpty()) {
-			super.extractWidgetRenderState(graphics, mouseX, mouseY, deltaTicks);
-			graphics.centeredText(MINECRAFT.font, Component.translatable("screenshot_overhaul.gallery_widget.no_screenshot").withStyle(ChatFormatting.ITALIC),
-					getX() + getWidth() / 2, getY() + getHeight() / 5, Colors.GRAY);
-			return;
-		}
-
-		super.extractWidgetRenderState(graphics, mouseX, mouseY, deltaTicks);
-	}
-
-	/* ---------------- Layout ---------------- */
-
-	private void buildEntries(@NonNull List<Screenshot> screenshots) {
-		List<ScreenshotEntryWidget> newEntries = new ArrayList<>();
-		for (Screenshot screenshot : screenshots) {
-			newEntries.add(new ScreenshotEntryWidget(screenshot, onThumbnailClicked, onDeleteRequested));
-		}
-		setEntries(newEntries);
-		if (onEntriesChanged != null) onEntriesChanged.accept(getEntries());
-	}
-
 	// refresh
 
+	/**
+	 * Reads the screenshots from the disk again. The entries with pending edits are kept as they are.
+	 *
+	 * @param clearCache        whether the images are loaded again too
+	 * @param onRefreshComplete called once the gallery shows the new content
+	 */
 	public void refresh(final boolean clearCache, final @Nullable Runnable onRefreshComplete) {
 		if (!refreshing.compareAndSet(false, true)) return;
-
-		final double savedScroll = getScrollOffset();
 
 		ScreenshotLogger.info("Refreshing screenshot gallery entries");
 
 		ScreenshotList.reloadAsync();
 		ScreenshotList.whenScreenshotsLoaded(screenshots -> {
-			if (clearCache) ScreenshotTextureCache.clearCache();
-
-			buildEntries(screenshots);
-			searchAndFilter(getSearchBar().getValue(), getFilterButton().getValue());
-			sortEntries(getSortButton().getValue());
-			layoutEntries();
-
-			setScrollOffset(savedScroll);
-
-			if (onRefreshComplete != null) onRefreshComplete.run();
+			if (clearCache) {
+				LRUFlexTextureCache.clearCache(ScreenshotThumbnailWidget.MAX_THUMBNAIL_IMAGE_WIDTH);
+				LRUFlexTextureCache.clearCache(FullViewWidget.MAX_TEXTURE_SIDE_SIZE);
+			}
+			rebuild(screenshots);
 			refreshing.set(false);
+			if (onRefreshComplete != null) onRefreshComplete.run();
 		});
 	}
 
-	public void refresh(final boolean clearCache) {
-		refresh(clearCache, null);
+	private void rebuild(final @NotNull List<Screenshot> screenshots) {
+		batchUpdate(() -> {
+			buildEntries(screenshots);
+			searchAndFilter(getSearchBar().getValue(), getFilterButton().getValue());
+			sortEntries(getSortButton().getValue());
+		});
+		if (onEntriesChanged != null) onEntriesChanged.accept(getEntries());
 	}
 
-	// navigation helpers
-
-	public void preloadAround(@NonNull Screenshot screenshot) {
+	/** The screenshot held by the entry of the same file as {@code screenshot}, or null if there is none. */
+	public @Nullable Screenshot find(final @NotNull Screenshot screenshot) {
 		int index = indexOf(screenshot);
-		if (index < 0) return;
+		return index < 0 ? null : getEntries().get(index).getScreenshot();
+	}
 
+	/** The screenshot before {@code screenshot} among those shown in the gallery (not hidden by the search or the filter). */
+	public @NotNull Optional<Screenshot> getPreviousVisibleScreenshot(final @NotNull Screenshot screenshot) {
 		List<ScreenshotEntryWidget> entries = getEntries();
-		for (int i = index - FULLVIEW_PRELOAD_RADIUS; i <= index + FULLVIEW_PRELOAD_RADIUS; i++) {
-			if (i >= 0 && i < entries.size()) {
-				entries.get(i).triggerLoad();
+		for (int i = indexOf(screenshot) - 1; i >= 0; i--) {
+			if (entries.get(i).isShownInGallery())
+				return Optional.of(entries.get(i).getScreenshot());
+		}
+		return Optional.empty();
+	}
+
+	/** The screenshot after {@code screenshot} among those shown in the gallery (not hidden by the search or the filter). */
+	public @NotNull Optional<Screenshot> getNextVisibleScreenshot(final @NotNull Screenshot screenshot) {
+		List<ScreenshotEntryWidget> entries = getEntries();
+		int index = indexOf(screenshot);
+		if (index >= 0) {
+			for (int i = indexOf(screenshot) + 1; i < entries.size(); i++) {
+				if (entries.get(i).isShownInGallery())
+					return Optional.of(entries.get(i).getScreenshot());
 			}
 		}
+		return Optional.empty();
 	}
 
-	public int indexOf(@NonNull Screenshot screenshot) {
+	/** Index of the entry of {@code screenshot}, or -1. */
+	public int indexOf(final @NotNull Screenshot screenshot) {
 		List<ScreenshotEntryWidget> entries = getEntries();
 		for (int i = 0; i < entries.size(); i++) {
-			if (entries.get(i).getScreenshot().file().equals(screenshot.file())) {
-				return i;
-			}
+			if (entries.get(i).getScreenshot().equals(screenshot)) return i;
 		}
 		return -1;
 	}
 
-	public @Nullable Screenshot getPreviousVisibleScreenshot(@NonNull Screenshot screenshot) {
+	/**
+	 * Removes the entry of {@code screenshot} from the gallery. Does not touch the file.
+	 *
+	 * @return the removed entry, to give to {@link #restoreEntry} if the deletion fails, or null if there was none
+	 */
+	public @Nullable ScreenshotEntryWidget removeEntry(final @NotNull Screenshot screenshot) {
 		int index = indexOf(screenshot);
-		while (--index >= 0) {
-			ScreenshotEntryWidget entry = getEntries().get(index);
-			if (entry.isVisible()) {
-				return entry.getScreenshot();
-			}
-		}
-		return null;
+		if (index < 0) return null;
+
+		ScreenshotEntryWidget entry = getEntries().get(index);
+		removeEntry(entry);
+		if (onEntriesChanged != null) onEntriesChanged.accept(getEntries());
+		return entry;
 	}
 
-	public @Nullable Screenshot getNextVisibleScreenshot(@NonNull Screenshot screenshot) {
+	/** Puts back an entry taken out by {@link #removeEntry}, keeping its pending edits, at its place in the order. */
+	public void restoreEntry(final @NotNull ScreenshotEntryWidget entry) {
+		// a refresh may already have put the screenshot back
+		if (indexOf(entry.getScreenshot()) >= 0) return;
+
+		batchUpdate(() -> {
+			addEntry(entry);
+			searchAndFilter(getSearchBar().getValue(), getFilterButton().getValue());
+			sortEntries(getSortButton().getValue());
+		});
+		if (onEntriesChanged != null) onEntriesChanged.accept(getEntries());
+	}
+
+	/** Loads the thumbnails of the entries around {@code screenshot}, so they are ready when the full view closes. */
+	public void preloadAround(final @NotNull Screenshot screenshot) {
 		List<ScreenshotEntryWidget> entries = getEntries();
 		int index = indexOf(screenshot);
-		while (++index < entries.size()) {
-			ScreenshotEntryWidget entry = entries.get(index);
-			if (entry.isVisible()) {
-				return entry.getScreenshot();
-			}
+		if (index < 0) return;
+		for (int i = Math.max(0, index - THUMBNAIL_PRELOAD_RADIUS); i <= Math.min(entries.size() - 1, index + THUMBNAIL_PRELOAD_RADIUS); i++) {
+			entries.get(i).triggerLoad();
 		}
-		return null;
 	}
 
-	public void removeEntry(@NonNull Screenshot screenshot) {
-		int index = indexOf(screenshot);
-		if (index < 0) return;
+	private void buildEntries(@NotNull List<Screenshot> screenshots) {
+		Map<Screenshot, ScreenshotEntryWidget> previousEntries = new HashMap<>();
+		for (ScreenshotEntryWidget entry : getEntries()) {
+			previousEntries.put(entry.getScreenshot(), entry);
+		}
 
-		List<ScreenshotEntryWidget> entries = new ArrayList<>(getEntries());
-		entries.remove(index);
-		setEntries(entries);
-		layoutEntries();
-
-		if (onEntriesChanged != null) onEntriesChanged.accept(getEntries());
+		List<ScreenshotEntryWidget> newEntries = new ArrayList<>();
+		for (Screenshot screenshot : screenshots) {
+			// reusing an entry keeps its pending edits, and its thumbnail does not fade in again
+			ScreenshotEntryWidget previous = previousEntries.get(screenshot);
+			if (previous != null && (previous.hasChanged()
+					|| previous.getScreenshot().getMetadata().equals(screenshot.getMetadata()))) {
+				newEntries.add(previous);
+				continue;
+			}
+			newEntries.add(new ScreenshotEntryWidget(
+					getAspectRatio(),
+					screenshot,
+					onThumbnailClicked,
+					onDeleteRequested
+			));
+		}
+		setEntries(newEntries);
 	}
 }

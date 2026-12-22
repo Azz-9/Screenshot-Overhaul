@@ -1,52 +1,94 @@
 package me.Azz_9.screenshot_overhaul.client.gui.components.gallery;
 
-import static me.Azz_9.screenshot_overhaul.CommonClass.MINECRAFT;
 import static me.Azz_9.screenshot_overhaul.Constants.MOD_ID;
 
-import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.components.Button;
-import net.minecraft.client.gui.components.Tooltip;
-import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
-import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 
-import org.jspecify.annotations.NonNull;
-import org.jspecify.annotations.Nullable;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
-import java.util.function.BiConsumer;
+import java.util.function.Consumer;
 import java.util.function.Function;
 
-import me.Azz_9.screenshot_overhaul.client.gui.focusSystem.FocusableScreen;
+import it.unimi.dsi.fastutil.booleans.Boolean2ObjectFunction;
+import me.Azz_9.flex_lib.client.gui.components.Div;
+import me.Azz_9.flex_lib.client.gui.components.FlexClickableDiv;
+import me.Azz_9.flex_lib.client.gui.events.mouse.mouseButton.MouseDownEvent;
+import me.Azz_9.flex_lib.client.gui.style.*;
+import me.Azz_9.flex_lib.client.gui.style.properties.BackgroundImage;
+import me.Azz_9.flex_lib.client.gui.style.properties.Position;
 
-public class EntryToggleButton extends Button {
-	private static final int PADDING = 1;
+public class EntryToggleButton extends FlexClickableDiv {
 
-	private final @NonNull Identifier baseTexture;
-	private final @NonNull Identifier hoveredTexture;
-	private final @NonNull Identifier toggledTexture;
-	private final @NonNull Identifier toggledHoveredTexture;
+	private static final int PADDING = 2;
+
+	private final @NotNull Identifier baseTexture;
+	private final @NotNull Identifier hoveredTexture;
+	private final @NotNull Identifier toggledTexture;
+	private final @NotNull Identifier toggledHoveredTexture;
+
+	private final @Nullable Function<Boolean, String> tooltipFunction;
 
 	private boolean toggled;
-	private float progress;
-	private final @Nullable Function<Boolean, Tooltip> tooltipFunction;
 
-	protected EntryToggleButton(int x, int y, int width, int height, Component message, @NonNull BiConsumer<Button, Boolean> onPress,
-								boolean toggled, @Nullable Function<Boolean, Tooltip> tooltipFunction,
-								@NonNull Identifier baseTexture, @NonNull Identifier hoveredTexture,
-								@NonNull Identifier toggledTexture, @NonNull Identifier toggledHoveredTexture) {
-		super(x, y, width, height, message, button -> onPress.accept(button, ((EntryToggleButton) button).isToggled()), DEFAULT_NARRATION);
-		setToggled(toggled);
+	private final @NotNull Div innerImage;
+
+	private EntryToggleButton(
+			float size, boolean toggled, @Nullable Boolean2ObjectFunction<String> tooltipFunction,
+			@NotNull Identifier baseTexture, @NotNull Identifier hoveredTexture,
+			@NotNull Identifier toggledTexture, @NotNull Identifier toggledHoveredTexture
+	) {
 		this.tooltipFunction = tooltipFunction;
 		this.baseTexture = baseTexture;
 		this.hoveredTexture = hoveredTexture;
 		this.toggledTexture = toggledTexture;
 		this.toggledHoveredTexture = toggledHoveredTexture;
+
+		declaredStyle()
+				.set(StyleProperties.PADDING, Sides.of(Length.px(PADDING)))
+				.set(StyleProperties.POSITION, Position.ABSOLUTE)
+				.set(StyleProperties.Z_INDEX, 999)
+				.transition(new Transition<>(StyleProperties.OPACITY, 200));
+
+		declaredStyle().parentOn(PseudoState.HOVER)
+				.set(StyleProperties.OPACITY, 1f);
+
+		innerImage = new Div();
+		innerImage.declaredStyle()
+				.set(StyleProperties.WIDTH, Length.px(size))
+				.set(StyleProperties.HEIGHT, Length.px(size))
+				.set(StyleProperties.POINTER_EVENTS, false);
+
+		add(innerImage);
+
+		this.toggled = toggled;
+		updateInnerImage();
+		updateTooltip();
+	}
+
+	private void updateInnerImage() {
+		if (isToggled()) {
+			declaredStyle()
+					.set(StyleProperties.OPACITY, 1f);
+
+			innerImage.declaredStyle()
+					.set(StyleProperties.BACKGROUND_IMAGE, BackgroundImage.of(toggledTexture));
+			innerImage.declaredStyle().parentOn(PseudoState.HOVER)
+					.set(StyleProperties.BACKGROUND_IMAGE, BackgroundImage.of(toggledHoveredTexture));
+		} else {
+			declaredStyle()
+					.set(StyleProperties.OPACITY, 0f);
+
+			innerImage.declaredStyle()
+					.set(StyleProperties.BACKGROUND_IMAGE, BackgroundImage.of(baseTexture));
+			innerImage.declaredStyle().parentOn(PseudoState.HOVER)
+					.set(StyleProperties.BACKGROUND_IMAGE, BackgroundImage.of(hoveredTexture));
+		}
 	}
 
 	private void updateTooltip() {
-		if (this.tooltipFunction != null) {
-			setTooltip(tooltipFunction.apply(isToggled()));
+		if (tooltipFunction != null) {
+			tooltip(tooltipFunction.apply(isToggled()));
 		}
 	}
 
@@ -55,66 +97,71 @@ public class EntryToggleButton extends Button {
 	}
 
 	public void setToggled(boolean toggled) {
-		this.toggled = toggled;
-		updateTooltip();
+		if (this.toggled != toggled) {
+			this.toggled = toggled;
+			updateInnerImage();
+			updateTooltip();
+		}
 	}
 
 	public void toggle() {
 		setToggled(!isToggled());
 	}
 
-	public void setProgress(float progress) {
-		this.progress = progress;
+	private static EntryToggleButton createButton(
+			float size,
+			@NotNull Consumer<Boolean> onPress,
+			boolean toggled,
+			@Nullable Boolean2ObjectFunction<String> tooltipFunction,
+			@NotNull Identifier baseTexture,
+			@NotNull Identifier hoveredTexture,
+			@NotNull Identifier toggledTexture,
+			@NotNull Identifier toggledHoveredTexture
+	) {
+		EntryToggleButton btn = new EntryToggleButton(
+				size, toggled, tooltipFunction,
+				baseTexture,
+				hoveredTexture,
+				toggledTexture,
+				toggledHoveredTexture
+		);
+
+		btn.events().addEventListener(MouseDownEvent.class, _ -> {
+			btn.toggle();
+			onPress.accept(btn.isToggled());
+		});
+
+		return btn;
 	}
 
-	@Override
-	protected void extractContents(@NonNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float deltaTicks) {
-		graphics.blitSprite(RenderPipelines.GUI_TEXTURED, getTexture(),
-				getX() + PADDING, getY() + PADDING,
-				getWidth() - PADDING * 2, getHeight() - PADDING * 2, progress);
-	}
-
-	private @NonNull Identifier getTexture() {
-		if (isHovered() && active) {
-			if (isToggled()) {
-				return toggledHoveredTexture;
-			} else {
-				return hoveredTexture;
-			}
-		} else {
-			if (isToggled()) {
-				return toggledTexture;
-			} else {
-				return baseTexture;
-			}
-		}
-	}
-
-	@Override
-	public void onClick(@NonNull MouseButtonEvent click, boolean doubled) {
-		toggle();
-		if (MINECRAFT.gui.screen() instanceof FocusableScreen screen) {
-			screen.requestFocus(this);
-		}
-		super.onClick(click, doubled);
-	}
-
-	public static EntryToggleButton createFavorite(int x, int y, int width, int height, @NonNull BiConsumer<Button, Boolean> onPress, boolean filled) {
-		return new EntryToggleButton(
-				x, y, width, height, Component.translatable("screenshot_overhaul.favorite"), onPress, filled, null,
+	public static EntryToggleButton createFavorite(float size, @NotNull Consumer<Boolean> onPress, boolean filled) {
+		EntryToggleButton button = createButton(
+				size,
+				onPress,
+				filled,
+				null,
 				Identifier.fromNamespaceAndPath(MOD_ID, "icon/favorite"),
 				Identifier.fromNamespaceAndPath(MOD_ID, "icon/favorite_hovered"),
 				Identifier.fromNamespaceAndPath(MOD_ID, "icon/favorite_filled"),
-				Identifier.fromNamespaceAndPath(MOD_ID, "icon/favorite_filled_hovered"));
+				Identifier.fromNamespaceAndPath(MOD_ID, "icon/favorite_filled_hovered")
+		);
+		// it has neither a text nor a tooltip to be named from
+		button.narrationLabel("screenshot_overhaul.favorite");
+		return button;
 	}
 
-	public static EntryToggleButton createHideFromMap(int x, int y, int width, int height, @NonNull BiConsumer<Button, Boolean> onPress, boolean initiallyCrossed) {
-		return new EntryToggleButton(
-				x, y, width, height, Component.translatable("screenshot_overhaul.hide_from_worldmap"), onPress,
-				initiallyCrossed, crossed -> Tooltip.create(crossed ? Component.translatable("screenshot_overhaul.hidden_from_worldmap") : Component.translatable("screenshot_overhaul.hide_from_worldmap")),
+	public static EntryToggleButton createHideFromMap(float size, @NotNull Consumer<Boolean> onPress, boolean initiallyCrossed) {
+		return createButton(
+				size,
+				onPress,
+				initiallyCrossed,
+				crossed -> crossed
+						? "screenshot_overhaul.hidden_from_worldmap"
+						: "screenshot_overhaul.hide_from_worldmap",
 				Identifier.fromNamespaceAndPath(MOD_ID, "icon/hide_from_map"),
 				Identifier.fromNamespaceAndPath(MOD_ID, "icon/hide_from_map_hovered"),
 				Identifier.fromNamespaceAndPath(MOD_ID, "icon/hide_from_map_crossed"),
-				Identifier.fromNamespaceAndPath(MOD_ID, "icon/hide_from_map_crossed_hovered"));
+				Identifier.fromNamespaceAndPath(MOD_ID, "icon/hide_from_map_crossed_hovered")
+		);
 	}
 }
