@@ -2,6 +2,8 @@ package me.Azz_9.screenshot_overhaul.client.screenshot;
 
 import static me.Azz_9.screenshot_overhaul.CommonClass.MINECRAFT;
 
+import com.mojang.blaze3d.platform.MacosUtil;
+
 import net.minecraft.client.gui.components.toasts.SystemToast;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Util;
@@ -40,12 +42,16 @@ public class CopyScreenshot {
 	public static void copyToClipboard(@NonNull File imageFile, @Nullable Runnable onCopy, @Nullable Runnable onError) {
 		Util.ioPool().execute(() -> {
 			try {
-				BufferedImage image = ImageIO.read(imageFile);
-				Toolkit toolkit = Toolkit.getDefaultToolkit();
-				toolkit.getSystemClipboard().setContents(new TransferableImage(image), null);
+				if (MacosUtil.IS_MACOS) {
+					MacosClipboard.copyPng(imageFile);
+				} else {
+					BufferedImage image = ImageIO.read(imageFile);
+					Toolkit toolkit = Toolkit.getDefaultToolkit();
+					toolkit.getSystemClipboard().setContents(new TransferableImage(image), null);
+				}
 				if (onCopy != null) onCopy.run();
 			} catch (Exception e) {
-				ScreenshotLogger.warn("Failed to copy screenshot : {}", e.getMessage());
+				ScreenshotLogger.warn("Failed to copy screenshot {}", imageFile.getName(), e);
 				if (onError != null) onError.run();
 			}
 		});
