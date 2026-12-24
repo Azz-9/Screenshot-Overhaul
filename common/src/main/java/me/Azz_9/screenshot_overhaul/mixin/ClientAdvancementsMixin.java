@@ -31,6 +31,8 @@ public abstract class ClientAdvancementsMixin {
 			)
 	)
 	private void update(ToastManager instance, Toast toast, Operation<Void> original, @Local AdvancementNode node) {
+		original.call(instance, toast);
+
 		if (Config.getInstance().grabScreenshotOnAdvancement.getValue()) {
 			// last segment of the id (e.g. "story/mine_diamond" -> "mine_diamond"), independent of the game language
 			String path = node.holder().id().getPath();
