@@ -11,14 +11,14 @@ import org.jspecify.annotations.Nullable;
 import java.io.File;
 import java.util.List;
 
-import me.Azz_9.screenshot_overhaul.client.Colors;
 import me.Azz_9.screenshot_overhaul.client.cache.ScreenshotTextureCache;
+import me.Azz_9.screenshot_overhaul.client.Colors;
 import me.Azz_9.screenshot_overhaul.client.config.ConfigFlexLib;
-import me.Azz_9.screenshot_overhaul.client.ScreenshotDrawHelper;
 import me.Azz_9.screenshot_overhaul.client.panorama.Panorama;
 import me.Azz_9.screenshot_overhaul.client.screenshot.CopyScreenshot;
 import me.Azz_9.screenshot_overhaul.client.screenshot.DeleteScreenshot;
 import me.Azz_9.screenshot_overhaul.client.screenshot.ScreenshotList;
+import me.Azz_9.screenshot_overhaul.client.ScreenshotDrawHelper;
 import me.Azz_9.screenshot_overhaul.client.texture.ScreenshotTexture;
 
 public class ScreenshotPreview {
@@ -193,7 +193,7 @@ public class ScreenshotPreview {
 	public static int getX(int screenW) {
 		long elapsed = System.currentTimeMillis() - startTime;
 		float slideOffset = computeSlideOffset(elapsed);
-		return (int) switch (ConfigFlexLib.previewPlacement.getValue()) {
+		return (int) switch (ConfigFlexLib.previewPlacement.value()) {
 			case TOP_LEFT, BOTTOM_LEFT -> MARGIN - slideOffset;
 			case TOP_RIGHT, BOTTOM_RIGHT -> screenW - PREVIEW_WIDTH - MARGIN + slideOffset;
 		};
@@ -201,7 +201,7 @@ public class ScreenshotPreview {
 
 	public static int getY(int screenH) {
 		int previewH = getPreviewHeight();
-		return switch (ConfigFlexLib.previewPlacement.getValue()) {
+		return switch (ConfigFlexLib.previewPlacement.value()) {
 			case TOP_LEFT, TOP_RIGHT -> MARGIN;
 			case BOTTOM_LEFT, BOTTOM_RIGHT -> screenH - previewH - MARGIN;
 		};

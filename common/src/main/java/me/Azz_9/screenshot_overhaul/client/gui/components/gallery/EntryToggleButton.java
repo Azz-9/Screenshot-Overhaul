@@ -11,12 +11,13 @@ import java.util.function.Consumer;
 import java.util.function.Function;
 
 import it.unimi.dsi.fastutil.booleans.Boolean2ObjectFunction;
-import me.Azz_9.flex_lib.client.gui.components.Div;
-import me.Azz_9.flex_lib.client.gui.components.FlexClickableDiv;
-import me.Azz_9.flex_lib.client.gui.events.mouse.mouseButton.MouseDownEvent;
-import me.Azz_9.flex_lib.client.gui.style.*;
-import me.Azz_9.flex_lib.client.gui.style.properties.BackgroundImage;
-import me.Azz_9.flex_lib.client.gui.style.properties.Position;
+import me.azz_9.flex_lib.client.component.Div;
+import me.azz_9.flex_lib.client.component.FlexClickableDiv;
+import me.azz_9.flex_lib.client.event.mouse.MouseDownEvent;
+import me.azz_9.flex_lib.client.style.*;
+import me.azz_9.flex_lib.client.style.length.*;
+import me.azz_9.flex_lib.client.style.property.BackgroundImage;
+import me.azz_9.flex_lib.client.style.property.Position;
 
 public class EntryToggleButton extends FlexClickableDiv {
 
@@ -88,7 +89,7 @@ public class EntryToggleButton extends FlexClickableDiv {
 
 	private void updateTooltip() {
 		if (tooltipFunction != null) {
-			tooltip(tooltipFunction.apply(isToggled()));
+			setTooltip(tooltipFunction.apply(isToggled()));
 		}
 	}
 
@@ -146,7 +147,7 @@ public class EntryToggleButton extends FlexClickableDiv {
 				Identifier.fromNamespaceAndPath(MOD_ID, "icon/favorite_filled_hovered")
 		);
 		// it has neither a text nor a tooltip to be named from
-		button.narrationLabel("screenshot_overhaul.favorite");
+		button.setNarrationLabel("screenshot_overhaul.favorite");
 		return button;
 	}
 

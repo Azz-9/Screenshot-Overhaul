@@ -10,7 +10,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-import me.Azz_9.flex_lib.client.gui.screens.FlexScreen;
+import me.azz_9.flex_lib.client.screen.FlexScreen;
 import me.Azz_9.screenshot_overhaul.client.preview.ScreenshotPreviewWidget;
 
 /**

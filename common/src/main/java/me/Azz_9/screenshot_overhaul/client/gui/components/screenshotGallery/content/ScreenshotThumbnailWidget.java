@@ -6,18 +6,18 @@ import org.jetbrains.annotations.Nullable;
 import java.util.List;
 import java.util.function.Consumer;
 
-import me.Azz_9.flex_lib.client.gui.components.img.FlexTextureImg;
-import me.Azz_9.flex_lib.client.gui.components.img.ImgAppearance;
-import me.Azz_9.flex_lib.client.gui.components.img.LoadingSpinner;
-import me.Azz_9.flex_lib.client.gui.events.mouse.mouseButton.MouseDownEvent;
-import me.Azz_9.flex_lib.client.gui.style.Length;
-import me.Azz_9.flex_lib.client.gui.style.PseudoState;
-import me.Azz_9.flex_lib.client.gui.style.StyleProperties;
-import me.Azz_9.flex_lib.client.gui.style.Transition;
-import me.Azz_9.flex_lib.client.gui.style.properties.Cursor;
-import me.Azz_9.flex_lib.client.gui.style.properties.ObjectFit;
-import me.Azz_9.flex_lib.client.gui.style.properties.Overflow;
-import me.Azz_9.flex_lib.client.gui.style.properties.Transform;
+import me.azz_9.flex_lib.client.component.image.FlexTextureImg;
+import me.azz_9.flex_lib.client.component.image.ImgAppearance;
+import me.azz_9.flex_lib.client.component.image.LoadingSpinner;
+import me.azz_9.flex_lib.client.event.mouse.MouseDownEvent;
+import me.azz_9.flex_lib.client.style.length.Length;
+import me.azz_9.flex_lib.client.style.property.Cursor;
+import me.azz_9.flex_lib.client.style.property.ObjectFit;
+import me.azz_9.flex_lib.client.style.property.Overflow;
+import me.azz_9.flex_lib.client.style.property.Transform;
+import me.azz_9.flex_lib.client.style.PseudoState;
+import me.azz_9.flex_lib.client.style.StyleProperties;
+import me.azz_9.flex_lib.client.style.Transition;
 import me.Azz_9.screenshot_overhaul.client.Colors;
 import me.Azz_9.screenshot_overhaul.client.CommonSprites;
 import me.Azz_9.screenshot_overhaul.client.gui.components.gallery.AbstractThumbnailWidget;
@@ -49,13 +49,11 @@ public class ScreenshotThumbnailWidget extends AbstractThumbnailWidget {
 				.set(StyleProperties.OVERFLOW, Overflow.HIDDEN)
 				.set(StyleProperties.CURSOR, Cursor.POINTER);
 
-		this.innerImage = new FlexTextureImg(
-				screenshot.file(),
-				MAX_THUMBNAIL_IMAGE_WIDTH,
-				LoadingSpinner.SPINNING_SQUARES,
-				ImgAppearance.FADE_IN,
-				true
-		);
+		this.innerImage = FlexTextureImg.builder(screenshot.file().toPath(), MAX_THUMBNAIL_IMAGE_WIDTH)
+				.spinner(LoadingSpinner.SPINNING_SQUARES)
+				.appearance(ImgAppearance.FADE_IN)
+				.lazyLoading()
+				.build();
 		this.innerImage.setFadeDuration(200);
 		this.innerImage.setLazyLoadingMargin(200);
 		this.innerImage.declaredStyle()

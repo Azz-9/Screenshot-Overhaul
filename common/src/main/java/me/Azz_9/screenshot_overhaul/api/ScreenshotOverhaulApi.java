@@ -8,12 +8,12 @@ import org.jspecify.annotations.Nullable;
 import java.nio.file.Path;
 import java.util.function.Function;
 
-import me.Azz_9.flex_lib.client.config.ConfigOption;
-import me.Azz_9.flex_lib.client.config.ConfigSession;
-import me.Azz_9.flex_lib.client.config.gui.ConfigTab;
-import me.Azz_9.flex_lib.client.config.gui.FlexConfigs;
-import me.Azz_9.screenshot_overhaul.Constants;
+import me.azz_9.flex_lib.client.config.ConfigOption;
+import me.azz_9.flex_lib.client.config.ConfigSession;
+import me.azz_9.flex_lib.client.config.gui.ConfigTab;
+import me.azz_9.flex_lib.client.config.gui.FlexConfigs;
 import me.Azz_9.screenshot_overhaul.client.config.ConfigFlexLib;
+import me.Azz_9.screenshot_overhaul.Constants;
 import me.Azz_9.screenshot_overhaul.platform.Services;
 
 /**

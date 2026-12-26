@@ -8,19 +8,19 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.function.Consumer;
 
-import me.Azz_9.flex_lib.client.gui.FlexColors;
-import me.Azz_9.flex_lib.client.gui.components.inputs.TextInput;
-import me.Azz_9.flex_lib.client.gui.events.input.InputEvent;
-import me.Azz_9.flex_lib.client.gui.style.Length;
-import me.Azz_9.flex_lib.client.gui.style.StyleProperties;
-import me.Azz_9.flex_lib.client.gui.style.properties.FontStyle;
-import me.Azz_9.screenshot_overhaul.ScreenshotLogger;
+import me.azz_9.flex_lib.client.component.input.TextInput;
+import me.azz_9.flex_lib.client.event.input.InputEvent;
+import me.azz_9.flex_lib.client.FlexColors;
+import me.azz_9.flex_lib.client.style.length.Length;
+import me.azz_9.flex_lib.client.style.property.FontStyle;
+import me.azz_9.flex_lib.client.style.StyleProperties;
 import me.Azz_9.screenshot_overhaul.client.gui.components.gallery.AbstractGalleryEntryWidget;
-import me.Azz_9.screenshot_overhaul.client.gui.components.gallery.EntryToggleButton;
 import me.Azz_9.screenshot_overhaul.client.gui.components.gallery.content.NameWidget;
+import me.Azz_9.screenshot_overhaul.client.gui.components.gallery.EntryToggleButton;
 import me.Azz_9.screenshot_overhaul.client.panorama.Panorama;
 import me.Azz_9.screenshot_overhaul.client.screenshot.Screenshot;
 import me.Azz_9.screenshot_overhaul.client.screenshot.ScreenshotManager;
+import me.Azz_9.screenshot_overhaul.ScreenshotLogger;
 import me.Azz_9.screenshot_overhaul.utils.PathUtils;
 
 public class PanoramaEntryWidget extends AbstractGalleryEntryWidget {
@@ -66,7 +66,7 @@ public class PanoramaEntryWidget extends AbstractGalleryEntryWidget {
 		nameWidget.declaredStyle()
 				.set(StyleProperties.FONT_STYLE, hasNameChanged ? FontStyle.ITALIC : FontStyle.NORMAL)
 				.set(StyleProperties.MINECRAFT_COLOR, invalidName ? FlexColors.MINECRAFT_RED : TextInput.TEXT_COLOR);
-		nameWidget.tooltip(nameAlreadyTaken
+		nameWidget.setTooltip(nameAlreadyTaken
 				? "screenshot_overhaul.gallery_widget.entry.name_already_taken"
 				: null
 		);
@@ -88,7 +88,7 @@ public class PanoramaEntryWidget extends AbstractGalleryEntryWidget {
 
 	@Override
 	public @NotNull String getName() {
-		return nameWidget.getValue();
+		return nameWidget.value();
 	}
 
 	@Override

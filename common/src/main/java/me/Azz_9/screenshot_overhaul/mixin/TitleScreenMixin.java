@@ -56,7 +56,7 @@ public abstract class TitleScreenMixin extends Screen {
 	@Expression("numberOfButtons = ?")
 	@Inject(method = "init", at = @At(value = "MIXINEXTRAS:EXPRESSION", shift = At.Shift.AFTER))
 	private void reserveSlot(CallbackInfo ci, @Local(name = "numberOfButtons") LocalIntRef numberOfButtons) {
-		if (ConfigFlexLib.titleScreenButtonStyle.getValue() == ConfigFlexLib.ScreenButtonStyle.ICON) {
+		if (ConfigFlexLib.titleScreenButtonStyle.value() == ConfigFlexLib.ScreenButtonStyle.ICON) {
 			numberOfButtons.set(numberOfButtons.get() + 1);
 		}
 	}
@@ -71,7 +71,7 @@ public abstract class TitleScreenMixin extends Screen {
 			@Local(name = "topPos") int topPos,
 			@Local(name = "numberOfButtons") int numberOfButtons
 	) {
-		switch (ConfigFlexLib.titleScreenButtonStyle.getValue()) {
+		switch (ConfigFlexLib.titleScreenButtonStyle.value()) {
 			case ICON -> {
 				currentButton.set(currentButton.get() + 1);
 
@@ -113,7 +113,7 @@ public abstract class TitleScreenMixin extends Screen {
 
 	@ModifyArg(method = "init", at = @At(value = "INVOKE", target = "Lcom/mojang/realmsclient/gui/screens/RealmsNotificationsScreen;init(II)V"), index = 1)
 	private int adjustRealmsHeight(int height) {
-		if (ConfigFlexLib.titleScreenButtonStyle.getValue() == ConfigFlexLib.ScreenButtonStyle.CLASSIC) {
+		if (ConfigFlexLib.titleScreenButtonStyle.value() == ConfigFlexLib.ScreenButtonStyle.CLASSIC) {
 			return height - 51;
 		} else {
 			return height;

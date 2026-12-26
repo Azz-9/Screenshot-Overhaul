@@ -14,19 +14,19 @@ import org.jspecify.annotations.Nullable;
 
 import java.util.concurrent.CompletableFuture;
 
-import me.Azz_9.flex_lib.client.gui.components.Div;
-import me.Azz_9.flex_lib.client.gui.components.button.FlexButton;
-import me.Azz_9.flex_lib.client.gui.events.mouse.mouseButton.MouseDownEvent;
-import me.Azz_9.flex_lib.client.gui.renderer.ScreenGeometry;
-import me.Azz_9.flex_lib.client.gui.style.Length;
-import me.Azz_9.flex_lib.client.gui.style.Sides;
-import me.Azz_9.flex_lib.client.gui.style.StyleProperties;
+import me.azz_9.flex_lib.client.component.button.FlexButton;
+import me.azz_9.flex_lib.client.component.Div;
+import me.azz_9.flex_lib.client.component.ScreenGeometry;
+import me.azz_9.flex_lib.client.event.mouse.MouseDownEvent;
+import me.azz_9.flex_lib.client.style.length.Length;
+import me.azz_9.flex_lib.client.style.Sides;
+import me.azz_9.flex_lib.client.style.StyleProperties;
 import me.Azz_9.screenshot_overhaul.client.config.ConfigFlexLib;
 import me.Azz_9.screenshot_overhaul.client.gui.components.gallery.content.NameWidget;
 import me.Azz_9.screenshot_overhaul.client.gui.components.rightClickMenu.RightClickMenu;
+import me.Azz_9.screenshot_overhaul.client.gui.components.screenshotGallery.content.ScreenshotEntryWidget;
 import me.Azz_9.screenshot_overhaul.client.gui.components.screenshotGallery.FullViewWidget;
 import me.Azz_9.screenshot_overhaul.client.gui.components.screenshotGallery.ScreenshotGalleryWidget;
-import me.Azz_9.screenshot_overhaul.client.gui.components.screenshotGallery.content.ScreenshotEntryWidget;
 import me.Azz_9.screenshot_overhaul.client.gui.components.toasts.CustomToastId;
 import me.Azz_9.screenshot_overhaul.client.screenshot.DeleteScreenshot;
 import me.Azz_9.screenshot_overhaul.client.screenshot.Screenshot;

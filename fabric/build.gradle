@@ -25,33 +25,28 @@ dependencies {
 
 	implementation("net.fabricmc.fabric-api:fabric-api:${fabric_version}")
 
-	if (includeModMenu) {
-		implementation("com.terraformersmc:modmenu:${project.modmenu_version}")
-	} else {
-		compileOnly("com.terraformersmc:modmenu:${project.modmenu_version}")
-	}
-
-	if (includeXaero) {
-		implementation "xaero.map:xaeroworldmap-fabric-${project.xaero_worldmap_version}"
-	} else {
-		compileOnly "xaero.map:xaeroworldmap-fabric-${project.xaero_worldmap_version}"
-	}
-
+	compileOnly("com.terraformersmc:modmenu:${project.modmenu_version}")
+	compileOnly "xaero.map:xaeroworldmap-fabric-${project.xaero_worldmap_version}"
 	compileOnly "info.journeymap:journeymap-api-fabric:${project.journeymap_api_version}"
+	compileOnly "maven.modrinth:iris:${project.iris_shader_version}-fabric"
+	compileOnly "maven.modrinth:sodium:mc${project.sodium_version}-fabric"
 
+	// The optional mods to launch in the dev client. In 'implementation', they would be dependencies of the published mod,
+	// and so of its addons
+	if (includeModMenu) {
+		localRuntime("com.terraformersmc:modmenu:${project.modmenu_version}")
+	}
+	if (includeXaero) {
+		localRuntime "xaero.map:xaeroworldmap-fabric-${project.xaero_worldmap_version}"
+	}
 	if (includeIrisAndSodium) {
-		implementation "maven.modrinth:iris:${project.iris_shader_version}-fabric"
-	} else {
-		compileOnly "maven.modrinth:iris:${project.iris_shader_version}-fabric"
+		localRuntime "maven.modrinth:iris:${project.iris_shader_version}-fabric"
+		localRuntime "maven.modrinth:sodium:mc${project.sodium_version}-fabric"
 	}
 
-	if (includeIrisAndSodium) {
-		implementation "maven.modrinth:sodium:mc${project.sodium_version}-fabric"
-	} else {
-		compileOnly "maven.modrinth:sodium:mc${project.sodium_version}-fabric"
-	}
-
-	implementation("me.Azz_9:flex_lib-fabric:${project.flex_lib_version}")
+	// Shipped in the jar, the players have nothing to download
+	implementation("me.azz_9:flex_lib-fabric:${project.flex_lib_version}")
+	include("me.azz_9:flex_lib-fabric:${project.flex_lib_version}")
 }
 
 loom {

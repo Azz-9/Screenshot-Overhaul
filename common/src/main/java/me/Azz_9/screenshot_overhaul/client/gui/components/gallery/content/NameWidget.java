@@ -8,15 +8,15 @@ import net.minecraft.util.Util;
 
 import org.jetbrains.annotations.NotNull;
 
-import me.Azz_9.flex_lib.client.gui.FlexColors;
-import me.Azz_9.flex_lib.client.gui.components.inputs.TextInput;
-import me.Azz_9.flex_lib.client.gui.layout.Box;
-import me.Azz_9.flex_lib.client.gui.style.Dimension;
-import me.Azz_9.flex_lib.client.gui.style.Length;
-import me.Azz_9.flex_lib.client.gui.style.Sides;
-import me.Azz_9.flex_lib.client.gui.style.StyleProperties;
-import me.Azz_9.flex_lib.client.gui.style.properties.Border;
-import me.Azz_9.flex_lib.client.gui.style.properties.TextAlign;
+import me.azz_9.flex_lib.client.component.input.TextInput;
+import me.azz_9.flex_lib.client.FlexColors;
+import me.azz_9.flex_lib.client.geometry.Box;
+import me.azz_9.flex_lib.client.style.length.Dimension;
+import me.azz_9.flex_lib.client.style.length.Length;
+import me.azz_9.flex_lib.client.style.property.Border;
+import me.azz_9.flex_lib.client.style.property.TextAlign;
+import me.azz_9.flex_lib.client.style.Sides;
+import me.azz_9.flex_lib.client.style.StyleProperties;
 import me.Azz_9.screenshot_overhaul.client.Colors;
 
 public class NameWidget extends TextInput {
@@ -74,10 +74,10 @@ public class NameWidget extends TextInput {
 		int contentRight = content.roundedRight();
 
 		int left = Math.max(getScreenX(0), contentLeft);
-		int right = Math.min(getScreenX(getValue().length()), contentRight);
+		int right = Math.min(getScreenX(value().length()), contentRight);
 
 		// the underline grows from the cursor to both ends of the text
-		int cursorX = Mth.clamp(getScreenX(getCursorPosition()), left, right);
+		int cursorX = Mth.clamp(getScreenX(cursorPosition()), left, right);
 		int animLeft = Mth.lerpDiscrete(progress, cursorX, left);
 		int animRight = Mth.lerpDiscrete(progress, cursorX, right);
 

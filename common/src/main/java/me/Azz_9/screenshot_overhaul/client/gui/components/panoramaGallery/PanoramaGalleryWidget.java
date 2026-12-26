@@ -10,14 +10,12 @@ import java.util.Map;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.Consumer;
 
-import me.Azz_9.flex_lib.FlexLibCommon;
-import me.Azz_9.flex_lib.client.gui.components.button.FlexButton;
-import me.Azz_9.flex_lib.client.gui.events.mouse.mouseButton.MouseDownEvent;
-import me.Azz_9.flex_lib.client.gui.screens.FlexScreen;
-import me.Azz_9.flex_lib.client.gui.style.Dimension;
-import me.Azz_9.flex_lib.client.gui.style.Length;
-import me.Azz_9.flex_lib.client.gui.style.StyleProperties;
-import me.Azz_9.screenshot_overhaul.ScreenshotLogger;
+import me.azz_9.flex_lib.client.component.button.FlexButton;
+import me.azz_9.flex_lib.client.event.mouse.MouseDownEvent;
+import me.azz_9.flex_lib.client.screen.FlexScreen;
+import me.azz_9.flex_lib.client.style.length.Dimension;
+import me.azz_9.flex_lib.client.style.length.Length;
+import me.azz_9.flex_lib.client.style.StyleProperties;
 import me.Azz_9.screenshot_overhaul.client.cache.PanoramaTextureCache;
 import me.Azz_9.screenshot_overhaul.client.config.ConfigFlexLib;
 import me.Azz_9.screenshot_overhaul.client.gui.components.gallery.ScrollableGallery;
@@ -25,6 +23,7 @@ import me.Azz_9.screenshot_overhaul.client.gui.components.panoramaGallery.conten
 import me.Azz_9.screenshot_overhaul.client.panorama.Panorama;
 import me.Azz_9.screenshot_overhaul.client.screenshot.Screenshot;
 import me.Azz_9.screenshot_overhaul.client.screenshot.ScreenshotList;
+import me.Azz_9.screenshot_overhaul.ScreenshotLogger;
 
 public class PanoramaGalleryWidget extends ScrollableGallery<PanoramaEntryWidget> {
 
@@ -56,7 +55,7 @@ public class PanoramaGalleryWidget extends ScrollableGallery<PanoramaEntryWidget
 
 		ScreenshotList.whenPanoramasLoaded(panoramas -> {
 			// make sure the player didn't leave the screen before building entries
-			if (FlexLibCommon.isInFlexScreenClass(screenClass)) {
+			if (FlexScreen.isInFlexScreenClass(screenClass)) {
 				rebuild(panoramas);
 			}
 		});
@@ -109,8 +108,8 @@ public class PanoramaGalleryWidget extends ScrollableGallery<PanoramaEntryWidget
 
 		batchUpdate(() -> {
 			addEntry(entry);
-			searchAndFilter(getSearchBar().getValue(), getFilterButton().getValue());
-			sortEntries(getSortButton().getValue());
+			searchAndFilter(getSearchBar().value(), getFilterButton().value());
+			sortEntries(getSortButton().value());
 		});
 		onEntriesUpdated();
 	}
@@ -140,8 +139,8 @@ public class PanoramaGalleryWidget extends ScrollableGallery<PanoramaEntryWidget
 	private void rebuild(final @NotNull List<Panorama> panoramas) {
 		batchUpdate(() -> {
 			buildEntries(panoramas);
-			searchAndFilter(getSearchBar().getValue(), getFilterButton().getValue());
-			sortEntries(getSortButton().getValue());
+			searchAndFilter(getSearchBar().value(), getFilterButton().value());
+			sortEntries(getSortButton().value());
 		});
 		onEntriesUpdated();
 	}

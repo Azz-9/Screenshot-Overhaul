@@ -2,8 +2,8 @@ package me.Azz_9.screenshot_overhaul.api;
 
 import org.jspecify.annotations.NonNull;
 
-import me.Azz_9.flex_lib.client.config.ConfigOption;
-import me.Azz_9.flex_lib.client.config.ConfigSession;
+import me.azz_9.flex_lib.client.config.ConfigOption;
+import me.azz_9.flex_lib.client.config.ConfigSession;
 
 /**
  * What an addon gets when its tab is built, each time the config screen of Screenshot Overhaul is opened.

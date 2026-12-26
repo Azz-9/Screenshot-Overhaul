@@ -16,9 +16,9 @@ import net.minecraft.client.multiplayer.ClientAdvancements;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 
-import me.Azz_9.screenshot_overhaul.CommonClass;
 import me.Azz_9.screenshot_overhaul.client.config.ConfigFlexLib;
 import me.Azz_9.screenshot_overhaul.client.panorama.ScreenshotContext;
+import me.Azz_9.screenshot_overhaul.CommonClass;
 
 @Mixin(ClientAdvancements.class)
 public abstract class ClientAdvancementsMixin {
@@ -33,7 +33,7 @@ public abstract class ClientAdvancementsMixin {
 	private void update(ToastManager instance, Toast toast, Operation<Void> original, @Local AdvancementNode node) {
 		original.call(instance, toast);
 
-		if (ConfigFlexLib.grabScreenshotOnAdvancement.getValue()) {
+		if (ConfigFlexLib.grabScreenshotOnAdvancement.value()) {
 			// last segment of the id (e.g. "story/mine_diamond" -> "mine_diamond"), independent of the game language
 			String path = node.holder().id().getPath();
 			String advancement = path.substring(path.lastIndexOf('/') + 1);
@@ -42,7 +42,7 @@ public abstract class ClientAdvancementsMixin {
 					MINECRAFT.gameDirectory,
 					MINECRAFT.gameRenderer.mainRenderTarget(),
 					message -> MINECRAFT.showDebugChat(message)
-			)), ConfigFlexLib.advancementScreenshotDelay.getValue());
+			)), ConfigFlexLib.advancementScreenshotDelay.value());
 		}
 	}
 }

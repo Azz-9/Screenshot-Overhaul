@@ -3,8 +3,6 @@ plugins {
     id 'net.neoforged.moddev'
 }
 
-final def includeXaero = project.hasProperty("launch_with_xaero_worldmap") && project.launch_with_xaero_worldmap.toBoolean()
-
 neoForge {
     neoFormVersion = neo_form_version
     // Automatically enable AccessTransformers if the file exists
@@ -23,15 +21,11 @@ dependencies {
     // Fabric and NeoForge both bundle MixinExtras, so it is safe to use it in common
 	compileOnly(annotationProcessor("io.github.llamalad7:mixinextras-common:${mixin_extras_version}"))
 
-	if (includeXaero) {
-		implementation "xaero.map:xaeroworldmap-common-${project.xaero_worldmap_version}"
-	} else {
-		compileOnly "xaero.map:xaeroworldmap-common-${project.xaero_worldmap_version}"
-	}
+	compileOnly "xaero.map:xaeroworldmap-common-${project.xaero_worldmap_version}"
 
 	compileOnly "info.journeymap:journeymap-api-common:${project.journeymap_api_version}"
 
-	implementation("me.Azz_9:flex_lib-common:${project.flex_lib_version}")
+	implementation("me.azz_9:flex_lib-common:${project.flex_lib_version}")
 }
 
 configurations {

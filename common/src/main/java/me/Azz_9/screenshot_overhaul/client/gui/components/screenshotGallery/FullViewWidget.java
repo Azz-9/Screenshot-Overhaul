@@ -11,22 +11,22 @@ import java.util.concurrent.TimeUnit;
 import java.util.function.Consumer;
 import java.util.function.Function;
 
-import me.Azz_9.flex_lib.client.cache.LRUFlexTextureCache;
-import me.Azz_9.flex_lib.client.gui.components.Div;
-import me.Azz_9.flex_lib.client.gui.components.FlexText;
-import me.Azz_9.flex_lib.client.gui.components.button.FlexButton;
-import me.Azz_9.flex_lib.client.gui.components.button.FlexIconButton;
-import me.Azz_9.flex_lib.client.gui.components.img.FlexTextureImg;
-import me.Azz_9.flex_lib.client.gui.components.img.ImgAppearance;
-import me.Azz_9.flex_lib.client.gui.components.img.LoadingSpinner;
-import me.Azz_9.flex_lib.client.gui.events.mouse.mouseButton.MouseDownEvent;
-import me.Azz_9.flex_lib.client.gui.renderer.Ease;
-import me.Azz_9.flex_lib.client.gui.renderer.Easing;
-import me.Azz_9.flex_lib.client.gui.style.Length;
-import me.Azz_9.flex_lib.client.gui.style.Sides;
-import me.Azz_9.flex_lib.client.gui.style.StyleProperties;
-import me.Azz_9.flex_lib.client.gui.style.Transition;
-import me.Azz_9.flex_lib.client.gui.style.properties.*;
+import me.azz_9.flex_lib.client.animation.Ease;
+import me.azz_9.flex_lib.client.animation.Easing;
+import me.azz_9.flex_lib.client.component.button.FlexButton;
+import me.azz_9.flex_lib.client.component.button.FlexIconButton;
+import me.azz_9.flex_lib.client.component.Div;
+import me.azz_9.flex_lib.client.component.FlexText;
+import me.azz_9.flex_lib.client.component.image.FlexTextureImg;
+import me.azz_9.flex_lib.client.component.image.ImgAppearance;
+import me.azz_9.flex_lib.client.component.image.LoadingSpinner;
+import me.azz_9.flex_lib.client.event.mouse.MouseDownEvent;
+import me.azz_9.flex_lib.client.style.length.Length;
+import me.azz_9.flex_lib.client.style.property.*;
+import me.azz_9.flex_lib.client.style.Sides;
+import me.azz_9.flex_lib.client.style.StyleProperties;
+import me.azz_9.flex_lib.client.style.Transition;
+import me.azz_9.flex_lib.client.texture.LRUFlexTextureCache;
 import me.Azz_9.screenshot_overhaul.client.Colors;
 import me.Azz_9.screenshot_overhaul.client.CommonSprites;
 import me.Azz_9.screenshot_overhaul.client.metadata.Metadata;
@@ -63,7 +63,7 @@ public class FullViewWidget extends Div {
 	/** Where the page of the current screenshot is, as opposed to {@link #offscreen}. */
 	private static final Transform IN_PLACE = Transform.builder().translateX(Length.zero()).build();
 	/** The ease of the slide before the port to Flex Lib. */
-	private static final Easing SLIDE_EASING = Ease.OUT_QUAD;
+	private static final Easing SLIDE_EASING = Ease.EASE_OUT_QUAD;
 
 	/** Largest side of the displayed texture; the preloaded neighbours use the same size, so they share the image's cache entry. */
 	public static final int MAX_TEXTURE_SIDE_SIZE = 1920;
@@ -137,7 +137,7 @@ public class FullViewWidget extends Div {
 
 		// top row: close button
 		FlexIconButton closeButton = FlexIconButton.basic20x20(CommonSprites.ARROW_BACK_SPRITE);
-		closeButton.tooltip("screenshot_overhaul.close");
+		closeButton.setTooltip("screenshot_overhaul.close");
 		closeButton.events().addEventListener(MouseDownEvent.class, _ -> onClose.run());
 
 		Div topRow = new Div();
@@ -149,11 +149,11 @@ public class FullViewWidget extends Div {
 
 		// middle: the pages, with the navigation buttons over them
 		backButton = FlexIconButton.basic20x20(CommonSprites.ARROW_LEFT_SPRITE);
-		backButton.tooltip("screenshot_overhaul.navigation.back");
+		backButton.setTooltip("screenshot_overhaul.navigation.back");
 		backButton.events().addEventListener(MouseDownEvent.class, _ -> navigatePrevious());
 
 		nextButton = FlexIconButton.basic20x20(CommonSprites.ARROW_RIGHT_SPRITE);
-		nextButton.tooltip("screenshot_overhaul.navigation.next");
+		nextButton.setTooltip("screenshot_overhaul.navigation.next");
 		nextButton.events().addEventListener(MouseDownEvent.class, _ -> navigateNext());
 
 		// the screenshot, its path and its summary form a page; two pages slide when the user navigates
@@ -350,21 +350,21 @@ public class FullViewWidget extends Div {
 
 	private void copyCurrentScreenshot() {
 		int generation = ++copyGeneration;
-		copyText.textTranslatable("screenshot_overhaul.copying");
+		copyText.setTextTranslatable("screenshot_overhaul.copying");
 
 		// the copy runs off the render thread: the tree is only touched back on it
 		CopyScreenshot.copyToClipboardWithToastError(
 				currentScreenshot.file(),
 				() -> MINECRAFT.execute(() -> {
 					if (generation != copyGeneration) return;
-					copyText.textTranslatable("screenshot_overhaul.copied");
+					copyText.setTextTranslatable("screenshot_overhaul.copied");
 					CompletableFuture.delayedExecutor(COPY_RESET_DELAY_MS, TimeUnit.MILLISECONDS).execute(() ->
 							MINECRAFT.execute(() -> {
-								if (generation == copyGeneration) copyText.textTranslatable("screenshot_overhaul.copy");
+								if (generation == copyGeneration) copyText.setTextTranslatable("screenshot_overhaul.copy");
 							}));
 				}),
 				() -> MINECRAFT.execute(() -> {
-					if (generation == copyGeneration) copyText.textTranslatable("screenshot_overhaul.copy");
+					if (generation == copyGeneration) copyText.setTextTranslatable("screenshot_overhaul.copy");
 				})
 		);
 	}
@@ -402,13 +402,10 @@ public class FullViewWidget extends Div {
 		private final @NotNull FlexText infoText;
 
 		private Page(final @NotNull Screenshot screenshot, final @NotNull Transform initial) {
-			image = new FlexTextureImg(
-					screenshot.file(),
-					MAX_TEXTURE_SIDE_SIZE,
-					LoadingSpinner.SPINNING_SQUARES,
-					ImgAppearance.FADE_IN_UNLESS_CACHED,
-					false
-			);
+			image = FlexTextureImg.builder(screenshot.file().toPath(), MAX_TEXTURE_SIDE_SIZE)
+					.spinner(LoadingSpinner.SPINNING_SQUARES)
+					.appearance(ImgAppearance.FADE_IN_UNLESS_CACHED)
+					.build();
 			image.declaredStyle()
 					.set(StyleProperties.FLEX_GROW, 1f)
 					.set(StyleProperties.MIN_HEIGHT, Length.zero())
@@ -443,12 +440,12 @@ public class FullViewWidget extends Div {
 		/** Shows {@code screenshot} in this page. */
 		void show(final @NotNull Screenshot screenshot) {
 			image.setTexturePath(screenshot.file().toPath());
-			pathText.textLiteral(screenshot.pathRelativeToScreenshotDir());
+			pathText.setTextLiteral(screenshot.pathRelativeToScreenshotDir());
 			refreshInfo(screenshot);
 		}
 
 		void refreshInfo(final @NotNull Screenshot screenshot) {
-			infoText.textLiteral(buildInfoLine(screenshot));
+			infoText.setTextLiteral(buildInfoLine(screenshot));
 		}
 
 		/** Slides to {@code transform}. */

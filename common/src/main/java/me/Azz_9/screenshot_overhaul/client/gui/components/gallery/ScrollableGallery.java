@@ -12,21 +12,22 @@ import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
 
-import me.Azz_9.flex_lib.client.gui.components.Div;
-import me.Azz_9.flex_lib.client.gui.components.FlexText;
-import me.Azz_9.flex_lib.client.gui.components.button.FlexCycleButton;
-import me.Azz_9.flex_lib.client.gui.components.button.FlexIconButton;
-import me.Azz_9.flex_lib.client.gui.components.img.LoadingSpinner;
-import me.Azz_9.flex_lib.client.gui.components.inputs.TextInput;
-import me.Azz_9.flex_lib.client.gui.events.input.InputEvent;
-import me.Azz_9.flex_lib.client.gui.events.mouse.mouseButton.MouseDownEvent;
-import me.Azz_9.flex_lib.client.gui.style.*;
-import me.Azz_9.flex_lib.client.gui.style.grid.*;
-import me.Azz_9.flex_lib.client.gui.style.properties.*;
+import me.azz_9.flex_lib.client.component.button.FlexCycleButton;
+import me.azz_9.flex_lib.client.component.button.FlexIconButton;
+import me.azz_9.flex_lib.client.component.Div;
+import me.azz_9.flex_lib.client.component.FlexText;
+import me.azz_9.flex_lib.client.component.image.LoadingSpinner;
+import me.azz_9.flex_lib.client.component.input.TextInput;
+import me.azz_9.flex_lib.client.event.input.InputEvent;
+import me.azz_9.flex_lib.client.event.mouse.MouseDownEvent;
+import me.azz_9.flex_lib.client.style.*;
+import me.azz_9.flex_lib.client.style.grid.*;
+import me.azz_9.flex_lib.client.style.length.*;
+import me.azz_9.flex_lib.client.style.property.*;
+import me.azz_9.flex_lib.config.ConfigEntry;
 import me.Azz_9.screenshot_overhaul.client.Colors;
 import me.Azz_9.screenshot_overhaul.client.CommonSprites;
 import me.Azz_9.screenshot_overhaul.client.config.ConfigFlexLib;
-import me.Azz_9.flex_lib.config.ConfigEntry;
 import me.Azz_9.screenshot_overhaul.client.screenshot.ScreenshotList;
 import me.Azz_9.screenshot_overhaul.client.screenshot.ScreenshotManager;
 
@@ -61,7 +62,7 @@ public abstract class ScrollableGallery<T extends AbstractGalleryEntryWidget> ex
 			final @NotNull String emptyMessageKey
 	) {
 		this.aspectRatio = aspectRatio;
-		this.currentSortMode = sortConfig.getValue();
+		this.currentSortMode = sortConfig.value();
 
 		declaredStyle()
 				.set(StyleProperties.MIN_HEIGHT, Length.zero())
@@ -78,9 +79,9 @@ public abstract class ScrollableGallery<T extends AbstractGalleryEntryWidget> ex
 				.set(StyleProperties.MARGIN, Sides.of(Length.zero(), Length.px(PADDING), Length.px(PADDING), Length.zero()));
 
 		searchBar = new TextInput();
-		searchBar.narrationLabel("screenshot_overhaul.gallery_widget.search_bar");
+		searchBar.setNarrationLabel("screenshot_overhaul.gallery_widget.search_bar");
 		searchBar.setHint("screenshot_overhaul.gallery_widget.search_bar.placeholder");
-		searchBar.events().addEventListener(InputEvent.class, _ -> searchAndFilter(getSearchBar().getValue(), getFilterButton().getValue()));
+		searchBar.events().addEventListener(InputEvent.class, _ -> searchAndFilter(getSearchBar().value(), getFilterButton().value()));
 		searchBar.declaredStyle()
 				.set(StyleProperties.WIDTH, Length.px(150))
 				.set(StyleProperties.HEIGHT, Length.px(20))
@@ -89,7 +90,7 @@ public abstract class ScrollableGallery<T extends AbstractGalleryEntryWidget> ex
 		filterButton = FlexCycleButton.ofEnum(
 				"screenshot_overhaul.gallery_widget.filter",
 				FilterMode.ALL,
-				filterMode -> searchAndFilter(getSearchBar().getValue(), filterMode)
+				filterMode -> searchAndFilter(getSearchBar().value(), filterMode)
 		);
 		filterButton.declaredStyle()
 				.set(StyleProperties.WIDTH, Length.px(100))
@@ -97,7 +98,7 @@ public abstract class ScrollableGallery<T extends AbstractGalleryEntryWidget> ex
 
 		sortButton = FlexCycleButton.ofEnum(
 				"screenshot_overhaul.gallery_widget.sort_by",
-				sortConfig.getValue(),
+				sortConfig.value(),
 				sortMode -> {
 					sortConfig.setValue(sortMode);
 					sortEntries(sortMode);
@@ -108,7 +109,7 @@ public abstract class ScrollableGallery<T extends AbstractGalleryEntryWidget> ex
 				.set(StyleProperties.HEIGHT, Length.px(20));
 
 		openFolderButton = FlexIconButton.basic20x20(CommonSprites.FOLDER_SPRITE);
-		openFolderButton.tooltip("screenshot_overhaul.gallery_widget.open_screenshot_folder");
+		openFolderButton.setTooltip("screenshot_overhaul.gallery_widget.open_screenshot_folder");
 		openFolderButton.events().addEventListener(MouseDownEvent.class, _ ->
 				Util.getPlatform().openPath(ConfigFlexLib.getAbsoluteScreenshotsDir()));
 		openFolderButton.declaredStyle()

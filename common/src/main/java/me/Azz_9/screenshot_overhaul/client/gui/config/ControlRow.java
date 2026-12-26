@@ -7,12 +7,12 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
 
-import me.Azz_9.flex_lib.client.gui.components.Div;
-import me.Azz_9.flex_lib.client.gui.components.FlexElement;
-import me.Azz_9.flex_lib.client.gui.style.Length;
-import me.Azz_9.flex_lib.client.gui.style.StyleProperties;
-import me.Azz_9.flex_lib.client.gui.style.properties.AlignItems;
-import me.Azz_9.flex_lib.client.gui.style.properties.Display;
+import me.azz_9.flex_lib.client.component.Div;
+import me.azz_9.flex_lib.client.component.FlexElement;
+import me.azz_9.flex_lib.client.style.length.Length;
+import me.azz_9.flex_lib.client.style.property.AlignItems;
+import me.azz_9.flex_lib.client.style.property.Display;
+import me.azz_9.flex_lib.client.style.StyleProperties;
 
 /**
  * The element of a control made of several parts (a field and a button, two fields and presets, ...).

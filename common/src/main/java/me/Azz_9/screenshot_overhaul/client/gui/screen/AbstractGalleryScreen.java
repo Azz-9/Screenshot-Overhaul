@@ -14,9 +14,9 @@ import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Set;
 
-import me.Azz_9.flex_lib.client.config.ConfigSession;
-import me.Azz_9.flex_lib.client.config.TrackableChanges;
-import me.Azz_9.flex_lib.client.config.gui.SavableScreen;
+import me.azz_9.flex_lib.client.config.ConfigSession;
+import me.azz_9.flex_lib.client.config.gui.SavableScreen;
+import me.azz_9.flex_lib.client.config.TrackableChanges;
 
 /**
  * A {@link SavableScreen} whose edited items are the entries of a gallery.

@@ -40,10 +40,10 @@ public abstract class GuiRendererMixin {
 	private void wrapCubeMapRender(CubeMap instance, float rotXInDegrees, float rotYInDegrees, Operation<Void> original) {
 		original.call(
 				instance,
-				(float) ConfigFlexLib.verticalAngle.getValue(),
-				ConfigFlexLib.startingHorizontalAngle.getValue() + rotYInDegrees *
-						ConfigFlexLib.rotationSpeed.getValue() *
-						(ConfigFlexLib.rotationDirection.getValue() == TO_RIGHT ? -0.1f : 0.1f)
+				(float) ConfigFlexLib.verticalAngle.value(),
+				ConfigFlexLib.startingHorizontalAngle.value() + rotYInDegrees *
+						ConfigFlexLib.rotationSpeed.value() *
+						(ConfigFlexLib.rotationDirection.value() == TO_RIGHT ? -0.1f : 0.1f)
 		);
 	}
 }

@@ -6,12 +6,12 @@ import org.jspecify.annotations.Nullable;
 
 import java.nio.file.Path;
 
-import me.Azz_9.flex_lib.client.config.TrackableChanges;
-import me.Azz_9.flex_lib.client.gui.components.Div;
-import me.Azz_9.flex_lib.client.gui.style.StyleProperties;
-import me.Azz_9.flex_lib.client.gui.style.properties.Display;
-import me.Azz_9.flex_lib.client.gui.style.properties.FlexDirection;
-import me.Azz_9.flex_lib.client.gui.style.properties.Position;
+import me.azz_9.flex_lib.client.component.Div;
+import me.azz_9.flex_lib.client.config.TrackableChanges;
+import me.azz_9.flex_lib.client.style.property.Display;
+import me.azz_9.flex_lib.client.style.property.FlexDirection;
+import me.azz_9.flex_lib.client.style.property.Position;
+import me.azz_9.flex_lib.client.style.StyleProperties;
 import me.Azz_9.screenshot_overhaul.utils.PathUtils;
 
 public abstract class AbstractGalleryEntryWidget extends Div implements TrackableChanges {

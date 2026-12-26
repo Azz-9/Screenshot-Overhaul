@@ -9,13 +9,11 @@ import java.util.*;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.Consumer;
 
-import me.Azz_9.flex_lib.FlexLibCommon;
-import me.Azz_9.flex_lib.client.cache.LRUFlexTextureCache;
-import me.Azz_9.flex_lib.client.gui.components.button.FlexIconButton;
-import me.Azz_9.flex_lib.client.gui.events.mouse.mouseButton.MouseDownEvent;
-import me.Azz_9.flex_lib.client.gui.screens.FlexScreen;
-import me.Azz_9.flex_lib.client.gui.style.Length;
-import me.Azz_9.screenshot_overhaul.ScreenshotLogger;
+import me.azz_9.flex_lib.client.component.button.FlexIconButton;
+import me.azz_9.flex_lib.client.event.mouse.MouseDownEvent;
+import me.azz_9.flex_lib.client.screen.FlexScreen;
+import me.azz_9.flex_lib.client.style.length.Length;
+import me.azz_9.flex_lib.client.texture.LRUFlexTextureCache;
 import me.Azz_9.screenshot_overhaul.client.CommonSprites;
 import me.Azz_9.screenshot_overhaul.client.config.ConfigFlexLib;
 import me.Azz_9.screenshot_overhaul.client.gui.components.gallery.ScrollableGallery;
@@ -23,6 +21,7 @@ import me.Azz_9.screenshot_overhaul.client.gui.components.screenshotGallery.cont
 import me.Azz_9.screenshot_overhaul.client.gui.components.screenshotGallery.content.ScreenshotThumbnailWidget;
 import me.Azz_9.screenshot_overhaul.client.screenshot.Screenshot;
 import me.Azz_9.screenshot_overhaul.client.screenshot.ScreenshotList;
+import me.Azz_9.screenshot_overhaul.ScreenshotLogger;
 
 public class ScreenshotGalleryWidget extends ScrollableGallery<ScreenshotEntryWidget> {
 
@@ -47,14 +46,14 @@ public class ScreenshotGalleryWidget extends ScrollableGallery<ScreenshotEntryWi
 		this.onDeleteRequested = onDeleteRequested;
 
 		FlexIconButton settingsButton = FlexIconButton.basic20x20(CommonSprites.SETTINGS_SPRITE);
-		settingsButton.tooltip("screenshot_overhaul.settings");
+		settingsButton.setTooltip("screenshot_overhaul.settings");
 		settingsButton.events().addEventListener(MouseDownEvent.class, _ ->
 				MINECRAFT.gui.setScreen(ConfigFlexLib.screen(MINECRAFT.gui.screen())));
 		getTopBar().add(settingsButton);
 
 		ScreenshotList.whenScreenshotsLoaded((screenshots -> {
 			// make sure the player didn't leave the screen before building entries
-			if (FlexLibCommon.isInFlexScreenClass(screenClass)) {
+			if (FlexScreen.isInFlexScreenClass(screenClass)) {
 				rebuild(screenshots);
 			}
 		}));
@@ -88,8 +87,8 @@ public class ScreenshotGalleryWidget extends ScrollableGallery<ScreenshotEntryWi
 	private void rebuild(final @NotNull List<Screenshot> screenshots) {
 		batchUpdate(() -> {
 			buildEntries(screenshots);
-			searchAndFilter(getSearchBar().getValue(), getFilterButton().getValue());
-			sortEntries(getSortButton().getValue());
+			searchAndFilter(getSearchBar().value(), getFilterButton().value());
+			sortEntries(getSortButton().value());
 		});
 		if (onEntriesChanged != null) onEntriesChanged.accept(getEntries());
 	}
@@ -154,8 +153,8 @@ public class ScreenshotGalleryWidget extends ScrollableGallery<ScreenshotEntryWi
 
 		batchUpdate(() -> {
 			addEntry(entry);
-			searchAndFilter(getSearchBar().getValue(), getFilterButton().getValue());
-			sortEntries(getSortButton().getValue());
+			searchAndFilter(getSearchBar().value(), getFilterButton().value());
+			sortEntries(getSortButton().value());
 		});
 		if (onEntriesChanged != null) onEntriesChanged.accept(getEntries());
 	}

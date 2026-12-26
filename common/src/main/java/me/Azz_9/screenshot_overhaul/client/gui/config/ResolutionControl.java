@@ -6,15 +6,15 @@ import org.jetbrains.annotations.Nullable;
 import java.util.function.IntFunction;
 import java.util.function.ToIntFunction;
 
-import me.Azz_9.flex_lib.client.config.gui.AbstractOptionControl;
-import me.Azz_9.flex_lib.client.config.gui.Clicks;
-import me.Azz_9.flex_lib.client.gui.components.Div;
-import me.Azz_9.flex_lib.client.gui.components.button.FlexButton;
-import me.Azz_9.flex_lib.client.gui.components.inputs.TextInput;
-import me.Azz_9.flex_lib.client.gui.events.focus.BlurEvent;
-import me.Azz_9.flex_lib.client.gui.events.input.InputEvent;
-import me.Azz_9.flex_lib.client.gui.style.Length;
-import me.Azz_9.flex_lib.client.gui.style.StyleProperties;
+import me.azz_9.flex_lib.client.component.button.FlexButton;
+import me.azz_9.flex_lib.client.component.Div;
+import me.azz_9.flex_lib.client.component.input.TextInput;
+import me.azz_9.flex_lib.client.config.gui.AbstractOptionControl;
+import me.azz_9.flex_lib.client.config.gui.Clicks;
+import me.azz_9.flex_lib.client.event.focus.BlurEvent;
+import me.azz_9.flex_lib.client.event.input.InputEvent;
+import me.azz_9.flex_lib.client.style.length.Length;
+import me.azz_9.flex_lib.client.style.StyleProperties;
 import me.Azz_9.screenshot_overhaul.client.config.ConfigFlexLib.Resolution2D;
 
 /**
@@ -58,22 +58,22 @@ public final class ResolutionControl extends AbstractOptionControl<Resolution2D>
 		row.add(times);
 		row.addPart(heightInput);
 
-		bindDimension(widthInput, Resolution2D::width, width -> new Resolution2D(width, option.getWorkingValue().height()));
-		bindDimension(heightInput, Resolution2D::height, height -> new Resolution2D(option.getWorkingValue().width(), height));
+		bindDimension(widthInput, Resolution2D::width, width -> new Resolution2D(width, option.workingValue().height()));
+		bindDimension(heightInput, Resolution2D::height, height -> new Resolution2D(option.workingValue().width(), height));
 
 		// only the side that is out of range is red, not both fields
 		row.onInvalidChanged(invalid -> {
-			Resolution2D current = option.getWorkingValue();
+			Resolution2D current = option.workingValue();
 			widthInput.setInvalid(invalid && !ResolutionOption.isInRange(current.width()));
 			heightInput.setInvalid(invalid && !ResolutionOption.isInRange(current.height()));
 		});
 
-		showValue(option.getWorkingValue());
+		showValue(option.workingValue());
 	}
 
 	private static @NotNull TextInput dimensionInput(final @NotNull String labelKey) {
 		TextInput input = new TextInput();
-		input.narrationLabel(labelKey);
+		input.setNarrationLabel(labelKey);
 		input.setMaxLength(DIMENSION_MAX_LENGTH);
 		input.setValidator(text -> text.matches("\\d*"));
 		input.declaredStyle()
@@ -89,11 +89,11 @@ public final class ResolutionControl extends AbstractOptionControl<Resolution2D>
 			final @NotNull IntFunction<Resolution2D> withSide
 	) {
 		input.events().addEventListener(InputEvent.class, _ -> {
-			Integer number = parse(input.getValue());
+			Integer number = parse(input.value());
 			// empty: the option keeps its last number until the field holds one
 			if (number != null) userInput(withSide.apply(number));
 		});
-		input.events().addEventListener(BlurEvent.class, _ -> input.setValue(Integer.toString(side.applyAsInt(option.getWorkingValue()))));
+		input.events().addEventListener(BlurEvent.class, _ -> input.setValue(Integer.toString(side.applyAsInt(option.workingValue()))));
 	}
 
 	private static @Nullable Integer parse(final @NotNull String text) {

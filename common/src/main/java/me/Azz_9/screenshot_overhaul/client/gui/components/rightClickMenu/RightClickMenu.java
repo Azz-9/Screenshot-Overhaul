@@ -9,15 +9,15 @@ import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
 
-import me.Azz_9.flex_lib.client.gui.components.Div;
-import me.Azz_9.flex_lib.client.gui.components.FlexClickableDiv;
-import me.Azz_9.flex_lib.client.gui.components.FlexNode;
-import me.Azz_9.flex_lib.client.gui.events.mouse.mouseButton.MouseDownEvent;
-import me.Azz_9.flex_lib.client.gui.style.Length;
-import me.Azz_9.flex_lib.client.gui.style.PseudoState;
-import me.Azz_9.flex_lib.client.gui.style.Sides;
-import me.Azz_9.flex_lib.client.gui.style.StyleProperties;
-import me.Azz_9.flex_lib.client.gui.style.properties.*;
+import me.azz_9.flex_lib.client.component.Div;
+import me.azz_9.flex_lib.client.component.FlexClickableDiv;
+import me.azz_9.flex_lib.client.component.FlexNode;
+import me.azz_9.flex_lib.client.event.mouse.MouseDownEvent;
+import me.azz_9.flex_lib.client.style.length.Length;
+import me.azz_9.flex_lib.client.style.property.*;
+import me.azz_9.flex_lib.client.style.PseudoState;
+import me.azz_9.flex_lib.client.style.Sides;
+import me.azz_9.flex_lib.client.style.StyleProperties;
 import me.Azz_9.screenshot_overhaul.client.Colors;
 
 /**

@@ -2,7 +2,7 @@ package me.Azz_9.screenshot_overhaul.client.gui.components.gallery;
 
 import org.jetbrains.annotations.NotNull;
 
-import me.Azz_9.flex_lib.client.ITranslatable;
+import me.azz_9.flex_lib.client.ITranslatable;
 
 public enum FilterMode implements ITranslatable {
 	ALL("screenshot_overhaul.gallery_widget.filter.all"),

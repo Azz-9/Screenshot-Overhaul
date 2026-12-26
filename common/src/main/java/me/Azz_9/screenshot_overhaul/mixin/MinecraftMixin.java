@@ -21,12 +21,12 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import java.io.File;
 
-import me.Azz_9.screenshot_overhaul.CommonClass;
 import me.Azz_9.screenshot_overhaul.client.config.ConfigFlexLib;
 import me.Azz_9.screenshot_overhaul.client.panorama.PanoramaCaptureContext;
 import me.Azz_9.screenshot_overhaul.client.panorama.PanoramaFaceContext;
 import me.Azz_9.screenshot_overhaul.client.panorama.ScreenshotContext;
 import me.Azz_9.screenshot_overhaul.client.screenshot.ScreenshotFileNameParser;
+import me.Azz_9.screenshot_overhaul.CommonClass;
 
 @Mixin(Minecraft.class)
 public abstract class MinecraftMixin {
@@ -48,7 +48,7 @@ public abstract class MinecraftMixin {
 	@Expression("4096")
 	@ModifyExpressionValue(method = "grabPanoramixScreenshot", at = @At("MIXINEXTRAS:EXPRESSION"))
 	private int changeResolution(int height, @Local(name = "downscaleFactor") int downscaleFactor) {
-		return ConfigFlexLib.panoramaResolution.getValue() * downscaleFactor;
+		return ConfigFlexLib.panoramaResolution.value() * downscaleFactor;
 	}
 
 	@Inject(method = "grabPanoramixScreenshot", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/Camera;enablePanoramicMode()V"))
@@ -89,7 +89,7 @@ public abstract class MinecraftMixin {
 
 	@Unique
 	private static @NonNull File screenshot_overhaul$getPanoramaFolder(final @NonNull File folder) {
-		String pattern = ConfigFlexLib.panoramaFolderName.getValue();
+		String pattern = ConfigFlexLib.panoramaFolderName.value();
 		return ScreenshotFileNameParser.resolveDirectory(folder.toPath(), pattern).toFile();
 	}
 }

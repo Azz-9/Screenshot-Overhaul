@@ -8,8 +8,8 @@ import org.jetbrains.annotations.Nullable;
 import java.nio.file.Path;
 import java.util.Objects;
 
-import me.Azz_9.flex_lib.client.config.ConfigOption;
-import me.Azz_9.flex_lib.config.ConfigEntry;
+import me.azz_9.flex_lib.client.config.ConfigOption;
+import me.azz_9.flex_lib.config.ConfigEntry;
 
 /**
  * A {@link Path} picked with the file chooser of the system.

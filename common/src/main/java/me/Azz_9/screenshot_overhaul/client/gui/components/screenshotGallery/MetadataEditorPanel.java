@@ -13,16 +13,17 @@ import java.util.Arrays;
 import java.util.Objects;
 import java.util.function.*;
 
-import me.Azz_9.flex_lib.client.gui.FlexColors;
-import me.Azz_9.flex_lib.client.gui.components.Div;
-import me.Azz_9.flex_lib.client.gui.components.button.FlexButton;
-import me.Azz_9.flex_lib.client.gui.components.button.FlexIconButton;
-import me.Azz_9.flex_lib.client.gui.components.inputs.TextInput;
-import me.Azz_9.flex_lib.client.gui.events.mouse.mouseButton.MouseDownEvent;
-import me.Azz_9.flex_lib.client.gui.events.input.InputEvent;
-import me.Azz_9.flex_lib.client.gui.renderer.Ease;
-import me.Azz_9.flex_lib.client.gui.style.*;
-import me.Azz_9.flex_lib.client.gui.style.properties.*;
+import me.azz_9.flex_lib.client.animation.Ease;
+import me.azz_9.flex_lib.client.component.button.FlexButton;
+import me.azz_9.flex_lib.client.component.button.FlexIconButton;
+import me.azz_9.flex_lib.client.component.Div;
+import me.azz_9.flex_lib.client.component.input.TextInput;
+import me.azz_9.flex_lib.client.event.input.InputEvent;
+import me.azz_9.flex_lib.client.event.mouse.MouseDownEvent;
+import me.azz_9.flex_lib.client.FlexColors;
+import me.azz_9.flex_lib.client.style.*;
+import me.azz_9.flex_lib.client.style.length.*;
+import me.azz_9.flex_lib.client.style.property.*;
 import me.Azz_9.screenshot_overhaul.client.Colors;
 import me.Azz_9.screenshot_overhaul.client.CommonSprites;
 import me.Azz_9.screenshot_overhaul.client.metadata.Metadata;
@@ -91,7 +92,7 @@ public class MetadataEditorPanel extends Div {
 				.set(StyleProperties.FLEX_GROW, 1f);
 
 		FlexIconButton closeButton = FlexIconButton.basic20x20(CommonSprites.CLOSE_SPRITE);
-		closeButton.tooltip("screenshot_overhaul.close");
+		closeButton.setTooltip("screenshot_overhaul.close");
 		closeButton.events().addEventListener(MouseDownEvent.class, _ -> {
 			setOpen(false);
 			onClosed.run();
@@ -255,7 +256,7 @@ public class MetadataEditorPanel extends Div {
 	private static @NotNull FlexButton createSquareButton(final @NotNull String literal, final @NotNull String tooltipKey, final @NotNull Runnable onPress) {
 		FlexButton button = new FlexButton();
 		button.addTextLiteral(literal);
-		button.tooltip(tooltipKey);
+		button.setTooltip(tooltipKey);
 		button.events().addEventListener(MouseDownEvent.class, _ -> onPress.run());
 		button.declaredStyle()
 				.set(StyleProperties.WIDTH, Length.px(BUTTON_SIZE))
@@ -266,7 +267,7 @@ public class MetadataEditorPanel extends Div {
 
 	private static @NotNull FlexIconButton createResetButton(final @NotNull Runnable onPress) {
 		FlexIconButton button = FlexIconButton.basic20x20(CommonSprites.RESET_SPRITE);
-		button.tooltip("screenshot_overhaul.reset");
+		button.setTooltip("screenshot_overhaul.reset");
 		button.events().addEventListener(MouseDownEvent.class, _ -> onPress.run());
 		button.declaredStyle()
 				.set(StyleProperties.FLEX_SHRINK, 0f);
@@ -310,7 +311,7 @@ public class MetadataEditorPanel extends Div {
 
 			input = createInput(initialValue == null ? "" : initialValue.toString());
 			input.setHint("screenshot_overhaul.empty");
-			input.events().addEventListener(InputEvent.class, _ -> onTextChanged(input.getValue()));
+			input.events().addEventListener(InputEvent.class, _ -> onTextChanged(input.value()));
 			input.declaredStyle().on(PseudoState.INVALID)
 					.set(StyleProperties.MINECRAFT_COLOR, FlexColors.MINECRAFT_RED);
 
@@ -368,7 +369,7 @@ public class MetadataEditorPanel extends Div {
 
 		private void updateTooltip() {
 			// tooltips only take a key: a formatted date goes through as its own translation fallback
-			input.tooltip(tooltip != null && current != null ? tooltip.apply(current) : null);
+			input.setTooltip(tooltip != null && current != null ? tooltip.apply(current) : null);
 		}
 	}
 
@@ -395,7 +396,7 @@ public class MetadataEditorPanel extends Div {
 				apply(initialValue, setter, initialValue);
 			});
 			input.events().addEventListener(InputEvent.class, _ -> {
-				String text = input.getValue();
+				String text = input.value();
 				apply(text.isEmpty() ? null : text.trim(), setter, initialValue);
 			});
 

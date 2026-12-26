@@ -20,22 +20,22 @@ import java.nio.file.Path;
 import java.util.Optional;
 import java.util.UUID;
 
-import me.Azz_9.flex_lib.client.ITranslatable;
-import me.Azz_9.flex_lib.client.config.gui.ConfigScreen;
-import me.Azz_9.flex_lib.client.config.options.BooleanOption;
-import me.Azz_9.flex_lib.client.config.options.EnumOption;
-import me.Azz_9.flex_lib.client.config.options.IntFieldOption;
-import me.Azz_9.flex_lib.client.config.options.IntSliderOption;
-import me.Azz_9.flex_lib.client.config.options.StringOption;
-import me.Azz_9.flex_lib.config.ConfigEntry;
-import me.Azz_9.flex_lib.config.ModConfig;
-import me.Azz_9.screenshot_overhaul.Constants;
-import me.Azz_9.screenshot_overhaul.ScreenshotLogger;
+import me.azz_9.flex_lib.client.config.gui.ConfigScreen;
+import me.azz_9.flex_lib.client.config.options.BooleanOption;
+import me.azz_9.flex_lib.client.config.options.EnumOption;
+import me.azz_9.flex_lib.client.config.options.IntFieldOption;
+import me.azz_9.flex_lib.client.config.options.IntSliderOption;
+import me.azz_9.flex_lib.client.config.options.StringOption;
+import me.azz_9.flex_lib.client.ITranslatable;
+import me.azz_9.flex_lib.config.ConfigEntry;
+import me.azz_9.flex_lib.config.ModConfig;
 import me.Azz_9.screenshot_overhaul.client.gui.components.gallery.SortMode;
 import me.Azz_9.screenshot_overhaul.client.gui.config.PathOption;
 import me.Azz_9.screenshot_overhaul.client.gui.config.ResolutionOption;
 import me.Azz_9.screenshot_overhaul.client.screenshot.ScreenshotFileNameParser;
 import me.Azz_9.screenshot_overhaul.compat.CompatManager;
+import me.Azz_9.screenshot_overhaul.Constants;
+import me.Azz_9.screenshot_overhaul.ScreenshotLogger;
 import me.Azz_9.screenshot_overhaul.utils.PathUtils;
 
 /**
@@ -78,11 +78,11 @@ public class ConfigFlexLib {
 			.migrate(ConfigFormatMigrator::fromCamelCaseToSnakeCase);
 
 	// General
-	public static final ConfigEntry<Boolean> enableWholeMod = CONFIG.bool("enable_whole_mod", true);
-	public static final ConfigEntry<ScreenButtonStyle> titleScreenButtonStyle = CONFIG.enumeration("title_screen_button_style", ScreenButtonStyle.ICON);
-	public static final ConfigEntry<ScreenButtonStyle> pauseScreenButtonStyle = CONFIG.enumeration("pause_screen_button_style", ScreenButtonStyle.ICON);
-	public static final ConfigEntry<Boolean> showScreenshotsOnXaerosWorldMap = CONFIG.bool("show_screenshots_on_xaeros_world_map", true);
-	public static final ConfigEntry<Boolean> showScreenshotsOnJourneyMap = CONFIG.bool("show_screenshots_on_journey_map", true);
+	public static final ConfigEntry<Boolean> enableWholeMod = CONFIG.boolEntry("enable_whole_mod", true);
+	public static final ConfigEntry<ScreenButtonStyle> titleScreenButtonStyle = CONFIG.enumEntry("title_screen_button_style", ScreenButtonStyle.ICON);
+	public static final ConfigEntry<ScreenButtonStyle> pauseScreenButtonStyle = CONFIG.enumEntry("pause_screen_button_style", ScreenButtonStyle.ICON);
+	public static final ConfigEntry<Boolean> showScreenshotsOnXaerosWorldMap = CONFIG.boolEntry("show_screenshots_on_xaeros_world_map", true);
+	public static final ConfigEntry<Boolean> showScreenshotsOnJourneyMap = CONFIG.boolEntry("show_screenshots_on_journey_map", true);
 
 	// Screenshot
 	/** Relative to the game directory when it can be, see {@link PathUtils#toStoredPath}. */
@@ -92,22 +92,22 @@ public class ConfigFlexLib {
 	public static final ConfigEntry<String> screenshotsFileName = CONFIG.builder("screenshots_file_name", Codec.STRING, "<datetime>")
 			.sanitizer(pattern -> ScreenshotFileNameParser.validate(pattern) ? pattern : "<datetime>")
 			.build();
-	public static final ConfigEntry<Boolean> useCustomResolution = CONFIG.bool("use_custom_resolution", false);
+	public static final ConfigEntry<Boolean> useCustomResolution = CONFIG.boolEntry("use_custom_resolution", false);
 	public static final ConfigEntry<Resolution2D> screenshotResolution = CONFIG.builder("screenshot_resolution", Resolution2D.CODEC, Resolution2D.QHD())
 			.label("screenshot_overhaul.config.resolution")
 			.sanitizer(Resolution2D::clamped)
 			.build();
-	public static final ConfigEntry<Boolean> showChatMessage = CONFIG.bool("show_chat_message", true);
-	public static final ConfigEntry<Boolean> showPreview = CONFIG.bool("show_preview", true);
-	public static final ConfigEntry<PreviewPlacement> previewPlacement = CONFIG.enumeration("preview_placement", PreviewPlacement.BOTTOM_RIGHT);
-	public static final ConfigEntry<Boolean> screenshotSound = CONFIG.bool("screenshot_sound", false);
-	public static final ConfigEntry<Boolean> screenshotFlash = CONFIG.bool("screenshot_flash", false);
-	public static final ConfigEntry<Boolean> hideChatOnScreenshot = CONFIG.bool("hide_chat_on_screenshot", false);
-	public static final ConfigEntry<Boolean> hideHudOnScreenshot = CONFIG.bool("hide_hud_on_screenshot", false);
-	public static final ConfigEntry<Boolean> hideHandOnScreenshot = CONFIG.bool("hide_hand_on_screenshot", false);
-	public static final ConfigEntry<Boolean> grabScreenshotOnAdvancement = CONFIG.bool("grab_screenshot_on_advancement", false);
-	public static final ConfigEntry<Integer> advancementScreenshotDelay = CONFIG.integer("advancement_screenshot_delay", 20, 0, 100);
-	public static final ConfigEntry<Boolean> useAdvancementFileName = CONFIG.bool("use_advancement_file_name", false);
+	public static final ConfigEntry<Boolean> showChatMessage = CONFIG.boolEntry("show_chat_message", true);
+	public static final ConfigEntry<Boolean> showPreview = CONFIG.boolEntry("show_preview", true);
+	public static final ConfigEntry<PreviewPlacement> previewPlacement = CONFIG.enumEntry("preview_placement", PreviewPlacement.BOTTOM_RIGHT);
+	public static final ConfigEntry<Boolean> screenshotSound = CONFIG.boolEntry("screenshot_sound", false);
+	public static final ConfigEntry<Boolean> screenshotFlash = CONFIG.boolEntry("screenshot_flash", false);
+	public static final ConfigEntry<Boolean> hideChatOnScreenshot = CONFIG.boolEntry("hide_chat_on_screenshot", false);
+	public static final ConfigEntry<Boolean> hideHudOnScreenshot = CONFIG.boolEntry("hide_hud_on_screenshot", false);
+	public static final ConfigEntry<Boolean> hideHandOnScreenshot = CONFIG.boolEntry("hide_hand_on_screenshot", false);
+	public static final ConfigEntry<Boolean> grabScreenshotOnAdvancement = CONFIG.boolEntry("grab_screenshot_on_advancement", false);
+	public static final ConfigEntry<Integer> advancementScreenshotDelay = CONFIG.intEntry("advancement_screenshot_delay", 20, 0, 100);
+	public static final ConfigEntry<Boolean> useAdvancementFileName = CONFIG.boolEntry("use_advancement_file_name", false);
 	public static final ConfigEntry<String> advancementFileName = CONFIG.builder("advancement_file_name", Codec.STRING, "<datetime>")
 			.sanitizer(pattern -> ScreenshotFileNameParser.validate(pattern) ? pattern : "<datetime>")
 			.build();
@@ -116,16 +116,16 @@ public class ConfigFlexLib {
 	public static final ConfigEntry<String> panoramaFolderName = CONFIG.builder("panorama_folder_name", Codec.STRING, "panorama_<datetime>")
 			.sanitizer(pattern -> ScreenshotFileNameParser.validate(pattern) ? pattern : "panorama_<datetime>")
 			.build();
-	public static final ConfigEntry<Integer> panoramaResolution = CONFIG.integer("panorama_resolution", 1024, 256, 4096);
+	public static final ConfigEntry<Integer> panoramaResolution = CONFIG.intEntry("panorama_resolution", 1024, 256, 4096);
 	// TODO peut être faire en sorte que cette option soit juste un raccourci pour minecraft.gameRenderer.getGameRenderState().optionsRenderState.panoramaSpeed qui est déjà une option de base du jeu
-	public static final ConfigEntry<Integer> rotationSpeed = CONFIG.integer("rotation_speed", 10, 0, 100);
-	public static final ConfigEntry<RotationDirection> rotationDirection = CONFIG.enumeration("rotation_direction", RotationDirection.TO_LEFT);
-	public static final ConfigEntry<Integer> verticalAngle = CONFIG.integer("vertical_angle", 10, -180, 180);
-	public static final ConfigEntry<Integer> startingHorizontalAngle = CONFIG.integer("starting_horizontal_angle", 0, 0, 360);
+	public static final ConfigEntry<Integer> rotationSpeed = CONFIG.intEntry("rotation_speed", 10, 0, 100);
+	public static final ConfigEntry<RotationDirection> rotationDirection = CONFIG.enumEntry("rotation_direction", RotationDirection.TO_LEFT);
+	public static final ConfigEntry<Integer> verticalAngle = CONFIG.intEntry("vertical_angle", 10, -180, 180);
+	public static final ConfigEntry<Integer> startingHorizontalAngle = CONFIG.intEntry("starting_horizontal_angle", 0, 0, 360);
 
 	// Not in the screen: what the galleries remember
-	public static final ConfigEntry<SortMode> screenshotSortOrder = CONFIG.enumeration("screenshot_sort_order", SortMode.DATE_DESC);
-	public static final ConfigEntry<SortMode> panoramaSortOrder = CONFIG.enumeration("panorama_sort_order", SortMode.DATE_DESC);
+	public static final ConfigEntry<SortMode> screenshotSortOrder = CONFIG.enumEntry("screenshot_sort_order", SortMode.DATE_DESC);
+	public static final ConfigEntry<SortMode> panoramaSortOrder = CONFIG.enumEntry("panorama_sort_order", SortMode.DATE_DESC);
 	public static final ConfigEntry<Optional<UUID>> selectedPanoramaUUID = CONFIG.entry("selected_panorama_uuid", OPTIONAL_UUID_CODEC, Optional.empty());
 
 	static {
@@ -134,12 +134,12 @@ public class ConfigFlexLib {
 
 	/** The screenshots directory as an absolute path, created if it does not exist. */
 	public static @NotNull Path getAbsoluteScreenshotsDir() {
-		Path absolute = PathUtils.toAbsolutePath(screenshotsDir.getValue());
+		Path absolute = PathUtils.toAbsolutePath(screenshotsDir.value());
 		if (!Files.exists(absolute)) {
 			try {
 				Files.createDirectories(absolute);
 			} catch (IOException e) {
-				ScreenshotLogger.error("Could not create screenshotsDir: {}, error: {}", screenshotsDir.getValue(), e.getMessage());
+				ScreenshotLogger.error("Could not create screenshotsDir: {}, error: {}", screenshotsDir.value(), e.getMessage());
 			}
 		}
 
@@ -147,7 +147,7 @@ public class ConfigFlexLib {
 	}
 
 	public static boolean allowCustomResolution() {
-		return useCustomResolution.getValue() && MINECRAFT.level != null;
+		return useCustomResolution.value() && MINECRAFT.level != null;
 	}
 
 	/** Builds the screen each time: an option keeps its working value, so one must not outlive its screen. */
@@ -212,7 +212,7 @@ public class ConfigFlexLib {
 				.build();
 		BooleanOption hideChatOnScreenshotOption = BooleanOption.builder(hideChatOnScreenshot)
 				// hiding the hud already hides the chat
-				.dependsOn(() -> !hideHudOnScreenshotOption.getWorkingValue())
+				.dependsOn(() -> !hideHudOnScreenshotOption.workingValue())
 				.dependsOn(enableWholeModOption)
 				.build();
 		BooleanOption hideHandOnScreenshotOption = BooleanOption.builder(hideHandOnScreenshot)

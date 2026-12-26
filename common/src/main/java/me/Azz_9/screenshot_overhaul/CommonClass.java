@@ -24,7 +24,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
-import me.Azz_9.flex_lib.client.config.gui.FlexConfigs;
+import me.azz_9.flex_lib.client.config.gui.FlexConfigs;
 import me.Azz_9.screenshot_overhaul.client.Colors;
 import me.Azz_9.screenshot_overhaul.client.config.ConfigFlexLib;
 import me.Azz_9.screenshot_overhaul.client.panorama.Panorama;
@@ -81,7 +81,7 @@ public class CommonClass {
 		// load screenshots
 		ScreenshotList.loadAsync();
 		ScreenshotManager.load();
-		Optional<UUID> selectedPanoramaUUID = ConfigFlexLib.selectedPanoramaUUID.getValue();
+		Optional<UUID> selectedPanoramaUUID = ConfigFlexLib.selectedPanoramaUUID.value();
 		if (selectedPanoramaUUID.isPresent()) {
 			ScreenshotList.whenPanoramasLoaded(panoramas -> {
 				Panorama selectedPanorama = null;
@@ -123,7 +123,7 @@ public class CommonClass {
 	public static boolean handleGlobalKeyPressHook(InputConstants.Key key, boolean controlDown) {
 		if (getPanoramaScreenshotKeybind() != null && getPanoramaScreenshotKeybind().matches(key)) {
 			Component text = MINECRAFT.grabPanoramixScreenshot(ConfigFlexLib.getAbsoluteScreenshotsDir().toFile());
-			if (ConfigFlexLib.showChatMessage.getValue()) {
+			if (ConfigFlexLib.showChatMessage.value()) {
 				MINECRAFT.showDebugChat(text);
 			}
 			return true;
@@ -151,7 +151,7 @@ public class CommonClass {
 
 	private static void renderScreenshotFlash(@NonNull GuiGraphicsExtractor graphics) {
 		long elapsed = System.currentTimeMillis() - lastScreenshotTime;
-		if (ConfigFlexLib.screenshotFlash.getValue() && elapsed < FLASH_DURATION) {
+		if (ConfigFlexLib.screenshotFlash.value() && elapsed < FLASH_DURATION) {
 			graphics.fill(0, 0, graphics.guiWidth(), graphics.guiHeight(), ARGB.color(1 - Ease.outCubic((float) elapsed / FLASH_DURATION), Colors.WHITE));
 		}
 	}

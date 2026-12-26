@@ -11,8 +11,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
-import me.Azz_9.flex_lib.client.config.ConfigOption;
-import me.Azz_9.flex_lib.config.ConfigEntry;
+import me.azz_9.flex_lib.client.config.ConfigOption;
+import me.azz_9.flex_lib.config.ConfigEntry;
 import me.Azz_9.screenshot_overhaul.client.config.ConfigFlexLib.Resolution2D;
 
 /**

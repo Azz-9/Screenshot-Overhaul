@@ -21,8 +21,8 @@ public class FutureScreenshotState {
 	}
 
 	public static boolean shouldRequestScreenshot() {
-		return ConfigFlexLib.hideHudOnScreenshot.getValue()
-				|| ConfigFlexLib.hideChatOnScreenshot.getValue()
-				|| ConfigFlexLib.hideHandOnScreenshot.getValue();
+		return ConfigFlexLib.hideHudOnScreenshot.value()
+				|| ConfigFlexLib.hideChatOnScreenshot.value()
+				|| ConfigFlexLib.hideHandOnScreenshot.value();
 	}
 }

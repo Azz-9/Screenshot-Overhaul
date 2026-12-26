@@ -33,8 +33,6 @@ import java.nio.channels.WritableByteChannel;
 import java.nio.file.Files;
 import java.util.function.Consumer;
 
-import me.Azz_9.screenshot_overhaul.CommonClass;
-import me.Azz_9.screenshot_overhaul.client.Sounds;
 import me.Azz_9.screenshot_overhaul.client.config.ConfigFlexLib;
 import me.Azz_9.screenshot_overhaul.client.metadata.MetadataUtils;
 import me.Azz_9.screenshot_overhaul.client.panorama.PanoramaFaceContext;
@@ -43,6 +41,8 @@ import me.Azz_9.screenshot_overhaul.client.preview.ScreenshotPreview;
 import me.Azz_9.screenshot_overhaul.client.screenshot.FutureScreenshotState;
 import me.Azz_9.screenshot_overhaul.client.screenshot.ScreenshotFileNameParser;
 import me.Azz_9.screenshot_overhaul.client.screenshot.ScreenshotManager;
+import me.Azz_9.screenshot_overhaul.client.Sounds;
+import me.Azz_9.screenshot_overhaul.CommonClass;
 
 @Mixin(Screenshot.class)
 public abstract class ScreenshotMixin {
@@ -55,9 +55,9 @@ public abstract class ScreenshotMixin {
 		}
 
 		if (FutureScreenshotState.shouldRequestScreenshot()) {
-			FutureScreenshotState.suppressHud = ConfigFlexLib.hideHudOnScreenshot.getValue();
-			FutureScreenshotState.suppressChat = !ConfigFlexLib.hideHudOnScreenshot.getValue() && ConfigFlexLib.hideChatOnScreenshot.getValue();
-			FutureScreenshotState.suppressHand = ConfigFlexLib.hideHandOnScreenshot.getValue();
+			FutureScreenshotState.suppressHud = ConfigFlexLib.hideHudOnScreenshot.value();
+			FutureScreenshotState.suppressChat = !ConfigFlexLib.hideHudOnScreenshot.value() && ConfigFlexLib.hideChatOnScreenshot.value();
+			FutureScreenshotState.suppressHand = ConfigFlexLib.hideHandOnScreenshot.value();
 			FutureScreenshotState.captureRequested = true;
 			String advancement = ScreenshotContext.ADVANCEMENT.get();
 			FutureScreenshotState.pendingCapture = () -> ScreenshotContext.runWithAdvancement(advancement,
@@ -93,7 +93,7 @@ public abstract class ScreenshotMixin {
 	private static void wrapTakeScreenshot(RenderTarget target, int downscaleFactor, Consumer<NativeImage> callback, Operation<Void> original) {
 		PanoramaFaceContext faceCtx = ScreenshotContext.PANORAMA_FACE.get();
 
-		if (ConfigFlexLib.screenshotSound.getValue() && (faceCtx == null || faceCtx.faceIndex() == 0)) {
+		if (ConfigFlexLib.screenshotSound.value() && (faceCtx == null || faceCtx.faceIndex() == 0)) {
 			// play shutter sound
 			MINECRAFT.getSoundManager().play(SimpleSoundInstance.forUI(Sounds.SHUTTER, 1, 1));
 		}
@@ -106,7 +106,7 @@ public abstract class ScreenshotMixin {
 			int originalHeight = window.getHeight();
 
 			if (ConfigFlexLib.allowCustomResolution()) {
-				ConfigFlexLib.Resolution2D resolution = ConfigFlexLib.screenshotResolution.getValue();
+				ConfigFlexLib.Resolution2D resolution = ConfigFlexLib.screenshotResolution.value();
 				window.setWidth(resolution.width());
 				window.setHeight(resolution.height());
 				target.resize(resolution.width(), resolution.height());
@@ -196,7 +196,7 @@ public abstract class ScreenshotMixin {
 		Files.write(file.toPath(), pngWithMeta);
 
 		// preview
-		if (ConfigFlexLib.showPreview.getValue()) {
+		if (ConfigFlexLib.showPreview.value()) {
 			if (faceCtx != null) {
 				if (faceCtx.faceIndex() == 0) {
 					ScreenshotPreview.setPanorama(file, faceCtx.panoramaId());
@@ -219,16 +219,16 @@ public abstract class ScreenshotMixin {
 			at = @At(value = "INVOKE", target = "Ljava/util/function/Consumer;accept(Ljava/lang/Object;)V")
 	)
 	private static boolean shouldSendMessage(Consumer<Component> instance, Object component) {
-		return ConfigFlexLib.showChatMessage.getValue();
+		return ConfigFlexLib.showChatMessage.value();
 	}
 
 	@Inject(method = "getFile", at = @At("HEAD"), cancellable = true)
 	private static void getFile(File picDir, CallbackInfoReturnable<File> cir) {
 		boolean useAdvancementPattern = ScreenshotContext.ADVANCEMENT.get() != null
-				&& ConfigFlexLib.useAdvancementFileName.getValue();
+				&& ConfigFlexLib.useAdvancementFileName.value();
 		String pattern = useAdvancementPattern
-				? ConfigFlexLib.advancementFileName.getValue()
-				: ConfigFlexLib.screenshotsFileName.getValue();
+				? ConfigFlexLib.advancementFileName.value()
+				: ConfigFlexLib.screenshotsFileName.value();
 		cir.setReturnValue(ScreenshotFileNameParser.resolve(picDir.toPath(), pattern).toFile());
 	}
 }

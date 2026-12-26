@@ -9,12 +9,12 @@ import org.lwjgl.util.tinyfd.TinyFileDialogs;
 
 import java.nio.file.Path;
 
-import me.Azz_9.flex_lib.client.config.gui.AbstractOptionControl;
-import me.Azz_9.flex_lib.client.config.gui.Clicks;
-import me.Azz_9.flex_lib.client.gui.components.button.FlexButton;
-import me.Azz_9.flex_lib.client.gui.components.inputs.TextInput;
-import me.Azz_9.flex_lib.client.gui.style.Length;
-import me.Azz_9.flex_lib.client.gui.style.StyleProperties;
+import me.azz_9.flex_lib.client.component.button.FlexButton;
+import me.azz_9.flex_lib.client.component.input.TextInput;
+import me.azz_9.flex_lib.client.config.gui.AbstractOptionControl;
+import me.azz_9.flex_lib.client.config.gui.Clicks;
+import me.azz_9.flex_lib.client.style.length.Length;
+import me.azz_9.flex_lib.client.style.StyleProperties;
 import me.Azz_9.screenshot_overhaul.utils.PathUtils;
 
 /**
@@ -39,7 +39,7 @@ public final class PathControl extends AbstractOptionControl<Path> {
 		field.setReadOnly(true);
 		field.setMaxLength(MAX_PATH_LENGTH);
 		// the label is not next to the field in every theme: the narrator needs it from here
-		field.narrationLabel(option.labelKey());
+		field.setNarrationLabel(option.labelKey());
 		field.declaredStyle()
 				.set(StyleProperties.FLEX_GROW, 1f)
 				.set(StyleProperties.FLEX_BASIS, Length.zero())
@@ -55,17 +55,17 @@ public final class PathControl extends AbstractOptionControl<Path> {
 		row.addPart(field);
 		row.addPart(browse);
 
-		showValue(option.getWorkingValue());
+		showValue(option.workingValue());
 	}
 
 	@Override
 	public void showValue(final @NotNull Path path) {
 		field.setValue(path.toString());
-		field.tooltip(Component.literal(PathUtils.toAbsolutePath(path).toString()));
+		field.setTooltip(Component.literal(PathUtils.toAbsolutePath(path).toString()));
 	}
 
 	private void openFileChooser() {
-		Path currentAbsolute = PathUtils.toAbsolutePath(option.getWorkingValue());
+		Path currentAbsolute = PathUtils.toAbsolutePath(option.workingValue());
 
 		String selectedPath = switch (option.selectionMode()) {
 			case FILES_ONLY -> {
