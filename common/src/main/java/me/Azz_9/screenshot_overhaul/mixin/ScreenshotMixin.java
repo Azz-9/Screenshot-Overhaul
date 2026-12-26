@@ -59,7 +59,9 @@ public abstract class ScreenshotMixin {
 			FutureScreenshotState.suppressChat = !ConfigFlexLib.hideHudOnScreenshot.getValue() && ConfigFlexLib.hideChatOnScreenshot.getValue();
 			FutureScreenshotState.suppressHand = ConfigFlexLib.hideHandOnScreenshot.getValue();
 			FutureScreenshotState.captureRequested = true;
-			FutureScreenshotState.pendingCapture = () -> original.call(workDir, forceName, target, downscaleFactor, callback);
+			String advancement = ScreenshotContext.ADVANCEMENT.get();
+			FutureScreenshotState.pendingCapture = () -> ScreenshotContext.runWithAdvancement(advancement,
+					() -> original.call(workDir, forceName, target, downscaleFactor, callback));
 		} else {
 			original.call(workDir, forceName, target, downscaleFactor, callback);
 		}
@@ -114,7 +116,10 @@ public abstract class ScreenshotMixin {
 				MINECRAFT.gameRenderer.renderLevel(DeltaTracker.ONE);
 			}
 
-			original.call(target, downscaleFactor, callback);
+			// the file name is resolved in the callback, which runs later: carry the advancement over to it
+			String advancement = ScreenshotContext.ADVANCEMENT.get();
+			original.call(target, downscaleFactor, (Consumer<NativeImage>) image ->
+					ScreenshotContext.runWithAdvancement(advancement, () -> callback.accept(image)));
 
 			if (ConfigFlexLib.allowCustomResolution()) {
 				window.setWidth(originalWidth);
@@ -219,7 +224,11 @@ public abstract class ScreenshotMixin {
 
 	@Inject(method = "getFile", at = @At("HEAD"), cancellable = true)
 	private static void getFile(File picDir, CallbackInfoReturnable<File> cir) {
-		String pattern = ConfigFlexLib.screenshotsFileName.getValue();
+		boolean useAdvancementPattern = ScreenshotContext.ADVANCEMENT.get() != null
+				&& ConfigFlexLib.useAdvancementFileName.getValue();
+		String pattern = useAdvancementPattern
+				? ConfigFlexLib.advancementFileName.getValue()
+				: ConfigFlexLib.screenshotsFileName.getValue();
 		cir.setReturnValue(ScreenshotFileNameParser.resolve(picDir.toPath(), pattern).toFile());
 	}
 }

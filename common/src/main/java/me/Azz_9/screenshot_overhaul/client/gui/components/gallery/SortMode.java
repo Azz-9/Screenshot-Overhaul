@@ -11,7 +11,9 @@ public enum SortMode implements ITranslatable {
 	WORLD_NAME_DESC("screenshot_overhaul.gallery_widget.sort_mode.world_name_desc"),
 	WORLD_NAME_ASC("screenshot_overhaul.gallery_widget.sort_mode.world_name_asc"),
 	SERVER_IP_DESC("screenshot_overhaul.gallery_widget.sort_mode.server_ip_desc"),
-	SERVER_IP_ASC("screenshot_overhaul.gallery_widget.sort_mode.server_ip_asc");
+	SERVER_IP_ASC("screenshot_overhaul.gallery_widget.sort_mode.server_ip_asc"),
+	FOLDER_DESC("screenshot_overhaul.gallery_widget.sort_mode.folder_desc"),
+	FOLDER_ASC("screenshot_overhaul.gallery_widget.sort_mode.folder_asc");
 
 	private final @NotNull String translationKey;
 

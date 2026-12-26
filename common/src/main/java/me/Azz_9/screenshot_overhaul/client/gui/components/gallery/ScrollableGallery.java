@@ -243,6 +243,11 @@ public abstract class ScrollableGallery<T extends AbstractGalleryEntryWidget> ex
 					Comparator.comparing(AbstractGalleryEntryWidget::getServerIp, Comparator.nullsLast(Comparator.naturalOrder()));
 			case SERVER_IP_DESC ->
 					Comparator.comparing(AbstractGalleryEntryWidget::getServerIp, Comparator.nullsLast(Comparator.reverseOrder()));
+			// newest first inside each folder
+			case FOLDER_ASC -> Comparator.comparing((T e) -> e.getFolder(), Comparator.nullsLast(Comparator.<String>naturalOrder()))
+					.thenComparingLong(e -> -e.getTimestampOrLastModified());
+			case FOLDER_DESC -> Comparator.comparing((T e) -> e.getFolder(), Comparator.nullsLast(Comparator.<String>reverseOrder()))
+					.thenComparingLong(e -> -e.getTimestampOrLastModified());
 		});
 
 		currentSortMode = mode;
@@ -310,6 +315,9 @@ public abstract class ScrollableGallery<T extends AbstractGalleryEntryWidget> ex
 			case SERVER_IP_ASC, SERVER_IP_DESC -> entry.getServerIp() == null
 					? "screenshot_overhaul.gallery_widget.separator.no_server"
 					: entry.getServerIp();
+			case FOLDER_ASC, FOLDER_DESC -> entry.getFolder() == null
+					? "screenshot_overhaul.gallery_widget.separator.no_folder"
+					: entry.getFolder();
 		};
 	}
 

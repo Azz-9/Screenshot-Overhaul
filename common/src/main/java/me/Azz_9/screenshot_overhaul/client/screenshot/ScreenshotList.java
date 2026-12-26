@@ -9,11 +9,11 @@ import org.jspecify.annotations.Nullable;
 import java.io.File;
 import java.io.IOException;
 import java.nio.file.*;
+import java.nio.file.attribute.BasicFileAttributes;
 import java.util.*;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
-import java.util.stream.Stream;
 
 import me.Azz_9.screenshot_overhaul.ScreenshotLogger;
 import me.Azz_9.screenshot_overhaul.client.config.ConfigFlexLib;
@@ -63,25 +63,23 @@ public class ScreenshotList {
 
 	private static void runAsync(@NonNull String threadName, @Nullable Runnable onComplete) {
 		Thread thread = new Thread(() -> {
-			List<Screenshot> result;
+			List<Screenshot> result = new ArrayList<>();
 			try {
-				try (Stream<Path> paths = Files.walk(ConfigFlexLib.getAbsoluteScreenshotsDir())) {
-					result = paths.filter(ScreenshotList::isScreenshot)
-							.map(path -> {
-								File file = path.toFile();
-								Metadata metadata;
-								try {
-									metadata = MetadataUtils.read(file);
-								} catch (Exception e) {
-									metadata = Metadata.empty();
-								}
-								return new Screenshot(file, metadata);
-							})
-							.collect(Collectors.toCollection(ArrayList::new));
-				}
+				walkFollowingLinks(ConfigFlexLib.getAbsoluteScreenshotsDir(), dir -> {
+				}, path -> {
+					if (!isScreenshot(path)) return;
+
+					File file = path.toFile();
+					Metadata metadata;
+					try {
+						metadata = MetadataUtils.read(file);
+					} catch (Exception e) {
+						metadata = Metadata.empty();
+					}
+					result.add(new Screenshot(file, metadata));
+				});
 			} catch (IOException e) {
 				ScreenshotLogger.warn("Could not load screenshots: {}", e.getMessage());
-				result = new ArrayList<>();
 			}
 
 			synchronized (lock) {
@@ -237,16 +235,14 @@ public class ScreenshotList {
 
 			Path root = ConfigFlexLib.getAbsoluteScreenshotsDir();
 
-			try (Stream<Path> paths = Files.walk(root)) {
-				paths.filter(Files::isDirectory)
-						.forEach(dir -> {
-							try {
-								registerDirectory(currentWatcher, dir);
-							} catch (IOException e) {
-								ScreenshotLogger.warn("Could not watch directory {}: {}", dir, e.getMessage());
-							}
-						});
-			}
+			walkFollowingLinks(root, dir -> {
+				try {
+					registerDirectory(currentWatcher, dir);
+				} catch (IOException e) {
+					ScreenshotLogger.warn("Could not watch directory {}: {}", dir, e.getMessage());
+				}
+			}, file -> {
+			});
 
 			Thread watchThread = new Thread(() -> {
 				try {
@@ -274,22 +270,9 @@ public class ScreenshotList {
 
 							if (event.kind() == StandardWatchEventKinds.ENTRY_CREATE) {
 								if (Files.isDirectory(fullPath)) {
-									try {
-										registerDirectory(currentWatcher, fullPath);
-									} catch (IOException e) {
-										ScreenshotLogger.warn("Could not watch directory {}: {}", fullPath, e.getMessage());
-										continue;
-									}
-								}
-
-								if (!isScreenshot(fullPath)) continue;
-
-								File file = fullPath.toFile();
-								Metadata metadata;
-								metadata = readMetadataWithRetry(file);
-								Screenshot screenshot = new Screenshot(file, metadata);
-								synchronized (lock) {
-									screenshots.add(screenshot);
+									if (!watchNewDirectory(currentWatcher, fullPath)) continue;
+								} else {
+									if (!isScreenshot(fullPath) || !addScreenshot(fullPath)) continue;
 								}
 							} else if (event.kind() == StandardWatchEventKinds.ENTRY_DELETE) {
 								synchronized (lock) {
@@ -325,6 +308,84 @@ public class ScreenshotList {
 		} catch (IOException e) {
 			ScreenshotLogger.warn("Could not initialize watch service: {}", e.getMessage());
 		}
+	}
+
+	/**
+	 * Walks the tree under {@code root}, following symbolic links (including {@code root} itself).
+	 * The visited paths keep the link path as prefix, so they can be relativized against {@code root}.
+	 * Unreadable entries and link cycles are logged and skipped.
+	 */
+	private static void walkFollowingLinks(@NonNull Path root, @NonNull Consumer<Path> onDirectory, @NonNull Consumer<Path> onFile) throws IOException {
+		Files.walkFileTree(root, EnumSet.of(FileVisitOption.FOLLOW_LINKS), Integer.MAX_VALUE, new SimpleFileVisitor<>() {
+			@Override
+			public @NonNull FileVisitResult preVisitDirectory(@NonNull Path dir, @NonNull BasicFileAttributes attrs) {
+				onDirectory.accept(dir);
+				return FileVisitResult.CONTINUE;
+			}
+
+			@Override
+			public @NonNull FileVisitResult visitFile(@NonNull Path file, @NonNull BasicFileAttributes attrs) {
+				onFile.accept(file);
+				return FileVisitResult.CONTINUE;
+			}
+
+			@Override
+			public @NonNull FileVisitResult visitFileFailed(@NonNull Path file, @NonNull IOException e) {
+				ScreenshotLogger.warn("Could not visit {}: {}", file, e.toString());
+				return FileVisitResult.CONTINUE;
+			}
+
+			@Override
+			public @NonNull FileVisitResult postVisitDirectory(@NonNull Path dir, @Nullable IOException e) {
+				if (e != null) ScreenshotLogger.warn("Could not read directory {}: {}", dir, e.toString());
+				return FileVisitResult.CONTINUE;
+			}
+		});
+	}
+
+	/**
+	 * Watches a newly created directory and everything already inside it: subdirectories and screenshots
+	 * may have been created before the directory could be registered, so no event will be sent for them.
+	 *
+	 * @return true if at least one screenshot was added
+	 */
+	private static boolean watchNewDirectory(@NonNull WatchService watcher, @NonNull Path directory) {
+		List<Path> files = new ArrayList<>();
+		try {
+			// register every directory found, and collect the files that may not get a creation event
+			walkFollowingLinks(directory, dir -> {
+				try {
+					registerDirectory(watcher, dir);
+				} catch (IOException e) {
+					ScreenshotLogger.warn("Could not watch directory {}: {}", dir, e.getMessage());
+				}
+			}, files::add);
+		} catch (IOException e) {
+			ScreenshotLogger.warn("Could not read directory {}: {}", directory, e.getMessage());
+		}
+
+		boolean added = false;
+		for (Path file : files) {
+			if (isScreenshot(file)) added |= addScreenshot(file);
+		}
+		return added;
+	}
+
+	/**
+	 * @return false if the screenshot was already in the list
+	 */
+	private static boolean addScreenshot(@NonNull Path path) {
+		File file = path.toFile();
+		// a file can be reported both by the directory walk and by its own creation event
+		synchronized (lock) {
+			if (screenshots.stream().anyMatch(screenshot -> screenshot.file().equals(file))) return false;
+		}
+
+		Screenshot screenshot = new Screenshot(file, readMetadataWithRetry(file));
+		synchronized (lock) {
+			screenshots.add(screenshot);
+		}
+		return true;
 	}
 
 	private static void registerDirectory(@NonNull WatchService watcher, @NonNull Path dir) throws IOException {

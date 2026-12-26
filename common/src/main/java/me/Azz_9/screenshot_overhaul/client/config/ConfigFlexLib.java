@@ -107,6 +107,10 @@ public class ConfigFlexLib {
 	public static final ConfigEntry<Boolean> hideHandOnScreenshot = CONFIG.bool("hide_hand_on_screenshot", false);
 	public static final ConfigEntry<Boolean> grabScreenshotOnAdvancement = CONFIG.bool("grab_screenshot_on_advancement", false);
 	public static final ConfigEntry<Integer> advancementScreenshotDelay = CONFIG.integer("advancement_screenshot_delay", 20, 0, 100);
+	public static final ConfigEntry<Boolean> useAdvancementFileName = CONFIG.bool("use_advancement_file_name", false);
+	public static final ConfigEntry<String> advancementFileName = CONFIG.builder("advancement_file_name", Codec.STRING, "<datetime>")
+			.sanitizer(pattern -> ScreenshotFileNameParser.validate(pattern) ? pattern : "<datetime>")
+			.build();
 
 	// Panorama
 	public static final ConfigEntry<String> panoramaFolderName = CONFIG.builder("panorama_folder_name", Codec.STRING, "panorama_<datetime>")
@@ -221,6 +225,18 @@ public class ConfigFlexLib {
 				.dependsOn(grabScreenshotOnAdvancementOption)
 				.dependsOn(enableWholeModOption)
 				.build();
+		BooleanOption useAdvancementFileNameOption = BooleanOption.builder(useAdvancementFileName)
+				.dependsOn(grabScreenshotOnAdvancementOption)
+				.dependsOn(enableWholeModOption)
+				.build();
+		StringOption advancementFileNameOption = StringOption.builder(advancementFileName)
+				.maxLength(MAX_FILE_STEM_LENGTH)
+				.tooltip("screenshot_overhaul.config.advancement_file_name.tooltip")
+				.validate(ScreenshotFileNameParser::validate, Component.translatable("screenshot_overhaul.config.screenshots_file_name.invalid"))
+				.dependsOn(useAdvancementFileNameOption)
+				.dependsOn(grabScreenshotOnAdvancementOption)
+				.dependsOn(enableWholeModOption)
+				.build();
 
 		// Panorama
 		StringOption panoramaFolderNameOption = StringOption.builder(panoramaFolderName)
@@ -271,7 +287,9 @@ public class ConfigFlexLib {
 						.option(hideHandOnScreenshotOption)
 						.section("screenshot_overhaul.config.section.advancement")
 						.option(grabScreenshotOnAdvancementOption)
-						.option(advancementScreenshotDelayOption))
+						.option(advancementScreenshotDelayOption)
+						.option(useAdvancementFileNameOption)
+						.option(advancementFileNameOption))
 				.tab("screenshot_overhaul.config.category.panorama", tab -> tab
 						.option(panoramaFolderNameOption)
 						.option(panoramaResolutionOption)
