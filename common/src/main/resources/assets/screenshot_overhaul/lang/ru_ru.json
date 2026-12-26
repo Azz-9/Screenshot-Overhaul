@@ -86,7 +86,6 @@
 	"screenshot_overhaul.config.section.panorama_animation": "Анимация панорамы",
 
 	"screenshot_overhaul.config.title": "Настройки Screenshot Overhaul",
-	"screenshot_overhaul.config.enable_whole_mod": "Включить мод",
 	"screenshot_overhaul.config.title_screen_button_style": "Стиль кнопки на главном экране",
 	"screenshot_overhaul.config.pause_screen_button_style": "Стиль кнопки на экране паузы",
 	"screenshot_overhaul.config.button_style.icon": "Иконка",

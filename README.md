@@ -65,7 +65,6 @@ The configuration file is created automatically on first launch: `.minecraft/con
 
 | Option                            | Type    | Default | Description                                                     |
 |-----------------------------------|---------|:-------:|-----------------------------------------------------------------|
-| `enableWholeMod`                  | Boolean | `true`  | Enables or disables the mod's features.                         |
 | `showScreenshotsOnXaerosWorldMap` | Boolean | `true`  | Shows screenshots on Xaero's World Map if the mod is installed. |
 | `showScreenshotsOnJourneyMap`     | Boolean | `true`  | Shows screenshots on JourneyMap if the mod is installed.        |
 
