@@ -12,6 +12,7 @@ import java.util.List;
 import me.azz_9.flex_lib.client.component.Div;
 import me.azz_9.flex_lib.client.component.FlexClickableDiv;
 import me.azz_9.flex_lib.client.component.FlexNode;
+import me.azz_9.flex_lib.client.config.gui.Clicks;
 import me.azz_9.flex_lib.client.event.mouse.MouseDownEvent;
 import me.azz_9.flex_lib.client.style.length.Length;
 import me.azz_9.flex_lib.client.style.property.*;
@@ -96,7 +97,7 @@ public class RightClickMenu extends Div {
 
 		button.add(icon);
 		button.addText(item.translationKey());
-		button.events().addEventListener(MouseDownEvent.class, _ -> {
+		Clicks.onClick(button, () -> {
 			close();
 			item.action().run();
 		});

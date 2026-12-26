@@ -20,7 +20,7 @@ import me.azz_9.flex_lib.client.component.FlexText;
 import me.azz_9.flex_lib.client.component.image.FlexTextureImg;
 import me.azz_9.flex_lib.client.component.image.ImgAppearance;
 import me.azz_9.flex_lib.client.component.image.LoadingSpinner;
-import me.azz_9.flex_lib.client.event.mouse.MouseDownEvent;
+import me.azz_9.flex_lib.client.config.gui.Clicks;
 import me.azz_9.flex_lib.client.style.length.Length;
 import me.azz_9.flex_lib.client.style.property.*;
 import me.azz_9.flex_lib.client.style.Sides;
@@ -138,7 +138,7 @@ public class FullViewWidget extends Div {
 		// top row: close button
 		FlexIconButton closeButton = FlexIconButton.basic20x20(CommonSprites.ARROW_BACK_SPRITE);
 		closeButton.setTooltip("screenshot_overhaul.close");
-		closeButton.events().addEventListener(MouseDownEvent.class, _ -> onClose.run());
+		Clicks.onClick(closeButton, onClose);
 
 		Div topRow = new Div();
 		topRow.declaredStyle()
@@ -150,11 +150,11 @@ public class FullViewWidget extends Div {
 		// middle: the pages, with the navigation buttons over them
 		backButton = FlexIconButton.basic20x20(CommonSprites.ARROW_LEFT_SPRITE);
 		backButton.setTooltip("screenshot_overhaul.navigation.back");
-		backButton.events().addEventListener(MouseDownEvent.class, _ -> navigatePrevious());
+		Clicks.onClick(backButton, this::navigatePrevious);
 
 		nextButton = FlexIconButton.basic20x20(CommonSprites.ARROW_RIGHT_SPRITE);
 		nextButton.setTooltip("screenshot_overhaul.navigation.next");
-		nextButton.events().addEventListener(MouseDownEvent.class, _ -> navigateNext());
+		Clicks.onClick(nextButton, this::navigateNext);
 
 		// the screenshot, its path and its summary form a page; two pages slide when the user navigates
 		front = new Page(screenshot, IN_PLACE);
@@ -172,15 +172,15 @@ public class FullViewWidget extends Div {
 		// bottom row: actions
 		FlexButton deleteButton = new FlexButton();
 		deleteButton.addText("screenshot_overhaul.delete");
-		deleteButton.events().addEventListener(MouseDownEvent.class, _ -> onDeleteRequested.accept(currentScreenshot));
+		Clicks.onClick(deleteButton, () -> onDeleteRequested.accept(currentScreenshot));
 
 		FlexButton copyButton = new FlexButton();
 		copyText = copyButton.addText("screenshot_overhaul.copy");
-		copyButton.events().addEventListener(MouseDownEvent.class, _ -> copyCurrentScreenshot());
+		Clicks.onClick(copyButton, this::copyCurrentScreenshot);
 
 		FlexButton editMetadataButton = new FlexButton();
 		editMetadataButton.addText("screenshot_overhaul.edit_metadata");
-		editMetadataButton.events().addEventListener(MouseDownEvent.class, _ -> setMetadataPanelOpen(!metadataPanel.isOpen()));
+		Clicks.onClick(editMetadataButton, () -> setMetadataPanelOpen(!metadataPanel.isOpen()));
 
 		for (FlexButton actionButton : new FlexButton[]{deleteButton, copyButton, editMetadataButton}) {
 			actionButton.declaredStyle().set(StyleProperties.WIDTH, Length.px(ACTION_BUTTON_WIDTH));
@@ -261,7 +261,8 @@ public class FullViewWidget extends Div {
 	 */
 	private void slideTo(final @NotNull Screenshot screenshot, final int direction) {
 		currentScreenshot = screenshot;
-		onDropFocus.run();
+		// the navigation buttons stay: a focused one can be pressed again
+		if (!backButton.isFocused() && !nextButton.isFocused()) onDropFocus.run();
 
 		// the new page starts on its side without moving there: a transition only runs for a value that changes
 		Page incoming = back;

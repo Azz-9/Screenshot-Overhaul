@@ -16,8 +16,10 @@ import java.util.concurrent.CompletableFuture;
 
 import me.azz_9.flex_lib.client.component.button.FlexButton;
 import me.azz_9.flex_lib.client.component.Div;
+import me.azz_9.flex_lib.client.component.FlexElement;
+import me.azz_9.flex_lib.client.component.FlexNode;
 import me.azz_9.flex_lib.client.component.ScreenGeometry;
-import me.azz_9.flex_lib.client.event.mouse.MouseDownEvent;
+import me.azz_9.flex_lib.client.config.gui.Clicks;
 import me.azz_9.flex_lib.client.style.length.Length;
 import me.azz_9.flex_lib.client.style.Sides;
 import me.azz_9.flex_lib.client.style.StyleProperties;
@@ -49,7 +51,7 @@ public class ScreenshotGalleryScreen extends AbstractGalleryScreen {
 	protected void onInitContent(final @NonNull Div content) {
 		FlexButton panoramasButton = new FlexButton();
 		panoramasButton.addText("screenshot_overhaul.options.panoramas");
-		panoramasButton.events().addEventListener(MouseDownEvent.class, _ ->
+		Clicks.onClick(panoramasButton, () ->
 				MINECRAFT.gui.setScreen(new PanoramaGalleryScreen(this)));
 		panoramasButton.declaredStyle()
 				.set(StyleProperties.WIDTH, Length.px(160))
@@ -134,6 +136,7 @@ public class ScreenshotGalleryScreen extends AbstractGalleryScreen {
 				gallery::getNextVisibleScreenshot,
 				gallery::getPreviousVisibleScreenshot
 		);
+		setCoveredDisabled(true);
 		// added last, so it is painted over everything, the bottom bar included
 		root().add(fullView);
 		// the search bar must not keep receiving the keystrokes
@@ -146,7 +149,15 @@ public class ScreenshotGalleryScreen extends AbstractGalleryScreen {
 		if (fullView == null) return;
 		root().remove(fullView);
 		fullView = null;
+		setCoveredDisabled(false);
 		requestFocus(null);
+	}
+
+	/** What the full view covers must not be reached with Tab, nor pressed with Enter. */
+	private void setCoveredDisabled(final boolean disabled) {
+		for (FlexNode node : root().children()) {
+			if (node instanceof FlexElement element && element != fullView) element.setDisabled(disabled);
+		}
 	}
 
 	private void onFullViewScreenshotChanged(final @NonNull Screenshot screenshot) {

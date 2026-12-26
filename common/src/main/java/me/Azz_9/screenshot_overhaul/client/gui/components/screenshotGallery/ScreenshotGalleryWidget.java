@@ -10,7 +10,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.Consumer;
 
 import me.azz_9.flex_lib.client.component.button.FlexIconButton;
-import me.azz_9.flex_lib.client.event.mouse.MouseDownEvent;
+import me.azz_9.flex_lib.client.config.gui.Clicks;
 import me.azz_9.flex_lib.client.screen.FlexScreen;
 import me.azz_9.flex_lib.client.style.length.Length;
 import me.azz_9.flex_lib.client.texture.LRUFlexTextureCache;
@@ -47,7 +47,7 @@ public class ScreenshotGalleryWidget extends ScrollableGallery<ScreenshotEntryWi
 
 		FlexIconButton settingsButton = FlexIconButton.basic20x20(CommonSprites.SETTINGS_SPRITE);
 		settingsButton.setTooltip("screenshot_overhaul.settings");
-		settingsButton.events().addEventListener(MouseDownEvent.class, _ ->
+		Clicks.onClick(settingsButton, () ->
 				MINECRAFT.gui.setScreen(ConfigFlexLib.screen(MINECRAFT.gui.screen())));
 		getTopBar().add(settingsButton);
 

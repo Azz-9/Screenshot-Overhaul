@@ -113,7 +113,8 @@ public class PanoramaThumbnailWidget extends AbstractThumbnailWidget {
 		if (event.target() != this || !event.leftClick()) return;
 
 		pressed = false;
-		if (didDrag) return;
+		// Enter and Space are no drag, whatever the mouse did last
+		if (didDrag && !event.fromKeyboard()) return;
 
 		MINECRAFT.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
 		if (onClick != null) onClick.accept(panorama);

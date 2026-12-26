@@ -11,7 +11,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.Consumer;
 
 import me.azz_9.flex_lib.client.component.button.FlexButton;
-import me.azz_9.flex_lib.client.event.mouse.MouseDownEvent;
+import me.azz_9.flex_lib.client.config.gui.Clicks;
 import me.azz_9.flex_lib.client.screen.FlexScreen;
 import me.azz_9.flex_lib.client.style.length.Dimension;
 import me.azz_9.flex_lib.client.style.length.Length;
@@ -65,7 +65,7 @@ public class PanoramaGalleryWidget extends ScrollableGallery<PanoramaEntryWidget
 	private void addResetButton(final @NotNull Runnable onResetToDefault) {
 		FlexButton resetButton = new FlexButton();
 		resetButton.addText("screenshot_overhaul.panorama_gallery.reset");
-		resetButton.events().addEventListener(MouseDownEvent.class, _ -> onResetToDefault.run());
+		Clicks.onClick(resetButton, onResetToDefault);
 		resetButton.declaredStyle()
 				.set(StyleProperties.WIDTH, Length.px(RESET_BUTTON_WIDTH))
 				.set(StyleProperties.MARGIN_LEFT, Dimension.auto());
