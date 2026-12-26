@@ -18,8 +18,8 @@ import me.azz_9.flex_lib.client.component.button.FlexButton;
 import me.azz_9.flex_lib.client.component.button.FlexIconButton;
 import me.azz_9.flex_lib.client.component.Div;
 import me.azz_9.flex_lib.client.component.input.TextInput;
+import me.azz_9.flex_lib.client.config.gui.Clicks;
 import me.azz_9.flex_lib.client.event.input.InputEvent;
-import me.azz_9.flex_lib.client.event.mouse.MouseDownEvent;
 import me.azz_9.flex_lib.client.FlexColors;
 import me.azz_9.flex_lib.client.style.*;
 import me.azz_9.flex_lib.client.style.length.*;
@@ -93,7 +93,7 @@ public class MetadataEditorPanel extends Div {
 
 		FlexIconButton closeButton = FlexIconButton.basic20x20(CommonSprites.CLOSE_SPRITE);
 		closeButton.setTooltip("screenshot_overhaul.close");
-		closeButton.events().addEventListener(MouseDownEvent.class, _ -> {
+		Clicks.onClick(closeButton, () -> {
 			setOpen(false);
 			onClosed.run();
 		});
@@ -115,6 +115,7 @@ public class MetadataEditorPanel extends Div {
 				.set(StyleProperties.SCROLLBAR_INSET, new ScrollbarInset(ScrollbarWidth.THIN, PANEL_PADDING));
 
 		addAll(header, fieldList);
+		setDisabled(true);
 	}
 
 	public boolean isOpen() {
@@ -124,6 +125,8 @@ public class MetadataEditorPanel extends Div {
 	/** Slides the panel in or out. */
 	public void setOpen(final boolean open) {
 		this.open = open;
+		// closed, it is only off screen: the keyboard must not reach its fields
+		setDisabled(!open);
 		declaredStyle().set(
 				StyleProperties.TRANSFORM,
 				open ? Transform.builder().translateX(Length.zero()).build()
@@ -257,7 +260,7 @@ public class MetadataEditorPanel extends Div {
 		FlexButton button = new FlexButton();
 		button.addTextLiteral(literal);
 		button.setTooltip(tooltipKey);
-		button.events().addEventListener(MouseDownEvent.class, _ -> onPress.run());
+		Clicks.onClick(button, onPress);
 		button.declaredStyle()
 				.set(StyleProperties.WIDTH, Length.px(BUTTON_SIZE))
 				.set(StyleProperties.HEIGHT, Length.px(FIELD_HEIGHT))
@@ -268,7 +271,7 @@ public class MetadataEditorPanel extends Div {
 	private static @NotNull FlexIconButton createResetButton(final @NotNull Runnable onPress) {
 		FlexIconButton button = FlexIconButton.basic20x20(CommonSprites.RESET_SPRITE);
 		button.setTooltip("screenshot_overhaul.reset");
-		button.events().addEventListener(MouseDownEvent.class, _ -> onPress.run());
+		Clicks.onClick(button, onPress);
 		button.declaredStyle()
 				.set(StyleProperties.FLEX_SHRINK, 0f);
 		button.setDisabled(true);
