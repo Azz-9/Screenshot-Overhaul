@@ -8,7 +8,6 @@ import org.jspecify.annotations.Nullable;
 import java.nio.file.Path;
 import java.util.function.Function;
 
-import me.azz_9.flex_lib.client.config.ConfigOption;
 import me.azz_9.flex_lib.client.config.ConfigSession;
 import me.azz_9.flex_lib.client.config.gui.ConfigTab;
 import me.azz_9.flex_lib.client.config.gui.FlexConfigs;
@@ -22,13 +21,11 @@ import me.Azz_9.screenshot_overhaul.platform.Services;
  *
  * <pre>{@code
  * ModConfig config = ModConfig.create("my_addon");
- * ConfigEntry<Boolean> enabled = config.bool("enabled", true);
+ * ConfigEntry<Boolean> enabled = config.boolEntry("enabled", true);
  *
  * ScreenshotOverhaulApi.registerConfigTab(context -> {
  *     context.getSession().addConfig(config);
- *     BooleanOption option = BooleanOption.builder(enabled)
- *             .dependsOn(context.getEnableWholeMod())
- *             .build();
+ *     BooleanOption option = BooleanOption.builder(enabled).build();
  *     return ConfigTab.builder("my_addon.config.tab").option(option).build();
  * });
  * }</pre>
@@ -55,15 +52,6 @@ public class ScreenshotOverhaulApi {
 	}
 
 	private record Context(@NonNull ConfigSession session) implements SettingsContext {
-
-		@Override
-		@SuppressWarnings("unchecked")
-		public @NonNull ConfigOption<Boolean> getEnableWholeMod() {
-			for (ConfigOption<?> option : session.options()) {
-				if (option.entry() == ConfigFlexLib.enableWholeMod) return (ConfigOption<Boolean>) option;
-			}
-			throw new IllegalStateException("The config screen has no 'enable whole mod' option");
-		}
 
 		@Override
 		public @NonNull ConfigSession getSession() {

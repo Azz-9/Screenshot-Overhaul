@@ -78,7 +78,6 @@ public class ConfigFlexLib {
 			.migrate(ConfigFormatMigrator::fromCamelCaseToSnakeCase);
 
 	// General
-	public static final ConfigEntry<Boolean> enableWholeMod = CONFIG.boolEntry("enable_whole_mod", true);
 	public static final ConfigEntry<ScreenButtonStyle> titleScreenButtonStyle = CONFIG.enumEntry("title_screen_button_style", ScreenButtonStyle.ICON);
 	public static final ConfigEntry<ScreenButtonStyle> pauseScreenButtonStyle = CONFIG.enumEntry("pause_screen_button_style", ScreenButtonStyle.ICON);
 	public static final ConfigEntry<Boolean> showScreenshotsOnXaerosWorldMap = CONFIG.boolEntry("show_screenshots_on_xaeros_world_map", true);
@@ -153,20 +152,15 @@ public class ConfigFlexLib {
 	/** Builds the screen each time: an option keeps its working value, so one must not outlive its screen. */
 	public static @NotNull Screen screen(@Nullable Screen parent) {
 		// General
-		BooleanOption enableWholeModOption = BooleanOption.builder(enableWholeMod).build();
 		EnumOption<ScreenButtonStyle> titleScreenButtonStyleOption = EnumOption.builder(titleScreenButtonStyle)
-				.dependsOn(enableWholeModOption)
 				.build();
 		EnumOption<ScreenButtonStyle> pauseScreenButtonStyleOption = EnumOption.builder(pauseScreenButtonStyle)
-				.dependsOn(enableWholeModOption)
 				.build();
 		BooleanOption showScreenshotsOnXaerosWorldMapOption = BooleanOption.builder(showScreenshotsOnXaerosWorldMap)
 				.dependsOn(CompatManager::xaerosWorldMapPresent)
-				.dependsOn(enableWholeModOption)
 				.build();
 		BooleanOption showScreenshotsOnJourneyMapOption = BooleanOption.builder(showScreenshotsOnJourneyMap)
 				.dependsOn(CompatManager::journeyMapPresent)
-				.dependsOn(enableWholeModOption)
 				.build();
 
 		// Screenshot
@@ -174,60 +168,45 @@ public class ConfigFlexLib {
 				.maxLength(MAX_FILE_STEM_LENGTH)
 				.tooltip("screenshot_overhaul.config.screenshots_file_name.tooltip")
 				.validate(ScreenshotFileNameParser::validate, Component.translatable("screenshot_overhaul.config.screenshots_file_name.invalid"))
-				.dependsOn(enableWholeModOption)
 				.build();
 		PathOption screenshotsDirOption = PathOption.builder(screenshotsDir)
 				.selectionMode(PathOption.SelectionMode.DIRECTORIES_ONLY)
 				.fileDialogTitle("screenshot_overhaul.config.screenshots_dir.file_dialog_title")
-				.dependsOn(enableWholeModOption)
 				.build();
 		BooleanOption useCustomResolutionOption = BooleanOption.builder(useCustomResolution)
-				.dependsOn(enableWholeModOption)
 				.build();
 		ResolutionOption screenshotResolutionOption = ResolutionOption.builder(screenshotResolution)
 				.addPreset(Resolution2D.fullHD(), "Full HD")
 				.addPreset(Resolution2D.QHD(), "QHD")
 				.addPreset(Resolution2D.UHD(), "UHD")
 				.dependsOn(useCustomResolutionOption)
-				.dependsOn(enableWholeModOption)
 				.build();
 		BooleanOption showChatMessageOption = BooleanOption.builder(showChatMessage)
-				.dependsOn(enableWholeModOption)
 				.build();
 		BooleanOption showPreviewOption = BooleanOption.builder(showPreview)
-				.dependsOn(enableWholeModOption)
 				.build();
 		EnumOption<PreviewPlacement> previewPlacementOption = EnumOption.builder(previewPlacement)
 				.dependsOn(showPreviewOption)
-				.dependsOn(enableWholeModOption)
 				.build();
 		BooleanOption screenshotSoundOption = BooleanOption.builder(screenshotSound)
-				.dependsOn(enableWholeModOption)
 				.build();
 		BooleanOption screenshotFlashOption = BooleanOption.builder(screenshotFlash)
-				.dependsOn(enableWholeModOption)
 				.build();
 		BooleanOption hideHudOnScreenshotOption = BooleanOption.builder(hideHudOnScreenshot)
-				.dependsOn(enableWholeModOption)
 				.build();
 		BooleanOption hideChatOnScreenshotOption = BooleanOption.builder(hideChatOnScreenshot)
 				// hiding the hud already hides the chat
 				.dependsOn(() -> !hideHudOnScreenshotOption.workingValue())
-				.dependsOn(enableWholeModOption)
 				.build();
 		BooleanOption hideHandOnScreenshotOption = BooleanOption.builder(hideHandOnScreenshot)
-				.dependsOn(enableWholeModOption)
 				.build();
 		BooleanOption grabScreenshotOnAdvancementOption = BooleanOption.builder(grabScreenshotOnAdvancement)
-				.dependsOn(enableWholeModOption)
 				.build();
 		IntSliderOption advancementScreenshotDelayOption = IntSliderOption.builder(advancementScreenshotDelay, 0, 100)
 				.dependsOn(grabScreenshotOnAdvancementOption)
-				.dependsOn(enableWholeModOption)
 				.build();
 		BooleanOption useAdvancementFileNameOption = BooleanOption.builder(useAdvancementFileName)
 				.dependsOn(grabScreenshotOnAdvancementOption)
-				.dependsOn(enableWholeModOption)
 				.build();
 		StringOption advancementFileNameOption = StringOption.builder(advancementFileName)
 				.maxLength(MAX_FILE_STEM_LENGTH)
@@ -235,7 +214,6 @@ public class ConfigFlexLib {
 				.validate(ScreenshotFileNameParser::validate, Component.translatable("screenshot_overhaul.config.screenshots_file_name.invalid"))
 				.dependsOn(useAdvancementFileNameOption)
 				.dependsOn(grabScreenshotOnAdvancementOption)
-				.dependsOn(enableWholeModOption)
 				.build();
 
 		// Panorama
@@ -243,30 +221,23 @@ public class ConfigFlexLib {
 				.maxLength(MAX_FILE_STEM_LENGTH)
 				.tooltip("screenshot_overhaul.config.screenshots_file_name.tooltip")
 				.validate(ScreenshotFileNameParser::validate, Component.translatable("screenshot_overhaul.config.panorama_folder_name.invalid"))
-				.dependsOn(enableWholeModOption)
 				.build();
 		IntFieldOption panoramaResolutionOption = IntFieldOption.builder(panoramaResolution)
 				.range(256, 4096)
 				.tooltip(resolution -> resolution > 2048 ? "screenshot_overhaul.config.panorama_resolution.warning_high" : null)
-				.dependsOn(enableWholeModOption)
 				.build();
 		// live: the panorama behind the screen follows the sliders while they move
 		IntSliderOption rotationSpeedOption = IntSliderOption.builder(rotationSpeed, 0, 100)
-				.dependsOn(enableWholeModOption)
 				.buildLive();
 		EnumOption<RotationDirection> rotationDirectionOption = EnumOption.builder(rotationDirection)
-				.dependsOn(enableWholeModOption)
 				.buildLive();
 		IntSliderOption verticalAngleOption = IntSliderOption.builder(verticalAngle, -180, 180)
-				.dependsOn(enableWholeModOption)
 				.buildLive();
 		IntSliderOption startingHorizontalAngleOption = IntSliderOption.builder(startingHorizontalAngle, 0, 360)
-				.dependsOn(enableWholeModOption)
 				.buildLive();
 
 		return ConfigScreen.builder("screenshot_overhaul.config.title", CONFIG)
 				.tab("screenshot_overhaul.config.category.general", tab -> tab
-						.option(enableWholeModOption)
 						.option(titleScreenButtonStyleOption)
 						.option(pauseScreenButtonStyleOption)
 						.option(showScreenshotsOnXaerosWorldMapOption)
