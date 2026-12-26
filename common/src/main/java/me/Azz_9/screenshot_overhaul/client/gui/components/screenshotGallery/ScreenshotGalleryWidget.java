@@ -47,7 +47,7 @@ public class ScreenshotGalleryWidget extends ScrollableGallery<ScreenshotEntryWi
 
 		FlexIconButton settingsButton = FlexIconButton.basic20x20(CommonSprites.SETTINGS_SPRITE);
 		settingsButton.setTooltip("screenshot_overhaul.settings");
-		Clicks.onClick(settingsButton, () ->
+		Clicks.onPress(settingsButton, () ->
 				MINECRAFT.gui.setScreen(ConfigFlexLib.screen(MINECRAFT.gui.screen())));
 		getTopBar().add(settingsButton);
 

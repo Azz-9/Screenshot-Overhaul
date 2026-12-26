@@ -93,7 +93,7 @@ public class MetadataEditorPanel extends Div {
 
 		FlexIconButton closeButton = FlexIconButton.basic20x20(CommonSprites.CLOSE_SPRITE);
 		closeButton.setTooltip("screenshot_overhaul.close");
-		Clicks.onClick(closeButton, () -> {
+		Clicks.onPress(closeButton, () -> {
 			setOpen(false);
 			onClosed.run();
 		});
@@ -260,7 +260,7 @@ public class MetadataEditorPanel extends Div {
 		FlexButton button = new FlexButton();
 		button.addTextLiteral(literal);
 		button.setTooltip(tooltipKey);
-		Clicks.onClick(button, onPress);
+		Clicks.onPress(button, onPress);
 		button.declaredStyle()
 				.set(StyleProperties.WIDTH, Length.px(BUTTON_SIZE))
 				.set(StyleProperties.HEIGHT, Length.px(FIELD_HEIGHT))
@@ -271,7 +271,7 @@ public class MetadataEditorPanel extends Div {
 	private static @NotNull FlexIconButton createResetButton(final @NotNull Runnable onPress) {
 		FlexIconButton button = FlexIconButton.basic20x20(CommonSprites.RESET_SPRITE);
 		button.setTooltip("screenshot_overhaul.reset");
-		Clicks.onClick(button, onPress);
+		Clicks.onPress(button, onPress);
 		button.declaredStyle()
 				.set(StyleProperties.FLEX_SHRINK, 0f);
 		button.setDisabled(true);
