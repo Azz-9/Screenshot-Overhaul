@@ -56,6 +56,8 @@ public class ScreenshotGalleryScreen extends AbstractGalleryScreen {
 		panoramasButton.declaredStyle()
 				.set(StyleProperties.WIDTH, Length.px(160))
 				.set(StyleProperties.HEIGHT, Length.px(20))
+				// only the gallery gives way when its content is taller than the screen
+				.set(StyleProperties.FLEX_SHRINK, 0f)
 				.set(StyleProperties.MARGIN, Sides.of(Length.px(MARGIN / 2.0f), Length.zero()))
 				.set(StyleProperties.MARGIN_LEFT, Length.px(MARGIN));
 
