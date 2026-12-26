@@ -46,7 +46,7 @@ public final class ResolutionControl extends AbstractOptionControl<Resolution2D>
 					.set(StyleProperties.FLEX_GROW, 1f)
 					.set(StyleProperties.FLEX_BASIS, Length.zero())
 					.set(StyleProperties.MIN_WIDTH, Length.zero());
-			Clicks.onClick(button, () -> choose(preset.resolution()));
+			Clicks.onPress(button, () -> choose(preset.resolution()));
 			row.addPart(button);
 		}
 
