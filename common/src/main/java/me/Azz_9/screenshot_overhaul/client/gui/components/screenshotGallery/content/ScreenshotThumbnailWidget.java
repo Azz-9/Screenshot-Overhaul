@@ -9,6 +9,7 @@ import java.util.function.Consumer;
 import me.azz_9.flex_lib.client.component.image.FlexTextureImg;
 import me.azz_9.flex_lib.client.component.image.ImgAppearance;
 import me.azz_9.flex_lib.client.component.image.LoadingSpinner;
+import me.azz_9.flex_lib.client.event.mouse.MouseClickEvent;
 import me.azz_9.flex_lib.client.event.mouse.MouseDownEvent;
 import me.azz_9.flex_lib.client.style.length.Length;
 import me.azz_9.flex_lib.client.style.property.Cursor;
@@ -66,14 +67,12 @@ public class ScreenshotThumbnailWidget extends AbstractThumbnailWidget {
 		this.innerImage.declaredStyle().parentOn(PseudoState.HOVER)
 				.set(StyleProperties.TRANSFORM, Transform.builder().scale(1.04f).build());
 
+		// the events of the children (favorite button) bubble up to here, hence the target checks
+		events().addEventListener(MouseClickEvent.class, event -> {
+			if (event.target() == this && event.leftClick() && onClick != null) onClick.accept(screenshot);
+		});
 		events().addEventListener(MouseDownEvent.class, event -> {
-			if (event.target() == this) {
-				if (event.leftClick() && onClick != null) {
-					onClick.accept(screenshot);
-				} else if (event.rightClick()) {
-					showRightClickMenu(event.mouseX(), event.mouseY());
-				}
-			}
+			if (event.target() == this && event.rightClick()) showRightClickMenu(event.mouseX(), event.mouseY());
 		});
 
 		add(innerImage);
