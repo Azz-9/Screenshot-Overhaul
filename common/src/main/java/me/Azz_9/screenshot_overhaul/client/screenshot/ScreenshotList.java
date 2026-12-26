@@ -350,16 +350,23 @@ public class ScreenshotList {
 	 * @return true if at least one screenshot was added
 	 */
 	private static boolean watchNewDirectory(@NonNull WatchService watcher, @NonNull Path directory) {
-		List<Path> files = new ArrayList<>();
+		Set<Path> directories = new HashSet<>();
+		Set<Path> files = new LinkedHashSet<>();
 		try {
-			// register every directory found, and collect the files that may not get a creation event
-			walkFollowingLinks(directory, dir -> {
-				try {
-					registerDirectory(watcher, dir);
-				} catch (IOException e) {
-					ScreenshotLogger.warn("Could not watch directory {}: {}", dir, e.getMessage());
-				}
-			}, files::add);
+			// The walk opens a directory before giving it to us: what is created between that moment and its registration
+			// is neither listed nor announced by an event. So walk again until every directory was watched beforehand.
+			int watched;
+			do {
+				watched = directories.size();
+				walkFollowingLinks(directory, dir -> {
+					if (!directories.add(dir)) return;
+					try {
+						registerDirectory(watcher, dir);
+					} catch (IOException e) {
+						ScreenshotLogger.warn("Could not watch directory {}: {}", dir, e.getMessage());
+					}
+				}, files::add);
+			} while (directories.size() > watched);
 		} catch (IOException e) {
 			ScreenshotLogger.warn("Could not read directory {}: {}", directory, e.getMessage());
 		}
