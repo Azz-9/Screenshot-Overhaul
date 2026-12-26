@@ -33,6 +33,7 @@ public class ScreenshotThumbnailWidget extends AbstractThumbnailWidget {
 	private final @NotNull FlexTextureImg innerImage;
 
 	private final @NotNull Screenshot screenshot;
+	private final @Nullable Consumer<Screenshot> onClick;
 	private final @NotNull Consumer<Screenshot> onDeleteRequested;
 
 	public ScreenshotThumbnailWidget(
@@ -42,6 +43,7 @@ public class ScreenshotThumbnailWidget extends AbstractThumbnailWidget {
 			final @NotNull Consumer<Screenshot> onDeleteRequested
 	) {
 		this.screenshot = screenshot;
+		this.onClick = onClick;
 		this.onDeleteRequested = onDeleteRequested;
 
 		declaredStyle()
@@ -67,15 +69,22 @@ public class ScreenshotThumbnailWidget extends AbstractThumbnailWidget {
 		this.innerImage.declaredStyle().parentOn(PseudoState.HOVER)
 				.set(StyleProperties.TRANSFORM, Transform.builder().scale(1.04f).build());
 
-		// the events of the children (favorite button) bubble up to here, hence the target checks
-		events().addEventListener(MouseClickEvent.class, event -> {
-			if (event.target() == this && event.leftClick() && onClick != null) onClick.accept(screenshot);
-		});
+		// when FlexClickableDiv plays its sound: a press of the mouse, or a click of the keyboard. The events of the
+		// children (favorite button) bubble up to here, hence the target checks
 		events().addEventListener(MouseDownEvent.class, event -> {
-			if (event.target() == this && event.rightClick()) showRightClickMenu(event.mouseX(), event.mouseY());
+			if (event.target() != this) return;
+			if (event.leftClick()) open();
+			else if (event.rightClick()) showRightClickMenu(event.mouseX(), event.mouseY());
+		});
+		events().addEventListener(MouseClickEvent.class, event -> {
+			if (event.target() == this && event.fromKeyboard()) open();
 		});
 
 		add(innerImage);
+	}
+
+	private void open() {
+		if (onClick != null) onClick.accept(screenshot);
 	}
 
 	@Override
