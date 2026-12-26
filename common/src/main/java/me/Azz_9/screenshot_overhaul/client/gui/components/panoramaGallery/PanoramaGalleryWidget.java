@@ -65,7 +65,7 @@ public class PanoramaGalleryWidget extends ScrollableGallery<PanoramaEntryWidget
 	private void addResetButton(final @NotNull Runnable onResetToDefault) {
 		FlexButton resetButton = new FlexButton();
 		resetButton.addText("screenshot_overhaul.panorama_gallery.reset");
-		Clicks.onClick(resetButton, onResetToDefault);
+		Clicks.onPress(resetButton, onResetToDefault);
 		resetButton.declaredStyle()
 				.set(StyleProperties.WIDTH, Length.px(RESET_BUTTON_WIDTH))
 				.set(StyleProperties.MARGIN_LEFT, Dimension.auto());

@@ -110,7 +110,7 @@ public abstract class ScrollableGallery<T extends AbstractGalleryEntryWidget> ex
 
 		openFolderButton = FlexIconButton.basic20x20(CommonSprites.FOLDER_SPRITE);
 		openFolderButton.setTooltip("screenshot_overhaul.gallery_widget.open_screenshot_folder");
-		Clicks.onClick(openFolderButton, () ->
+		Clicks.onPress(openFolderButton, () ->
 				Util.getPlatform().openPath(ConfigFlexLib.getAbsoluteScreenshotsDir()));
 		openFolderButton.declaredStyle()
 				.set(StyleProperties.MARGIN_LEFT, Dimension.auto());

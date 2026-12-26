@@ -127,7 +127,7 @@ public class EntryToggleButton extends FlexClickableDiv {
 				toggledHoveredTexture
 		);
 
-		Clicks.onClick(btn, () -> {
+		Clicks.onPress(btn, () -> {
 			btn.toggle();
 			onPress.accept(btn.isToggled());
 		});

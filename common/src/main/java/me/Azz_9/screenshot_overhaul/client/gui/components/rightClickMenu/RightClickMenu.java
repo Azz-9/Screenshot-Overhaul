@@ -97,7 +97,7 @@ public class RightClickMenu extends Div {
 
 		button.add(icon);
 		button.addText(item.translationKey());
-		Clicks.onClick(button, () -> {
+		Clicks.onPress(button, () -> {
 			close();
 			item.action().run();
 		});

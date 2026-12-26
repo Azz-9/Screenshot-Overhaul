@@ -50,7 +50,7 @@ public final class PathControl extends AbstractOptionControl<Path> {
 		browse.declaredStyle()
 				.set(StyleProperties.WIDTH, Length.px(BROWSE_BUTTON_WIDTH))
 				.set(StyleProperties.FLEX_SHRINK, 0f);
-		Clicks.onClick(browse, this::openFileChooser);
+		Clicks.onPress(browse, this::openFileChooser);
 
 		row.addPart(field);
 		row.addPart(browse);

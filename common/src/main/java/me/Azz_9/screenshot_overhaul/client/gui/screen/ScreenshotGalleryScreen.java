@@ -51,7 +51,7 @@ public class ScreenshotGalleryScreen extends AbstractGalleryScreen {
 	protected void onInitContent(final @NonNull Div content) {
 		FlexButton panoramasButton = new FlexButton();
 		panoramasButton.addText("screenshot_overhaul.options.panoramas");
-		Clicks.onClick(panoramasButton, () ->
+		Clicks.onPress(panoramasButton, () ->
 				MINECRAFT.gui.setScreen(new PanoramaGalleryScreen(this)));
 		panoramasButton.declaredStyle()
 				.set(StyleProperties.WIDTH, Length.px(160))

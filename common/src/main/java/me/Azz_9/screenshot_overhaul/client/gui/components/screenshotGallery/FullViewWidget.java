@@ -138,7 +138,7 @@ public class FullViewWidget extends Div {
 		// top row: close button
 		FlexIconButton closeButton = FlexIconButton.basic20x20(CommonSprites.ARROW_BACK_SPRITE);
 		closeButton.setTooltip("screenshot_overhaul.close");
-		Clicks.onClick(closeButton, onClose);
+		Clicks.onPress(closeButton, onClose);
 
 		Div topRow = new Div();
 		topRow.declaredStyle()
@@ -150,11 +150,11 @@ public class FullViewWidget extends Div {
 		// middle: the pages, with the navigation buttons over them
 		backButton = FlexIconButton.basic20x20(CommonSprites.ARROW_LEFT_SPRITE);
 		backButton.setTooltip("screenshot_overhaul.navigation.back");
-		Clicks.onClick(backButton, this::navigatePrevious);
+		Clicks.onPress(backButton, this::navigatePrevious);
 
 		nextButton = FlexIconButton.basic20x20(CommonSprites.ARROW_RIGHT_SPRITE);
 		nextButton.setTooltip("screenshot_overhaul.navigation.next");
-		Clicks.onClick(nextButton, this::navigateNext);
+		Clicks.onPress(nextButton, this::navigateNext);
 
 		// the screenshot, its path and its summary form a page; two pages slide when the user navigates
 		front = new Page(screenshot, IN_PLACE);
@@ -172,15 +172,15 @@ public class FullViewWidget extends Div {
 		// bottom row: actions
 		FlexButton deleteButton = new FlexButton();
 		deleteButton.addText("screenshot_overhaul.delete");
-		Clicks.onClick(deleteButton, () -> onDeleteRequested.accept(currentScreenshot));
+		Clicks.onPress(deleteButton, () -> onDeleteRequested.accept(currentScreenshot));
 
 		FlexButton copyButton = new FlexButton();
 		copyText = copyButton.addText("screenshot_overhaul.copy");
-		Clicks.onClick(copyButton, this::copyCurrentScreenshot);
+		Clicks.onPress(copyButton, this::copyCurrentScreenshot);
 
 		FlexButton editMetadataButton = new FlexButton();
 		editMetadataButton.addText("screenshot_overhaul.edit_metadata");
-		Clicks.onClick(editMetadataButton, () -> setMetadataPanelOpen(!metadataPanel.isOpen()));
+		Clicks.onPress(editMetadataButton, () -> setMetadataPanelOpen(!metadataPanel.isOpen()));
 
 		for (FlexButton actionButton : new FlexButton[]{deleteButton, copyButton, editMetadataButton}) {
 			actionButton.declaredStyle().set(StyleProperties.WIDTH, Length.px(ACTION_BUTTON_WIDTH));
