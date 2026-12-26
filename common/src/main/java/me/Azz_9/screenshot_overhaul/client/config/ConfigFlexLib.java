@@ -20,23 +20,19 @@ import java.nio.file.Path;
 import java.util.Optional;
 import java.util.UUID;
 
-import me.azz_9.flex_lib.client.config.gui.ConfigScreen;
-import me.azz_9.flex_lib.client.config.options.BooleanOption;
-import me.azz_9.flex_lib.client.config.options.EnumOption;
-import me.azz_9.flex_lib.client.config.options.IntFieldOption;
-import me.azz_9.flex_lib.client.config.options.IntSliderOption;
-import me.azz_9.flex_lib.client.config.options.StringOption;
-import me.azz_9.flex_lib.client.ITranslatable;
-import me.azz_9.flex_lib.config.ConfigEntry;
-import me.azz_9.flex_lib.config.ModConfig;
+import me.Azz_9.screenshot_overhaul.Constants;
+import me.Azz_9.screenshot_overhaul.ScreenshotLogger;
 import me.Azz_9.screenshot_overhaul.client.gui.components.gallery.SortMode;
 import me.Azz_9.screenshot_overhaul.client.gui.config.PathOption;
 import me.Azz_9.screenshot_overhaul.client.gui.config.ResolutionOption;
 import me.Azz_9.screenshot_overhaul.client.screenshot.ScreenshotFileNameParser;
 import me.Azz_9.screenshot_overhaul.compat.CompatManager;
-import me.Azz_9.screenshot_overhaul.Constants;
-import me.Azz_9.screenshot_overhaul.ScreenshotLogger;
 import me.Azz_9.screenshot_overhaul.utils.PathUtils;
+import me.azz_9.flex_lib.client.ITranslatable;
+import me.azz_9.flex_lib.client.config.gui.ConfigScreen;
+import me.azz_9.flex_lib.client.config.options.*;
+import me.azz_9.flex_lib.config.ConfigEntry;
+import me.azz_9.flex_lib.config.ModConfig;
 
 /**
  * The config of the mod, on Flex Lib's config API. The values are the
@@ -46,6 +42,9 @@ import me.Azz_9.screenshot_overhaul.utils.PathUtils;
  * most of them are named after the translations that already exist.</p>
  */
 public class ConfigFlexLib {
+
+	public static final String DEFAULT_SCREENSHOTS_FILE_NAME = "<datetime>";
+	public static final String DEFAULT_PANORAMA_FOLDER_NAME = "panorama_" + DEFAULT_SCREENSHOTS_FILE_NAME;
 
 	public static final int MIN_WINDOW_SIZE = 1;
 	public static final int MAX_WINDOW_SIZE = 16_384;
@@ -88,8 +87,8 @@ public class ConfigFlexLib {
 	public static final ConfigEntry<Path> screenshotsDir = CONFIG.builder("screenshots_dir", PATH_CODEC, Path.of("screenshots"))
 			.sanitizer(path -> path.isAbsolute() ? PathUtils.toStoredPath(path) : path)
 			.build();
-	public static final ConfigEntry<String> screenshotsFileName = CONFIG.builder("screenshots_file_name", Codec.STRING, "<datetime>")
-			.sanitizer(pattern -> ScreenshotFileNameParser.validate(pattern) ? pattern : "<datetime>")
+	public static final ConfigEntry<String> screenshotsFileName = CONFIG.builder("screenshots_file_name", Codec.STRING, DEFAULT_SCREENSHOTS_FILE_NAME)
+			.sanitizer(pattern -> ScreenshotFileNameParser.validate(pattern) ? pattern : DEFAULT_SCREENSHOTS_FILE_NAME)
 			.build();
 	public static final ConfigEntry<Boolean> useCustomResolution = CONFIG.boolEntry("use_custom_resolution", false);
 	public static final ConfigEntry<Resolution2D> screenshotResolution = CONFIG.builder("screenshot_resolution", Resolution2D.CODEC, Resolution2D.QHD())
@@ -107,13 +106,13 @@ public class ConfigFlexLib {
 	public static final ConfigEntry<Boolean> grabScreenshotOnAdvancement = CONFIG.boolEntry("grab_screenshot_on_advancement", false);
 	public static final ConfigEntry<Integer> advancementScreenshotDelay = CONFIG.intEntry("advancement_screenshot_delay", 20, 0, 100);
 	public static final ConfigEntry<Boolean> useAdvancementFileName = CONFIG.boolEntry("use_advancement_file_name", false);
-	public static final ConfigEntry<String> advancementFileName = CONFIG.builder("advancement_file_name", Codec.STRING, "<datetime>")
-			.sanitizer(pattern -> ScreenshotFileNameParser.validate(pattern) ? pattern : "<datetime>")
+	public static final ConfigEntry<String> advancementFileName = CONFIG.builder("advancement_file_name", Codec.STRING, DEFAULT_SCREENSHOTS_FILE_NAME)
+			.sanitizer(pattern -> ScreenshotFileNameParser.validate(pattern) ? pattern : DEFAULT_SCREENSHOTS_FILE_NAME)
 			.build();
 
 	// Panorama
-	public static final ConfigEntry<String> panoramaFolderName = CONFIG.builder("panorama_folder_name", Codec.STRING, "panorama_<datetime>")
-			.sanitizer(pattern -> ScreenshotFileNameParser.validate(pattern) ? pattern : "panorama_<datetime>")
+	public static final ConfigEntry<String> panoramaFolderName = CONFIG.builder("panorama_folder_name", Codec.STRING, DEFAULT_PANORAMA_FOLDER_NAME)
+			.sanitizer(pattern -> ScreenshotFileNameParser.validate(pattern) ? pattern : DEFAULT_PANORAMA_FOLDER_NAME)
 			.build();
 	public static final ConfigEntry<Integer> panoramaResolution = CONFIG.intEntry("panorama_resolution", 1024, 256, 4096);
 	// TODO peut être faire en sorte que cette option soit juste un raccourci pour minecraft.gameRenderer.getGameRenderState().optionsRenderState.panoramaSpeed qui est déjà une option de base du jeu
