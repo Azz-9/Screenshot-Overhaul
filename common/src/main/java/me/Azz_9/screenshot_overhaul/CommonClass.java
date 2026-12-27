@@ -23,6 +23,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
+import me.azz_9.flex_lib.client.FlexKeybinds;
 import me.azz_9.flex_lib.client.config.gui.FlexConfigs;
 import me.azz_9.flex_lib.platform.FlexMods;
 import me.Azz_9.screenshot_overhaul.client.Colors;
@@ -113,7 +114,7 @@ public class CommonClass {
 
 	public static void initKeyMappings() {
 		// panorama screenshot
-		panoramaScreenshot = Services.PLATFORM.registerKeyMapping(new KeyMapping("screenshot_overhaul.controls.panorama_screenshot", InputConstants.Type.KEYSYM, InputConstants.KEY_F9, KEYBIND_CATEGORY));
+		panoramaScreenshot = FlexKeybinds.register(new KeyMapping("screenshot_overhaul.controls.panorama_screenshot", InputConstants.Type.KEYSYM, InputConstants.KEY_F9, KEYBIND_CATEGORY));
 	}
 
 	public static void handleKeybindsHook() {
