@@ -21,8 +21,8 @@ import java.util.zip.CRC32;
 
 import me.Azz_9.screenshot_overhaul.ScreenshotLogger;
 import me.Azz_9.screenshot_overhaul.client.config.Config;
-import me.Azz_9.screenshot_overhaul.compat.CompatManager;
 import me.Azz_9.screenshot_overhaul.platform.Services;
+import me.azz_9.flex_lib.platform.FlexMods;
 
 public class MetadataUtils {
 
@@ -199,7 +199,7 @@ public class MetadataUtils {
 		}
 
 		String shader = null;
-		if (CompatManager.irisPresent()) {
+		if (FlexMods.isIrisLoaded()) {
 			shader = Services.PLATFORM.getShaderName();
 		}
 

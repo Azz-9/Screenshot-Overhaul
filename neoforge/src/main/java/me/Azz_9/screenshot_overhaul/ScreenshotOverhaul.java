@@ -7,7 +7,7 @@ import net.neoforged.neoforge.common.NeoForge;
 
 import me.Azz_9.screenshot_overhaul.compat.XaeroWorldmapScreenEvents;
 import me.Azz_9.screenshot_overhaul.platform.NeoForgePlatformHelper;
-import me.Azz_9.screenshot_overhaul.platform.Services;
+import me.azz_9.flex_lib.platform.FlexMods;
 
 @Mod(Constants.MOD_ID)
 public class ScreenshotOverhaul {
@@ -28,7 +28,7 @@ public class ScreenshotOverhaul {
 
 		eventBus.addListener(FMLClientSetupEvent.class, (event) -> CommonClass.init());
 
-		if (Services.PLATFORM.isModLoaded("xaeroworldmap")) {
+		if (FlexMods.isXaeroWorldMapLoaded()) {
 			XaeroWorldmapScreenEvents.register(NeoForge.EVENT_BUS);
 		}
     }

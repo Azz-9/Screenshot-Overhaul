@@ -10,10 +10,10 @@ import java.util.function.Function;
 
 import me.Azz_9.screenshot_overhaul.Constants;
 import me.Azz_9.screenshot_overhaul.client.config.Config;
-import me.Azz_9.screenshot_overhaul.platform.Services;
 import me.azz_9.flex_lib.client.config.ConfigSession;
 import me.azz_9.flex_lib.client.config.gui.ConfigTab;
 import me.azz_9.flex_lib.client.config.gui.FlexConfigs;
+import me.azz_9.flex_lib.platform.FlexPlatform;
 
 /**
  * The API of Screenshot Overhaul for addons. The config system is the one of Flex Lib: an addon declares its values in
@@ -44,7 +44,7 @@ public class ScreenshotOverhaulApi {
 	}
 
 	public static @NonNull Path getConfigDirectory() {
-		return Services.PLATFORM.getConfigDir();
+		return FlexPlatform.configDir();
 	}
 
 	public static @NonNull Screen getSettingsScreen(@Nullable Screen parent) {

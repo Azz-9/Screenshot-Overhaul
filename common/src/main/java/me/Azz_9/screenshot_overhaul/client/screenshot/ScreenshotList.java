@@ -20,8 +20,8 @@ import me.Azz_9.screenshot_overhaul.client.config.Config;
 import me.Azz_9.screenshot_overhaul.client.metadata.Metadata;
 import me.Azz_9.screenshot_overhaul.client.metadata.MetadataUtils;
 import me.Azz_9.screenshot_overhaul.client.panorama.Panorama;
-import me.Azz_9.screenshot_overhaul.compat.CompatManager;
 import me.Azz_9.screenshot_overhaul.compat.journeyMap.JourneyMapIntegration;
+import me.azz_9.flex_lib.platform.FlexMods;
 
 public class ScreenshotList {
 	private static final @NonNull List<String> ACCEPTED_SCREENSHOT_FILE_EXTENSIONS = List.of(".png");
@@ -197,7 +197,7 @@ public class ScreenshotList {
 				listener.accept(snapshot);
 			});
 		}
-		if (CompatManager.journeyMapPresent()) {
+		if (FlexMods.isJourneyMapLoaded()) {
 			MINECRAFT.execute(JourneyMapIntegration::onScreenshotListChange);
 		}
 	}
