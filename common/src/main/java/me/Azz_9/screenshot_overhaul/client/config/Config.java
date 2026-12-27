@@ -26,13 +26,13 @@ import me.Azz_9.screenshot_overhaul.client.gui.components.gallery.SortMode;
 import me.Azz_9.screenshot_overhaul.client.gui.config.PathOption;
 import me.Azz_9.screenshot_overhaul.client.gui.config.ResolutionOption;
 import me.Azz_9.screenshot_overhaul.client.screenshot.ScreenshotFileNameParser;
-import me.Azz_9.screenshot_overhaul.compat.CompatManager;
 import me.Azz_9.screenshot_overhaul.utils.PathUtils;
 import me.azz_9.flex_lib.client.ITranslatable;
 import me.azz_9.flex_lib.client.config.gui.ConfigScreen;
 import me.azz_9.flex_lib.client.config.options.*;
 import me.azz_9.flex_lib.config.ConfigEntry;
 import me.azz_9.flex_lib.config.ModConfig;
+import me.azz_9.flex_lib.platform.FlexMods;
 
 /**
  * The config of the mod, on Flex Lib's config API. The values are the
@@ -156,10 +156,10 @@ public class Config {
 		EnumOption<ScreenButtonStyle> pauseScreenButtonStyleOption = EnumOption.builder(pauseScreenButtonStyle)
 				.build();
 		BooleanOption showScreenshotsOnXaerosWorldMapOption = BooleanOption.builder(showScreenshotsOnXaerosWorldMap)
-				.dependsOn(CompatManager::xaerosWorldMapPresent)
+				.dependsOn(FlexMods::isXaeroWorldMapLoaded)
 				.build();
 		BooleanOption showScreenshotsOnJourneyMapOption = BooleanOption.builder(showScreenshotsOnJourneyMap)
-				.dependsOn(CompatManager::journeyMapPresent)
+				.dependsOn(FlexMods::isJourneyMapLoaded)
 				.build();
 
 		// Screenshot

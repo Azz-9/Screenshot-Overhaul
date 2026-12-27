@@ -11,7 +11,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import me.Azz_9.screenshot_overhaul.client.panorama.ScreenshotContext;
-import me.Azz_9.screenshot_overhaul.platform.Services;
+import me.azz_9.flex_lib.platform.FlexMods;
 
 @Mixin(VulkanCommandEncoder.class)
 public abstract class VulkanCommandEncoderMixin {
@@ -24,7 +24,7 @@ public abstract class VulkanCommandEncoderMixin {
 
 	@Inject(method = "awaitSubmitCompletion", at = @At("HEAD"), cancellable = true)
 	private void awaitSubmitCompletion(long submitIndex, long timeoutNS, CallbackInfoReturnable<Boolean> cir) {
-		if (ScreenshotContext.capturingPanorama && Services.PLATFORM.isModLoaded("sodium")) {
+		if (ScreenshotContext.capturingPanorama && FlexMods.isSodiumLoaded()) {
 			// a non-blocking poll on the current submit must stay false: its commands are not submitted yet,
 			// so running the screenshot readback now would give a black image
 			if (submitIndex >= this.currentSubmitIndex && timeoutNS == 0) return;

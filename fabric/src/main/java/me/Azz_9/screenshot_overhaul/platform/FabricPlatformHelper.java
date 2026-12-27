@@ -3,7 +3,6 @@ package me.Azz_9.screenshot_overhaul.platform;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
-import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
@@ -11,33 +10,10 @@ import net.minecraft.client.gui.navigation.ScreenRectangle;
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 
-import java.nio.file.Path;
-
 import me.Azz_9.screenshot_overhaul.compat.IrisCompat;
 import me.Azz_9.screenshot_overhaul.platform.services.IPlatformHelper;
-import me.azz_9.flex_lib.FlexConstants;
 
 public class FabricPlatformHelper implements IPlatformHelper {
-
-    @Override
-    public String getPlatformName() {
-		return FlexConstants.FABRIC;
-    }
-
-    @Override
-    public boolean isModLoaded(String modId) {
-        return FabricLoader.getInstance().isModLoaded(modId);
-    }
-
-    @Override
-    public boolean isDevelopmentEnvironment() {
-        return FabricLoader.getInstance().isDevelopmentEnvironment();
-    }
-
-	@Override
-	public @NonNull Path getConfigDir() {
-		return FabricLoader.getInstance().getConfigDir();
-	}
 
 	@Override
 	public @NonNull String getShaderName() {
