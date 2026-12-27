@@ -19,7 +19,7 @@ import java.util.Optional;
 import java.util.concurrent.atomic.AtomicReference;
 
 import me.Azz_9.screenshot_overhaul.ScreenshotLogger;
-import me.Azz_9.screenshot_overhaul.client.config.ConfigFlexLib;
+import me.Azz_9.screenshot_overhaul.client.config.Config;
 import me.Azz_9.screenshot_overhaul.client.screenshot.Screenshot;
 import me.Azz_9.screenshot_overhaul.client.texture.DynamicCubeMapTexture;
 
@@ -56,7 +56,7 @@ public class PanoramaHolder {
 					texture.apply(contents);
 					MINECRAFT.getTextureManager().register(PANORAMA_LOCATION, texture);
 					currentPanorama = null;
-					ConfigFlexLib.selectedPanoramaUUID.setValue(Optional.empty());
+					Config.selectedPanoramaUUID.setValue(Optional.empty());
 				});
 
 			} finally {
@@ -90,7 +90,7 @@ public class PanoramaHolder {
 					// Dernier check sur le main thread : on est toujours le task courant ?
 					register(images, PANORAMA_LOCATION);
 					currentPanorama = panorama;
-					ConfigFlexLib.selectedPanoramaUUID.setValue(Optional.of(currentPanorama.uuid()));
+					Config.selectedPanoramaUUID.setValue(Optional.of(currentPanorama.uuid()));
 				});
 			} finally {
 				// Se retire proprement de la référence (seulement si c'est encore nous)

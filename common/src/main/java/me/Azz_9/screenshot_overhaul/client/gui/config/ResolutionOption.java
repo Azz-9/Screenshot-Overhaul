@@ -1,7 +1,7 @@
 package me.Azz_9.screenshot_overhaul.client.gui.config;
 
-import static me.Azz_9.screenshot_overhaul.client.config.ConfigFlexLib.MAX_WINDOW_SIZE;
-import static me.Azz_9.screenshot_overhaul.client.config.ConfigFlexLib.MIN_WINDOW_SIZE;
+import static me.Azz_9.screenshot_overhaul.client.config.Config.MAX_WINDOW_SIZE;
+import static me.Azz_9.screenshot_overhaul.client.config.Config.MIN_WINDOW_SIZE;
 
 import net.minecraft.network.chat.Component;
 
@@ -11,9 +11,9 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
+import me.Azz_9.screenshot_overhaul.client.config.Config.Resolution2D;
 import me.azz_9.flex_lib.client.config.ConfigOption;
 import me.azz_9.flex_lib.config.ConfigEntry;
-import me.Azz_9.screenshot_overhaul.client.config.ConfigFlexLib.Resolution2D;
 
 /**
  * A {@link Resolution2D} typed as two numbers, with buttons that fill them with a usual resolution

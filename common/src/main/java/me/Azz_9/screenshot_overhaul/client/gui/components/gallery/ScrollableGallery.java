@@ -12,24 +12,26 @@ import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
 
-import me.azz_9.flex_lib.client.component.button.FlexCycleButton;
-import me.azz_9.flex_lib.client.component.button.FlexIconButton;
+import me.Azz_9.screenshot_overhaul.client.Colors;
+import me.Azz_9.screenshot_overhaul.client.CommonSprites;
+import me.Azz_9.screenshot_overhaul.client.config.Config;
+import me.Azz_9.screenshot_overhaul.client.screenshot.ScreenshotList;
+import me.Azz_9.screenshot_overhaul.client.screenshot.ScreenshotManager;
 import me.azz_9.flex_lib.client.component.Div;
 import me.azz_9.flex_lib.client.component.FlexText;
+import me.azz_9.flex_lib.client.component.button.FlexCycleButton;
+import me.azz_9.flex_lib.client.component.button.FlexIconButton;
 import me.azz_9.flex_lib.client.component.image.LoadingSpinner;
 import me.azz_9.flex_lib.client.component.input.TextInput;
 import me.azz_9.flex_lib.client.config.gui.Clicks;
 import me.azz_9.flex_lib.client.event.input.InputEvent;
-import me.azz_9.flex_lib.client.style.*;
+import me.azz_9.flex_lib.client.style.Sides;
+import me.azz_9.flex_lib.client.style.StyleProperties;
 import me.azz_9.flex_lib.client.style.grid.*;
-import me.azz_9.flex_lib.client.style.length.*;
+import me.azz_9.flex_lib.client.style.length.Dimension;
+import me.azz_9.flex_lib.client.style.length.Length;
 import me.azz_9.flex_lib.client.style.property.*;
 import me.azz_9.flex_lib.config.ConfigEntry;
-import me.Azz_9.screenshot_overhaul.client.Colors;
-import me.Azz_9.screenshot_overhaul.client.CommonSprites;
-import me.Azz_9.screenshot_overhaul.client.config.ConfigFlexLib;
-import me.Azz_9.screenshot_overhaul.client.screenshot.ScreenshotList;
-import me.Azz_9.screenshot_overhaul.client.screenshot.ScreenshotManager;
 
 public abstract class ScrollableGallery<T extends AbstractGalleryEntryWidget> extends Div {
 
@@ -111,7 +113,7 @@ public abstract class ScrollableGallery<T extends AbstractGalleryEntryWidget> ex
 		openFolderButton = FlexIconButton.basic20x20(CommonSprites.FOLDER_SPRITE);
 		openFolderButton.setTooltip("screenshot_overhaul.gallery_widget.open_screenshot_folder");
 		Clicks.onPress(openFolderButton, () ->
-				Util.getPlatform().openPath(ConfigFlexLib.getAbsoluteScreenshotsDir()));
+				Util.getPlatform().openPath(Config.getAbsoluteScreenshotsDir()));
 		openFolderButton.declaredStyle()
 				.set(StyleProperties.MARGIN_LEFT, Dimension.auto());
 

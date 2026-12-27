@@ -18,15 +18,10 @@ import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 
 import java.nio.file.Path;
-import java.util.ArrayList;
-import java.util.Iterator;
-import java.util.List;
-import java.util.Optional;
-import java.util.UUID;
+import java.util.*;
 
-import me.azz_9.flex_lib.client.config.gui.FlexConfigs;
 import me.Azz_9.screenshot_overhaul.client.Colors;
-import me.Azz_9.screenshot_overhaul.client.config.ConfigFlexLib;
+import me.Azz_9.screenshot_overhaul.client.config.Config;
 import me.Azz_9.screenshot_overhaul.client.panorama.Panorama;
 import me.Azz_9.screenshot_overhaul.client.panorama.PanoramaHolder;
 import me.Azz_9.screenshot_overhaul.client.preview.ScreenshotPreview;
@@ -35,6 +30,7 @@ import me.Azz_9.screenshot_overhaul.client.screenshot.ScreenshotManager;
 import me.Azz_9.screenshot_overhaul.compat.CompatManager;
 import me.Azz_9.screenshot_overhaul.compat.journeyMap.JourneyMapIntegration;
 import me.Azz_9.screenshot_overhaul.platform.Services;
+import me.azz_9.flex_lib.client.config.gui.FlexConfigs;
 
 // This class is part of the common project meaning it is shared between all supported loaders. Code written here can only
 // import and access the vanilla codebase, libraries used by vanilla, and optionally third party libraries that provide
@@ -71,17 +67,17 @@ public class CommonClass {
 		MINECRAFT = Minecraft.getInstance();
 
 		// the config is loaded when ConfigFlexLib is first used
-		ConfigFlexLib.screenshotsDir.addListener(CommonClass::onScreenshotDirectoryChanged);
-		FlexConfigs.registerScreen(Constants.MOD_ID, ConfigFlexLib::screen);
+		Config.screenshotsDir.addListener(CommonClass::onScreenshotDirectoryChanged);
+		FlexConfigs.registerScreen(Constants.MOD_ID, Config::screen);
 
 		if (CompatManager.journeyMapPresent()) {
-			ConfigFlexLib.showScreenshotsOnJourneyMap.addListener(_ -> JourneyMapIntegration.onScreenshotListChange());
+			Config.showScreenshotsOnJourneyMap.addListener(_ -> JourneyMapIntegration.onScreenshotListChange());
 		}
 
 		// load screenshots
 		ScreenshotList.loadAsync();
 		ScreenshotManager.load();
-		Optional<UUID> selectedPanoramaUUID = ConfigFlexLib.selectedPanoramaUUID.value();
+		Optional<UUID> selectedPanoramaUUID = Config.selectedPanoramaUUID.value();
 		if (selectedPanoramaUUID.isPresent()) {
 			ScreenshotList.whenPanoramasLoaded(panoramas -> {
 				Panorama selectedPanorama = null;
@@ -122,8 +118,8 @@ public class CommonClass {
 
 	public static boolean handleGlobalKeyPressHook(InputConstants.Key key, boolean controlDown) {
 		if (getPanoramaScreenshotKeybind() != null && getPanoramaScreenshotKeybind().matches(key)) {
-			Component text = MINECRAFT.grabPanoramixScreenshot(ConfigFlexLib.getAbsoluteScreenshotsDir().toFile());
-			if (ConfigFlexLib.showChatMessage.value()) {
+			Component text = MINECRAFT.grabPanoramixScreenshot(Config.getAbsoluteScreenshotsDir().toFile());
+			if (Config.showChatMessage.value()) {
 				MINECRAFT.showDebugChat(text);
 			}
 			return true;
@@ -151,7 +147,7 @@ public class CommonClass {
 
 	private static void renderScreenshotFlash(@NonNull GuiGraphicsExtractor graphics) {
 		long elapsed = System.currentTimeMillis() - lastScreenshotTime;
-		if (ConfigFlexLib.screenshotFlash.value() && elapsed < FLASH_DURATION) {
+		if (Config.screenshotFlash.value() && elapsed < FLASH_DURATION) {
 			graphics.fill(0, 0, graphics.guiWidth(), graphics.guiHeight(), ARGB.color(1 - Ease.outCubic((float) elapsed / FLASH_DURATION), Colors.WHITE));
 		}
 	}
