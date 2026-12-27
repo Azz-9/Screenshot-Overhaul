@@ -1,75 +1,50 @@
 package me.Azz_9.screenshot_overhaul.client.gui.components.gallery;
 
-import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.util.Ease;
-
+import org.jetbrains.annotations.NotNull;
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 
 import java.nio.file.Path;
 
-import me.Azz_9.screenshot_overhaul.client.Colors;
-import me.Azz_9.screenshot_overhaul.client.gui.components.SimpleParentWidget;
-import me.Azz_9.screenshot_overhaul.client.gui.trackableChanges.TrackableChanges;
+import me.azz_9.flex_lib.client.component.Div;
+import me.azz_9.flex_lib.client.config.TrackableChanges;
+import me.azz_9.flex_lib.client.style.property.Display;
+import me.azz_9.flex_lib.client.style.property.FlexDirection;
+import me.azz_9.flex_lib.client.style.property.Position;
+import me.azz_9.flex_lib.client.style.StyleProperties;
 import me.Azz_9.screenshot_overhaul.utils.PathUtils;
 
-public abstract class AbstractGalleryEntryWidget extends SimpleParentWidget implements TrackableChanges {
+public abstract class AbstractGalleryEntryWidget extends Div implements TrackableChanges {
 
-	protected static final int BUTTON_SIZE = 10;
-	private static final int BUTTON_FADE_DURATION = 250;
-	public static final int DEFAULT_NAME_HEIGHT = 30;
-
-	private long startTime;
-	private boolean wasHovered;
-	private float progress;
-
-	private @Nullable EntryToggleButton topLeftButton;
-	private @Nullable EntryToggleButton topRightButton;
+	protected static final int BUTTON_SIZE = 8;
+	protected static final int DEFAULT_NAME_HEIGHT = 30;
 
 	private final @NonNull Path parentFolder;
+	private boolean shownInGallery = true;
 
-	protected AbstractGalleryEntryWidget(int x, int y, int width, int height, @NonNull Path parentFolder) {
-		super(x, y, width, height);
+	protected AbstractGalleryEntryWidget(final @NotNull Path parentFolder) {
+		declaredStyle()
+				.set(StyleProperties.DISPLAY, Display.FLEX)
+				.set(StyleProperties.FLEX_DIRECTION, FlexDirection.COLUMN)
+				.set(StyleProperties.POSITION, Position.RELATIVE);
+
 		this.parentFolder = parentFolder;
 	}
 
-	protected @NonNull Path getParentFolder() {
-		return parentFolder;
+	public void hideFromGallery() {
+		shownInGallery = false;
+		declaredStyle()
+				.set(StyleProperties.DISPLAY, Display.NONE);
 	}
 
-	@Override
-	public boolean isValid() {
-		return PathUtils.isValidFileName(getName()) && (!PathUtils.exists(getParentFolder(), getName()) || !hasNameChanged());
+	public void showInGallery() {
+		shownInGallery = true;
+		declaredStyle()
+				.set(StyleProperties.DISPLAY, Display.FLEX);
 	}
 
-	@Override
-	public void setWidth(int width) {
-		if (getWidth() != width) {
-			super.setWidth(width);
-			updateChildrenPos();
-		}
-	}
-
-	@Override
-	public void setHeight(int height) {
-		if (getHeight() != height) {
-			super.setHeight(height);
-			updateChildrenPos();
-		}
-	}
-
-	public void setTopLeftButton(@Nullable EntryToggleButton topLeftButton) {
-		if (topLeftButton != null) {
-			addChild(topLeftButton);
-		}
-		this.topLeftButton = topLeftButton;
-	}
-
-	public void setTopRightButton(@Nullable EntryToggleButton topRightButton) {
-		if (topRightButton != null) {
-			addChild(topRightButton);
-		}
-		this.topRightButton = topRightButton;
+	public boolean isShownInGallery() {
+		return shownInGallery;
 	}
 
 	protected abstract boolean hasNameChanged();
@@ -94,43 +69,12 @@ public abstract class AbstractGalleryEntryWidget extends SimpleParentWidget impl
 
 	public abstract @Nullable String getServerIp();
 
-	private void updateAnimation() {
-		progress = Ease.outQuad(Math.clamp((float) (System.currentTimeMillis() - startTime) / BUTTON_FADE_DURATION, 0, 1));
-		if (!isHovered())
-			progress = 1.0f - progress;
-	}
-
-	protected void updateChildrenPos() {
-		if (topLeftButton != null) topLeftButton.setPosition(getX(), getY());
-		if (topRightButton != null) topRightButton.setPosition(getRight() - topRightButton.getWidth(), getY());
+	protected @NonNull Path getParentFolder() {
+		return parentFolder;
 	}
 
 	@Override
-	protected void extractWidgetRenderState(@NonNull GuiGraphicsExtractor graphics) {
-		int mouseX = graphics.mouseX();
-		int mouseY = graphics.mouseY();
-		float deltaTicks = graphics.partialTicks();
-		if (wasHovered != isHovered()) {
-			startTime = System.currentTimeMillis();
-		}
-
-		updateAnimation();
-
-		// fond global
-		graphics.fill(getX(), getY(), getX() + getWidth(), getY() + getHeight(), Colors.BLACK_TRANSPARENT);
-
-		super.extractWidgetRenderState(graphics);
-
-		if (topLeftButton != null) renderButton(topLeftButton, graphics, mouseX, mouseY, deltaTicks, progress);
-		if (topRightButton != null) renderButton(topRightButton, graphics, mouseX, mouseY, deltaTicks, progress);
-
-		wasHovered = isHovered();
-	}
-
-	private void renderButton(@NonNull EntryToggleButton button, @NonNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float deltaTicks, float animationProgress) {
-		if (isHovered() && button.active || button.isToggled()) {
-			button.setProgress(button.isToggled() ? 1 : animationProgress);
-			button.extractRenderState(graphics);
-		}
+	public boolean isValid() {
+		return PathUtils.isValidFileName(getName()) && (!PathUtils.exists(getParentFolder(), getName()) || !hasNameChanged());
 	}
 }

@@ -6,7 +6,7 @@ import org.jspecify.annotations.Nullable;
 import java.io.File;
 import java.util.*;
 
-import me.Azz_9.screenshot_overhaul.client.config.Config;
+import me.Azz_9.screenshot_overhaul.client.config.ConfigFlexLib;
 import me.Azz_9.screenshot_overhaul.client.screenshot.Screenshot;
 
 /**
@@ -17,7 +17,7 @@ public record Panorama(@NonNull UUID uuid, @NonNull File folder, @Nullable Scree
 					   @NonNull String pathRelativeToScreenshotDir) {
 
 	public Panorama(@NonNull UUID id, @NonNull File folder, @Nullable Screenshot[] faces) {
-		this(id, folder, faces, Config.getInstance().getAbsoluteScreenshotsDir().relativize(folder.toPath()).toString());
+		this(id, folder, faces, ConfigFlexLib.getAbsoluteScreenshotsDir().relativize(folder.toPath()).toString());
 	}
 
 

@@ -21,7 +21,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-import me.Azz_9.screenshot_overhaul.client.config.Config;
+import me.Azz_9.screenshot_overhaul.client.config.ConfigFlexLib;
 import me.Azz_9.screenshot_overhaul.client.gui.screen.ScreenshotGalleryScreen;
 
 @Mixin(PauseScreen.class)
@@ -43,7 +43,7 @@ public abstract class PauseScreenMixin extends Screen {
 	@Expression("helper.addChild(iconButtonRow, 2, ?)")
 	@Inject(method = "createPauseMenu", at = @At("MIXINEXTRAS:EXPRESSION"))
 	private void insertButton(CallbackInfo ci, @Local(name = "iconButtonRow") LinearLayout iconButtonRow, @Local(name = "helper") GridLayout.RowHelper helper) {
-		switch (Config.getInstance().pauseScreenButtonStyle.getValue()) {
+		switch (ConfigFlexLib.pauseScreenButtonStyle.value()) {
 			case ICON -> iconButtonRow.addChild(SpriteIconButton.builder(
 							Component.translatable("screenshot_overhaul.options.screenshots"),
 							_ -> MINECRAFT.gui.setScreen(new ScreenshotGalleryScreen(this)),
