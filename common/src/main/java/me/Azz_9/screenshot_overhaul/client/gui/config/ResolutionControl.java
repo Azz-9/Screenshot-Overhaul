@@ -6,16 +6,16 @@ import org.jetbrains.annotations.Nullable;
 import java.util.function.IntFunction;
 import java.util.function.ToIntFunction;
 
-import me.azz_9.flex_lib.client.component.button.FlexButton;
+import me.Azz_9.screenshot_overhaul.client.config.Config.Resolution2D;
 import me.azz_9.flex_lib.client.component.Div;
+import me.azz_9.flex_lib.client.component.button.FlexButton;
 import me.azz_9.flex_lib.client.component.input.TextInput;
 import me.azz_9.flex_lib.client.config.gui.AbstractOptionControl;
 import me.azz_9.flex_lib.client.config.gui.Clicks;
 import me.azz_9.flex_lib.client.event.focus.BlurEvent;
 import me.azz_9.flex_lib.client.event.input.InputEvent;
-import me.azz_9.flex_lib.client.style.length.Length;
 import me.azz_9.flex_lib.client.style.StyleProperties;
-import me.Azz_9.screenshot_overhaul.client.config.ConfigFlexLib.Resolution2D;
+import me.azz_9.flex_lib.client.style.length.Length;
 
 /**
  * The control of a {@link ResolutionOption}: a button for each preset, then the width and the height in two fields.

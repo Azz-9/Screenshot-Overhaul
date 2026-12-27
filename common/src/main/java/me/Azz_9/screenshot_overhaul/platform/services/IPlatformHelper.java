@@ -1,8 +1,5 @@
 package me.Azz_9.screenshot_overhaul.platform.services;
 
-import static me.Azz_9.screenshot_overhaul.Constants.FABRIC;
-import static me.Azz_9.screenshot_overhaul.Constants.NEOFORGE;
-
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
@@ -20,14 +17,6 @@ public interface IPlatformHelper {
      * @return The name of the current platform.
      */
     String getPlatformName();
-
-	default boolean isFabric() {
-		return getPlatformName().equals(FABRIC);
-	}
-
-	default boolean isNeoForge() {
-		return getPlatformName().equals(NEOFORGE);
-	}
 
     /**
 	 * Checks if a mod with the given uuid is loaded.

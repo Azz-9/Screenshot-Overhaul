@@ -6,7 +6,7 @@ import net.minecraft.world.level.Level;
 import java.util.Iterator;
 import java.util.Objects;
 
-import me.Azz_9.screenshot_overhaul.client.config.ConfigFlexLib;
+import me.Azz_9.screenshot_overhaul.client.config.Config;
 import me.Azz_9.screenshot_overhaul.client.screenshot.Screenshot;
 import me.Azz_9.screenshot_overhaul.client.screenshot.ScreenshotList;
 import xaero.map.WorldMapSession;
@@ -20,7 +20,7 @@ public class ScreenshotRenderProvider extends ElementRenderProvider<Screenshot, 
 
 	@Override
 	public void begin(ElementRenderLocation location, ScreenshotRenderContext ctx) {
-		if (!ConfigFlexLib.showScreenshotsOnXaerosWorldMap.value()) {
+		if (!Config.showScreenshotsOnXaerosWorldMap.value()) {
 			iterator = null;
 			return;
 		}
