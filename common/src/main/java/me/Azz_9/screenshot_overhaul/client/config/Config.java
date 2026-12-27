@@ -41,7 +41,7 @@ import me.azz_9.flex_lib.config.ModConfig;
  * <p>The key of an entry is also the end of its label key ({@code screenshot_overhaul.config.<key>}), which is why
  * most of them are named after the translations that already exist.</p>
  */
-public class ConfigFlexLib {
+public class Config {
 
 	public static final String DEFAULT_SCREENSHOTS_FILE_NAME = "<datetime>";
 	public static final String DEFAULT_PANORAMA_FOLDER_NAME = "panorama_" + DEFAULT_SCREENSHOTS_FILE_NAME;

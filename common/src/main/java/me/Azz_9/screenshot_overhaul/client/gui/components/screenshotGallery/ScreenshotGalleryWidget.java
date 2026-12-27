@@ -9,19 +9,19 @@ import java.util.*;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.Consumer;
 
-import me.azz_9.flex_lib.client.component.button.FlexIconButton;
-import me.azz_9.flex_lib.client.config.gui.Clicks;
-import me.azz_9.flex_lib.client.screen.FlexScreen;
-import me.azz_9.flex_lib.client.style.length.Length;
-import me.azz_9.flex_lib.client.texture.LRUFlexTextureCache;
+import me.Azz_9.screenshot_overhaul.ScreenshotLogger;
 import me.Azz_9.screenshot_overhaul.client.CommonSprites;
-import me.Azz_9.screenshot_overhaul.client.config.ConfigFlexLib;
+import me.Azz_9.screenshot_overhaul.client.config.Config;
 import me.Azz_9.screenshot_overhaul.client.gui.components.gallery.ScrollableGallery;
 import me.Azz_9.screenshot_overhaul.client.gui.components.screenshotGallery.content.ScreenshotEntryWidget;
 import me.Azz_9.screenshot_overhaul.client.gui.components.screenshotGallery.content.ScreenshotThumbnailWidget;
 import me.Azz_9.screenshot_overhaul.client.screenshot.Screenshot;
 import me.Azz_9.screenshot_overhaul.client.screenshot.ScreenshotList;
-import me.Azz_9.screenshot_overhaul.ScreenshotLogger;
+import me.azz_9.flex_lib.client.component.button.FlexIconButton;
+import me.azz_9.flex_lib.client.config.gui.Clicks;
+import me.azz_9.flex_lib.client.screen.FlexScreen;
+import me.azz_9.flex_lib.client.style.length.Length;
+import me.azz_9.flex_lib.client.texture.LRUFlexTextureCache;
 
 public class ScreenshotGalleryWidget extends ScrollableGallery<ScreenshotEntryWidget> {
 
@@ -40,7 +40,7 @@ public class ScreenshotGalleryWidget extends ScrollableGallery<ScreenshotEntryWi
 			@NotNull Consumer<Screenshot> onDeleteRequested,
 			@NotNull Class<T> screenClass
 	) {
-		super(ConfigFlexLib.screenshotSortOrder, Length.px(140), 16f / 9f, "screenshot_overhaul.gallery_widget.no_screenshot");
+		super(Config.screenshotSortOrder, Length.px(140), 16f / 9f, "screenshot_overhaul.gallery_widget.no_screenshot");
 		this.onEntriesChanged = onEntriesChanged;
 		this.onThumbnailClicked = onThumbnailClicked;
 		this.onDeleteRequested = onDeleteRequested;
@@ -48,7 +48,7 @@ public class ScreenshotGalleryWidget extends ScrollableGallery<ScreenshotEntryWi
 		FlexIconButton settingsButton = FlexIconButton.basic20x20(CommonSprites.SETTINGS_SPRITE);
 		settingsButton.setTooltip("screenshot_overhaul.settings");
 		Clicks.onPress(settingsButton, () ->
-				MINECRAFT.gui.setScreen(ConfigFlexLib.screen(MINECRAFT.gui.screen())));
+				MINECRAFT.gui.setScreen(Config.screen(MINECRAFT.gui.screen())));
 		getTopBar().add(settingsButton);
 
 		ScreenshotList.whenScreenshotsLoaded((screenshots -> {

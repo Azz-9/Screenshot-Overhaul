@@ -1,7 +1,5 @@
 package me.Azz_9.screenshot_overhaul.platform;
 
-import static me.Azz_9.screenshot_overhaul.Constants.FABRIC;
-
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
@@ -17,12 +15,13 @@ import java.nio.file.Path;
 
 import me.Azz_9.screenshot_overhaul.compat.IrisCompat;
 import me.Azz_9.screenshot_overhaul.platform.services.IPlatformHelper;
+import me.azz_9.flex_lib.FlexConstants;
 
 public class FabricPlatformHelper implements IPlatformHelper {
 
     @Override
     public String getPlatformName() {
-		return FABRIC;
+		return FlexConstants.FABRIC;
     }
 
     @Override

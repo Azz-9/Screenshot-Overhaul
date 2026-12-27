@@ -10,20 +10,20 @@ import java.util.Map;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.Consumer;
 
-import me.azz_9.flex_lib.client.component.button.FlexButton;
-import me.azz_9.flex_lib.client.config.gui.Clicks;
-import me.azz_9.flex_lib.client.screen.FlexScreen;
-import me.azz_9.flex_lib.client.style.length.Dimension;
-import me.azz_9.flex_lib.client.style.length.Length;
-import me.azz_9.flex_lib.client.style.StyleProperties;
+import me.Azz_9.screenshot_overhaul.ScreenshotLogger;
 import me.Azz_9.screenshot_overhaul.client.cache.PanoramaTextureCache;
-import me.Azz_9.screenshot_overhaul.client.config.ConfigFlexLib;
+import me.Azz_9.screenshot_overhaul.client.config.Config;
 import me.Azz_9.screenshot_overhaul.client.gui.components.gallery.ScrollableGallery;
 import me.Azz_9.screenshot_overhaul.client.gui.components.panoramaGallery.content.PanoramaEntryWidget;
 import me.Azz_9.screenshot_overhaul.client.panorama.Panorama;
 import me.Azz_9.screenshot_overhaul.client.screenshot.Screenshot;
 import me.Azz_9.screenshot_overhaul.client.screenshot.ScreenshotList;
-import me.Azz_9.screenshot_overhaul.ScreenshotLogger;
+import me.azz_9.flex_lib.client.component.button.FlexButton;
+import me.azz_9.flex_lib.client.config.gui.Clicks;
+import me.azz_9.flex_lib.client.screen.FlexScreen;
+import me.azz_9.flex_lib.client.style.StyleProperties;
+import me.azz_9.flex_lib.client.style.length.Dimension;
+import me.azz_9.flex_lib.client.style.length.Length;
 
 public class PanoramaGalleryWidget extends ScrollableGallery<PanoramaEntryWidget> {
 
@@ -43,7 +43,7 @@ public class PanoramaGalleryWidget extends ScrollableGallery<PanoramaEntryWidget
 			final @Nullable Runnable onResetToDefault,
 			final @NotNull Class<T> screenClass
 	) {
-		super(ConfigFlexLib.panoramaSortOrder, Length.px(MIN_THUMBNAIL_WIDTH), 1f,
+		super(Config.panoramaSortOrder, Length.px(MIN_THUMBNAIL_WIDTH), 1f,
 				"screenshot_overhaul.gallery_widget.no_panorama");
 		this.onEntriesChanged = onEntriesChanged;
 		this.onThumbnailClicked = onThumbnailClicked;
