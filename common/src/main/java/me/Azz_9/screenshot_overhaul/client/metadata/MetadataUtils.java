@@ -20,7 +20,7 @@ import java.util.*;
 import java.util.zip.CRC32;
 
 import me.Azz_9.screenshot_overhaul.ScreenshotLogger;
-import me.Azz_9.screenshot_overhaul.client.config.Config;
+import me.Azz_9.screenshot_overhaul.client.config.ConfigFlexLib;
 import me.Azz_9.screenshot_overhaul.compat.CompatManager;
 import me.Azz_9.screenshot_overhaul.platform.Services;
 
@@ -49,7 +49,7 @@ public class MetadataUtils {
 			Files.write(imageFile.toPath(), newBytes);
 		} catch (Exception e) {
 			ScreenshotLogger.error("Could not save screenshot metadata to {} : {}",
-					Config.getInstance().getAbsoluteScreenshotsDir().relativize(imageFile.toPath()), e.getMessage());
+					ConfigFlexLib.getAbsoluteScreenshotsDir().relativize(imageFile.toPath()), e.getMessage());
 		}
 	}
 
@@ -239,7 +239,7 @@ public class MetadataUtils {
 			Files.write(imageFile.toPath(), newBytes);
 		} catch (Exception e) {
 			ScreenshotLogger.error("Could not update screenshot metadata for {} : {}",
-					Config.getInstance().getAbsoluteScreenshotsDir().relativize(imageFile.toPath()), e.getMessage());
+					ConfigFlexLib.getAbsoluteScreenshotsDir().relativize(imageFile.toPath()), e.getMessage());
 		}
 	}
 

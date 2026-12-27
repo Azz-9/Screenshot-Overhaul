@@ -10,11 +10,11 @@ import net.minecraft.network.chat.Component;
 
 import org.jspecify.annotations.Nullable;
 
-import me.Azz_9.screenshot_overhaul.client.Colors;
+import me.azz_9.flex_lib.client.graphics.Loading;
 import me.Azz_9.screenshot_overhaul.client.cache.ScreenshotTextureCache;
-import me.Azz_9.screenshot_overhaul.client.gui.Loading;
-import me.Azz_9.screenshot_overhaul.client.gui.ScreenshotDrawHelper;
+import me.Azz_9.screenshot_overhaul.client.Colors;
 import me.Azz_9.screenshot_overhaul.client.screenshot.Screenshot;
+import me.Azz_9.screenshot_overhaul.client.ScreenshotDrawHelper;
 import me.Azz_9.screenshot_overhaul.client.texture.ScreenshotTexture;
 
 /**
@@ -80,10 +80,11 @@ public class ScreenshotViewer {
 					guiGraphics.guiHeight() - SCREENSHOT_PADDING,
 					Colors.BLACK_TRANSPARENT
 			);
-			Loading.drawLoadingSpinner(
+			Loading.renderSpinningSquares(
 					guiGraphics,
 					centerX, centerY,
-					boxH / 20, boxH / 10);
+					boxH / 20, boxH / 10,
+					1f);
 		} else {
 			ScreenshotDrawHelper.drawContainCenter(
 					guiGraphics,

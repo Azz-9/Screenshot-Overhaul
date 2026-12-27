@@ -20,10 +20,7 @@
     "entrypoints": {
         "main": [
 			"me.Azz_9.screenshot_overhaul.ScreenshotOverhaul"
-        ],
-		"modmenu": [
-			"me.Azz_9.screenshot_overhaul.compat.ModMenuCompat"
-		]
+        ]
     },
 
 	"mixins": [
@@ -36,6 +33,7 @@
 	"depends": {
         "fabricloader": ">=${fabric_loader_version}",
         "fabric-api": "*",
+		"flex_lib": "${flex_lib_fabric_range}",
 		"minecraft": "${minecraft_compatibility}",
         "java": ">=${java_version}"
     }

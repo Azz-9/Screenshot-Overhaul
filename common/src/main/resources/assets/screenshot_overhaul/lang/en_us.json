@@ -25,10 +25,12 @@
 	"screenshot_overhaul.gallery_widget.sort_mode.server_ip_asc": "Server IP asc",
 	"screenshot_overhaul.gallery_widget.sort_mode.folder_desc": "Folder desc",
 	"screenshot_overhaul.gallery_widget.sort_mode.folder_asc": "Folder asc",
-	"screenshot_overhaul.gallery_widget.no_folder": "No folder",
+	"screenshot_overhaul.gallery_widget.separator.no_folder": "No folder",
 	"screenshot_overhaul.gallery_widget.sort_mode.server_ip_desc": "Server IP desc",
 	"screenshot_overhaul.gallery_widget.open_screenshot_folder": "Open screenshot folder",
 	"screenshot_overhaul.gallery_widget.entry.name_already_taken": "There is already a file with the same name in this location",
+	"screenshot_overhaul.gallery_widget.separator.no_world": "No world",
+	"screenshot_overhaul.gallery_widget.separator.no_server": "No server",
 
 	"screenshot_overhaul.panorama_gallery.reset": "Reset to default",
 
@@ -47,7 +49,6 @@
 	"screenshot_overhaul.reset": "Reset",
 	"screenshot_overhaul.empty": "empty",
 	"screenshot_overhaul.edit_metadata": "Edit metadata",
-	"screenshot_overhaul.save": "Save",
 	"screenshot_overhaul.width": "Width",
 	"screenshot_overhaul.height": "Height",
 
@@ -69,21 +70,13 @@
 	"screenshot_overhaul.hide_from_worldmap": "Hide from worldmap",
 	"screenshot_overhaul.hidden_from_worldmap": "Hidden from worldmap",
 
-	"screenshot_overhaul.save_and_quit": "Save and quit",
-	"screenshot_overhaul.cancel": "Cancel",
-
 	"screenshot_overhaul.favorite": "Favorite",
 
 	"screenshot_overhaul.settings": "Settings",
-	"screenshot_overhaul.settings.reset_to_default": "Reset to default",
-	"screenshot_overhaul.settings.validation.invalid": "Invalid value",
-	"screenshot_overhaul.settings.validation.out_of_range": "Value must be between %s and %s",
-	"screenshot_overhaul.settings.unsaved.title": "Unsaved changes",
-	"screenshot_overhaul.settings.unsaved.body": "You have unsaved changes. Are you sure you want to quit without saving?",
-	"screenshot_overhaul.settings.unsaved.cancel": "Cancel",
-	"screenshot_overhaul.settings.unsaved.discard": "Quit and discard",
 	"screenshot_overhaul.settings.default_file_dialog_title.files_only": "Select a file",
 	"screenshot_overhaul.settings.default_file_dialog_title.directories_only": "Select a directory",
+
+	"screenshot_overhaul.config.title": "Screenshot overhaul config screen",
 
 	"screenshot_overhaul.config.category.general": "General",
 	"screenshot_overhaul.config.category.screenshot": "Screenshot",
@@ -94,8 +87,8 @@
 	"screenshot_overhaul.config.section.panorama_animation": "Panorama animation",
 
 	"screenshot_overhaul.config.enable_whole_mod": "Enable whole mod",
-	"screenshot_overhaul.config.title_button_style": "Title screen button style",
-	"screenshot_overhaul.config.pause_button_style": "Pause screen button style",
+	"screenshot_overhaul.config.title_screen_button_style": "Title screen button style",
+	"screenshot_overhaul.config.pause_screen_button_style": "Pause screen button style",
 	"screenshot_overhaul.config.button_style.icon": "Icon",
 	"screenshot_overhaul.config.button_style.classic": "Classic",
 	"screenshot_overhaul.config.show_screenshots_on_xaeros_world_map": "Show screenshots on Xaero's World Map",
@@ -111,12 +104,12 @@
 	"screenshot_overhaul.config.hide_chat_on_screenshot": "Hide chat on screenshot",
 	"screenshot_overhaul.config.hide_hud_on_screenshot": "Hide hud on screenshot",
 	"screenshot_overhaul.config.hide_hand_on_screenshot": "Hide hand on screenshot",
-	"screenshot_overhaul.config.grab_on_advancement": "Grab screenshot on advancement",
+	"screenshot_overhaul.config.grab_screenshot_on_advancement": "Grab screenshot on advancement",
 	"screenshot_overhaul.config.advancement_screenshot_delay": "Advancement screenshot delay in ticks",
 	"screenshot_overhaul.config.use_advancement_file_name": "Use a different file name for advancements",
 	"screenshot_overhaul.config.advancement_file_name": "Advancement screenshots file name",
 	"screenshot_overhaul.config.advancement_file_name.tooltip": "<datetime>, <year>, <month>, <day>, <hour>, <minute>, <second>, <worldname>, <serverip>, <version>, <shader>, <advancement>",
-	"screenshot_overhaul.config.show_screenshot_preview": "Show preview",
+	"screenshot_overhaul.config.show_preview": "Show preview",
 	"screenshot_overhaul.config.preview_placement": "Preview placement",
 	"screenshot_overhaul.config.preview_placement.top_left": "Top left ⬉",
 	"screenshot_overhaul.config.preview_placement.top_right": "Top right ⬈",

@@ -16,7 +16,7 @@ import java.util.function.Supplier;
 import java.util.stream.Collectors;
 
 import me.Azz_9.screenshot_overhaul.ScreenshotLogger;
-import me.Azz_9.screenshot_overhaul.client.config.Config;
+import me.Azz_9.screenshot_overhaul.client.config.ConfigFlexLib;
 import me.Azz_9.screenshot_overhaul.client.metadata.Metadata;
 import me.Azz_9.screenshot_overhaul.client.metadata.MetadataUtils;
 import me.Azz_9.screenshot_overhaul.client.panorama.Panorama;
@@ -65,7 +65,7 @@ public class ScreenshotList {
 		Thread thread = new Thread(() -> {
 			List<Screenshot> result = new ArrayList<>();
 			try {
-				walkFollowingLinks(Config.getInstance().getAbsoluteScreenshotsDir(), dir -> {
+				walkFollowingLinks(ConfigFlexLib.getAbsoluteScreenshotsDir(), dir -> {
 				}, path -> {
 					if (!isScreenshot(path)) return;
 
@@ -233,7 +233,7 @@ public class ScreenshotList {
 				currentWatcher = FileSystems.getDefault().newWatchService();
 			}
 
-			Path root = Config.getInstance().getAbsoluteScreenshotsDir();
+			Path root = ConfigFlexLib.getAbsoluteScreenshotsDir();
 
 			walkFollowingLinks(root, dir -> {
 				try {

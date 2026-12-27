@@ -25,10 +25,12 @@
 	"screenshot_overhaul.gallery_widget.sort_mode.server_ip_asc": "IP serveur <",
 	"screenshot_overhaul.gallery_widget.sort_mode.folder_desc": "Dossier >",
 	"screenshot_overhaul.gallery_widget.sort_mode.folder_asc": "Dossier <",
-	"screenshot_overhaul.gallery_widget.no_folder": "Aucun dossier",
+	"screenshot_overhaul.gallery_widget.separator.no_folder": "Aucun dossier",
 	"screenshot_overhaul.gallery_widget.sort_mode.server_ip_desc": "IP serveur >",
 	"screenshot_overhaul.gallery_widget.open_screenshot_folder": "Ouvrir le dossier des captures d'écran",
 	"screenshot_overhaul.gallery_widget.entry.name_already_taken": "Il y a déjà un fichier avec le même nom à cet endroit",
+	"screenshot_overhaul.gallery_widget.separator.no_world": "Pas de monde",
+	"screenshot_overhaul.gallery_widget.separator.no_server": "Pas de serveur",
 
 	"screenshot_overhaul.panorama_gallery.reset": "Panorama par défaut",
 
@@ -47,7 +49,6 @@
 	"screenshot_overhaul.reset": "Réinitialiser",
 	"screenshot_overhaul.empty": "vide",
 	"screenshot_overhaul.edit_metadata": "Modifier les metadonnées",
-	"screenshot_overhaul.save": "Enregistrer",
 	"screenshot_overhaul.width": "Largeur",
 	"screenshot_overhaul.height": "Hauteur",
 
@@ -69,21 +70,13 @@
 	"screenshot_overhaul.hide_from_worldmap": "Cacher de la carte",
 	"screenshot_overhaul.hidden_from_worldmap": "Caché de la carte",
 
-	"screenshot_overhaul.save_and_quit": "Sauvegarder et quitter",
-	"screenshot_overhaul.cancel": "Annuler",
-
 	"screenshot_overhaul.favorite": "Favoris",
 
 	"screenshot_overhaul.settings": "Paramètres",
-	"screenshot_overhaul.settings.reset_to_default": "Réinitialiser à la valeur par défaut",
-	"screenshot_overhaul.settings.validation.invalid": "Valeur invalide",
-	"screenshot_overhaul.settings.validation.out_of_range": "La valeur doit être comprise entre %s et %s",
-	"screenshot_overhaul.settings.unsaved.title": "Changements non sauvegardés",
-	"screenshot_overhaul.settings.unsaved.body": "Vous avez des changements non sauvegardés. Êtes vous sûr de vouloir quitter sans sauvegarder ?",
-	"screenshot_overhaul.settings.unsaved.cancel": "Annuler",
-	"screenshot_overhaul.settings.unsaved.discard": "Quitter et annuler les modifications",
 	"screenshot_overhaul.settings.default_file_dialog_title.files_only": "Choisir un fichier",
 	"screenshot_overhaul.settings.default_file_dialog_title.directories_only": "Choisir un dossier",
+
+	"screenshot_overhaul.config.title": "Écran de configuration de Screenshot overhaul",
 
 	"screenshot_overhaul.config.category.general": "Général",
 	"screenshot_overhaul.config.category.screenshot": "Capture d'écran",
@@ -94,8 +87,8 @@
 	"screenshot_overhaul.config.section.panorama_animation": "Animation du panorama",
 
 	"screenshot_overhaul.config.enable_whole_mod": "Activer le mod",
-	"screenshot_overhaul.config.title_button_style": "Style du bouton dans l'écran titre",
-	"screenshot_overhaul.config.pause_button_style": "Style du bouton dans l'écran pause",
+	"screenshot_overhaul.config.title_screen_button_style": "Style du bouton dans l'écran titre",
+	"screenshot_overhaul.config.pause_screen_button_style": "Style du bouton dans l'écran pause",
 	"screenshot_overhaul.config.button_style.icon": "Icône",
 	"screenshot_overhaul.config.button_style.classic": "Classique",
 	"screenshot_overhaul.config.show_screenshots_on_xaeros_world_map": "Afficher les captures d'écran sur la Xaero's World Map",
@@ -111,12 +104,12 @@
 	"screenshot_overhaul.config.hide_chat_on_screenshot": "Cacher le tchat sur les captures d'écran",
 	"screenshot_overhaul.config.hide_hud_on_screenshot": "Cacher le hud sur les captures d'écran",
 	"screenshot_overhaul.config.hide_hand_on_screenshot": "Cacher la main sur les captures d'écran",
-	"screenshot_overhaul.config.grab_on_advancement": "Faire une capture d'écran lors d'un succcès",
+	"screenshot_overhaul.config.grab_screenshot_on_advancement": "Faire une capture d'écran lors d'un succcès",
 	"screenshot_overhaul.config.advancement_screenshot_delay": "Retard des captures d'écran des succès en ticks",
 	"screenshot_overhaul.config.use_advancement_file_name": "Utiliser un nom de fichier différent pour les succès",
 	"screenshot_overhaul.config.advancement_file_name": "Nom de fichier des captures de succès",
 	"screenshot_overhaul.config.advancement_file_name.tooltip": "<datetime>, <year>, <month>, <day>, <hour>, <minute>, <second>, <worldname>, <serverip>, <version>, <shader>, <advancement>",
-	"screenshot_overhaul.config.show_screenshot_preview": "Afficher la prévisualisation",
+	"screenshot_overhaul.config.show_preview": "Afficher la prévisualisation",
 	"screenshot_overhaul.config.preview_placement": "Placement de l'aperçu",
 	"screenshot_overhaul.config.preview_placement.top_left": "Haut gauche ⬉",
 	"screenshot_overhaul.config.preview_placement.top_right": "Haut droit ⬈",
