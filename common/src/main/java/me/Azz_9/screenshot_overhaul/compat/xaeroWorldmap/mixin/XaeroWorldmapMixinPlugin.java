@@ -7,17 +7,13 @@ import org.spongepowered.asm.mixin.extensibility.IMixinInfo;
 import java.util.List;
 import java.util.Set;
 
-import me.Azz_9.screenshot_overhaul.platform.Services;
+import me.azz_9.flex_lib.platform.FlexMods;
 
 public class XaeroWorldmapMixinPlugin implements IMixinConfigPlugin {
 
 	@Override
 	public boolean shouldApplyMixin(String targetClassName, String mixinClassName) {
-		if (Services.PLATFORM.isFabric()) {
-			return Services.PLATFORM.isModLoaded("xaeroworldmap");
-		} else {
-			return true; // can't check if xaero's worldmap is loaded now with neoforge
-		}
+		return FlexMods.isXaeroWorldMapLoaded();
 	}
 
 	@Override

@@ -17,9 +17,9 @@ import java.util.*;
 import java.util.function.Supplier;
 
 import me.Azz_9.screenshot_overhaul.client.panorama.ScreenshotContext;
-import me.Azz_9.screenshot_overhaul.compat.CompatManager;
 import me.Azz_9.screenshot_overhaul.platform.Services;
 import me.Azz_9.screenshot_overhaul.utils.PathUtils;
+import me.azz_9.flex_lib.platform.FlexMods;
 
 public final class ScreenshotFileNameParser {
 
@@ -53,7 +53,7 @@ public final class ScreenshotFileNameParser {
 		});
 		map.put("version", () -> SharedConstants.getCurrentVersion().id());
 		map.put("shader", () -> {
-			if (CompatManager.irisPresent())
+			if (FlexMods.isIrisLoaded())
 				return Services.PLATFORM.getShaderName();
 			else return "";
 		});
