@@ -19,8 +19,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import java.util.List;
 
 import me.Azz_9.screenshot_overhaul.CommonClass;
-import me.Azz_9.screenshot_overhaul.client.gui.components.screenshotGallery.ScreenshotPreviewWidget;
 import me.Azz_9.screenshot_overhaul.client.preview.ScreenshotPreview;
+import me.Azz_9.screenshot_overhaul.client.preview.ScreenshotPreviewWidget;
 
 @Mixin(Screen.class)
 public abstract class ScreenMixin {

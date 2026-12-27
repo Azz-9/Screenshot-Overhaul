@@ -7,7 +7,7 @@ import org.jspecify.annotations.NonNull;
 import java.io.File;
 import java.util.Objects;
 
-import me.Azz_9.screenshot_overhaul.client.config.Config;
+import me.Azz_9.screenshot_overhaul.client.config.ConfigFlexLib;
 import me.Azz_9.screenshot_overhaul.client.metadata.Metadata;
 import me.Azz_9.screenshot_overhaul.client.metadata.MetadataUtils;
 
@@ -23,7 +23,7 @@ public class Screenshot {
 	}
 
 	public Screenshot(@NonNull File file, @NonNull Metadata metadata) {
-		this(file, metadata, Config.getInstance().getAbsoluteScreenshotsDir().relativize(file.toPath()).toString());
+		this(file, metadata, ConfigFlexLib.getAbsoluteScreenshotsDir().relativize(file.toPath()).toString());
 	}
 
 	public @NonNull File file() {

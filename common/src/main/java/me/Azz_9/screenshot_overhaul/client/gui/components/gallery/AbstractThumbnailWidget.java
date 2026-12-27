@@ -1,61 +1,47 @@
 package me.Azz_9.screenshot_overhaul.client.gui.components.gallery;
 
-import static me.Azz_9.screenshot_overhaul.CommonClass.MINECRAFT;
+import org.jetbrains.annotations.NotNull;
+import org.jspecify.annotations.Nullable;
 
-import com.mojang.blaze3d.platform.InputConstants;
-import com.mojang.blaze3d.platform.cursor.CursorTypes;
+import me.azz_9.flex_lib.client.component.Div;
+import me.azz_9.flex_lib.client.component.FlexClickableDiv;
+import me.azz_9.flex_lib.client.style.length.Length;
+import me.azz_9.flex_lib.client.style.StyleProperties;
 
-import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.components.AbstractWidget;
-import net.minecraft.client.gui.narration.NarrationElementOutput;
-import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.input.MouseButtonInfo;
-import net.minecraft.network.chat.Component;
+public abstract class AbstractThumbnailWidget extends FlexClickableDiv {
 
-import org.jspecify.annotations.NonNull;
+	private @Nullable Div topLeftButton;
+	private @Nullable Div topRightButton;
 
-import me.Azz_9.screenshot_overhaul.client.gui.focusSystem.FocusableScreen;
-
-public abstract class AbstractThumbnailWidget extends AbstractWidget {
-
-	public AbstractThumbnailWidget(int x, int y, int width, int height, @NonNull Component message) {
-		super(x, y, width, height, message);
-	}
-
-	public void load() {
-	}
+	public abstract void load();
 
 	public abstract void showRightClickMenu(double mouseX, double mouseY);
 
-	// rendering
-
-	@Override
-	public void extractWidgetRenderState(@NonNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
-		handleCursor(graphics);
+	public void setTopLeftButton(@NotNull EntryToggleButton topLeftButton) {
+		setTopButton(topLeftButton, true);
 	}
 
-	@Override
-	protected void handleCursor(@NonNull GuiGraphicsExtractor graphics) {
-		if (this.isHovered() && this.shouldTakeFocusAfterInteraction()) {
-			graphics.requestCursor(CursorTypes.POINTING_HAND);
+	public void setTopRightButton(@NotNull EntryToggleButton topRightButton) {
+		setTopButton(topRightButton, false);
+	}
+
+	public void setTopButton(@NotNull EntryToggleButton topButton, boolean left) {
+		Div button;
+		if (left) button = topLeftButton;
+		else button = topRightButton;
+
+		if (button != null) remove(button);
+
+		add(topButton);
+
+		// over the thumbnail: without it, the button would stay below the image, as in CSS
+		topButton.declaredStyle().set(StyleProperties.TOP, Length.zero());
+		if (left) {
+			topButton.declaredStyle().set(StyleProperties.LEFT, Length.zero());
+			topLeftButton = topButton;
+		} else {
+			topButton.declaredStyle().set(StyleProperties.RIGHT, Length.zero());
+			topRightButton = topButton;
 		}
-	}
-
-	// input
-
-	@Override
-	protected boolean isValidClickButton(MouseButtonInfo buttonInfo) {
-		return buttonInfo.button() == InputConstants.MOUSE_BUTTON_LEFT || buttonInfo.button() == InputConstants.MOUSE_BUTTON_RIGHT;
-	}
-
-	@Override
-	public void onClick(@NonNull MouseButtonEvent click, boolean doubled) {
-		if (MINECRAFT.screen instanceof FocusableScreen screen) {
-			screen.clearFocus();
-		}
-	}
-
-	@Override
-	protected void updateWidgetNarration(@NonNull NarrationElementOutput output) {
 	}
 }
