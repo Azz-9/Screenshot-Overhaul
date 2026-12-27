@@ -1,9 +1,7 @@
 package me.Azz_9.screenshot_overhaul.platform;
 
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
-import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
-import net.minecraft.client.KeyMapping;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 
@@ -28,11 +26,6 @@ public class FabricPlatformHelper implements IPlatformHelper {
 	@Override
 	public void registerOnStartTickEvent(@NonNull Runnable runnable) {
 		ClientTickEvents.START_CLIENT_TICK.register(_ -> runnable.run());
-	}
-
-	@Override
-	public @NonNull KeyMapping registerKeyMapping(@NonNull KeyMapping keyMapping) {
-		return KeyMappingHelper.registerKeyMapping(keyMapping);
 	}
 
 	@Override
