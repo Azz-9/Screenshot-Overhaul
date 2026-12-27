@@ -25,7 +25,7 @@ import java.util.UUID;
 
 import me.azz_9.flex_lib.client.config.gui.FlexConfigs;
 import me.Azz_9.screenshot_overhaul.client.Colors;
-import me.Azz_9.screenshot_overhaul.client.config.ConfigFlexLib;
+import me.Azz_9.screenshot_overhaul.client.config.Config;
 import me.Azz_9.screenshot_overhaul.client.panorama.Panorama;
 import me.Azz_9.screenshot_overhaul.client.panorama.PanoramaHolder;
 import me.Azz_9.screenshot_overhaul.client.preview.ScreenshotPreview;
@@ -69,18 +69,18 @@ public class CommonClass {
 
 		MINECRAFT = Minecraft.getInstance();
 
-		// the config is loaded when ConfigFlexLib is first used
-		ConfigFlexLib.screenshotsDir.addListener(CommonClass::onScreenshotDirectoryChanged);
-		FlexConfigs.registerScreen(Constants.MOD_ID, ConfigFlexLib::screen);
+		// the config is loaded when Config is first used
+		Config.screenshotsDir.addListener(CommonClass::onScreenshotDirectoryChanged);
+		FlexConfigs.registerScreen(Constants.MOD_ID, Config::screen);
 
 		if (CompatManager.journeyMapPresent()) {
-			ConfigFlexLib.showScreenshotsOnJourneyMap.addListener(_ -> JourneyMapIntegration.onScreenshotListChange());
+			Config.showScreenshotsOnJourneyMap.addListener(_ -> JourneyMapIntegration.onScreenshotListChange());
 		}
 
 		// load screenshots
 		ScreenshotList.loadAsync();
 		ScreenshotManager.load();
-		Optional<UUID> selectedPanoramaUUID = ConfigFlexLib.selectedPanoramaUUID.value();
+		Optional<UUID> selectedPanoramaUUID = Config.selectedPanoramaUUID.value();
 		if (selectedPanoramaUUID.isPresent()) {
 			ScreenshotList.whenPanoramasLoaded(panoramas -> {
 				Panorama selectedPanorama = null;
@@ -138,7 +138,7 @@ public class CommonClass {
 
 	private static void renderScreenshotFlash(@NonNull GuiGraphicsExtractor graphics) {
 		long elapsed = System.currentTimeMillis() - lastScreenshotTime;
-		if (ConfigFlexLib.screenshotFlash.value() && elapsed < FLASH_DURATION) {
+		if (Config.screenshotFlash.value() && elapsed < FLASH_DURATION) {
 			graphics.fill(0, 0, graphics.guiWidth(), graphics.guiHeight(), ARGB.color(1 - Ease.outCubic((float) elapsed / FLASH_DURATION), Colors.WHITE));
 		}
 	}

@@ -16,7 +16,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import me.Azz_9.screenshot_overhaul.CommonClass;
-import me.Azz_9.screenshot_overhaul.client.config.ConfigFlexLib;
+import me.Azz_9.screenshot_overhaul.client.config.Config;
 
 @Mixin(KeyboardHandler.class)
 public abstract class KeyboardHandlerMixin {
@@ -30,8 +30,8 @@ public abstract class KeyboardHandlerMixin {
 				CommonClass.getPanoramaScreenshotKeybind() != null &&
 				CommonClass.getPanoramaScreenshotKeybind().matches(event)) {
 
-			Component text = MINECRAFT.grabPanoramixScreenshot(ConfigFlexLib.getAbsoluteScreenshotsDir().toFile());
-			if (ConfigFlexLib.showChatMessage.value()) {
+			Component text = MINECRAFT.grabPanoramixScreenshot(Config.getAbsoluteScreenshotsDir().toFile());
+			if (Config.showChatMessage.value()) {
 				MINECRAFT.player.sendSystemMessage(text);
 			}
 		}

@@ -8,12 +8,12 @@ import org.jspecify.annotations.Nullable;
 import java.nio.file.Path;
 import java.util.function.Function;
 
+import me.Azz_9.screenshot_overhaul.Constants;
+import me.Azz_9.screenshot_overhaul.client.config.Config;
+import me.Azz_9.screenshot_overhaul.platform.Services;
 import me.azz_9.flex_lib.client.config.ConfigSession;
 import me.azz_9.flex_lib.client.config.gui.ConfigTab;
 import me.azz_9.flex_lib.client.config.gui.FlexConfigs;
-import me.Azz_9.screenshot_overhaul.client.config.ConfigFlexLib;
-import me.Azz_9.screenshot_overhaul.Constants;
-import me.Azz_9.screenshot_overhaul.platform.Services;
 
 /**
  * The API of Screenshot Overhaul for addons. The config system is the one of Flex Lib: an addon declares its values in
@@ -48,7 +48,7 @@ public class ScreenshotOverhaulApi {
 	}
 
 	public static @NonNull Screen getSettingsScreen(@Nullable Screen parent) {
-		return ConfigFlexLib.screen(parent);
+		return Config.screen(parent);
 	}
 
 	private record Context(@NonNull ConfigSession session) implements SettingsContext {

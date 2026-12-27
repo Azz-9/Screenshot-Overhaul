@@ -20,7 +20,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-import me.Azz_9.screenshot_overhaul.client.config.ConfigFlexLib;
+import me.Azz_9.screenshot_overhaul.client.config.Config;
 import me.Azz_9.screenshot_overhaul.client.gui.screen.ScreenshotGalleryScreen;
 
 @Mixin(PauseScreen.class)
@@ -41,7 +41,7 @@ public abstract class PauseScreenMixin extends Screen {
 
 	@Inject(method = "init", at = @At("TAIL"))
 	private void addIconButton(CallbackInfo ci) {
-		if (ConfigFlexLib.pauseScreenButtonStyle.value() == ConfigFlexLib.ScreenButtonStyle.ICON) {
+		if (Config.pauseScreenButtonStyle.value() == Config.ScreenButtonStyle.ICON) {
 			SpriteIconButton screenshotViewerButton = this.addRenderableWidget(
 					SpriteIconButton.TextAndIcon.builder(
 									Component.translatable("screenshot_overhaul.options.screenshots"),
@@ -76,7 +76,7 @@ public abstract class PauseScreenMixin extends Screen {
 			)
 	)
 	private void addClassicButton(CallbackInfo ci, @Local(name = "helper") GridLayout.RowHelper helper) {
-		if (ConfigFlexLib.pauseScreenButtonStyle.value() == ConfigFlexLib.ScreenButtonStyle.CLASSIC) {
+		if (Config.pauseScreenButtonStyle.value() == Config.ScreenButtonStyle.CLASSIC) {
 			helper.addChild(Button.builder(
 							Component.translatable("screenshot_overhaul.options.screenshots"),
 							_ -> MINECRAFT.setScreen(new ScreenshotGalleryScreen(this))

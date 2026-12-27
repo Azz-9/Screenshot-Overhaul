@@ -1,7 +1,5 @@
 package me.Azz_9.screenshot_overhaul.platform;
 
-import static me.Azz_9.screenshot_overhaul.Constants.NEOFORGE;
-
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
@@ -21,6 +19,7 @@ import java.nio.file.Path;
 
 import me.Azz_9.screenshot_overhaul.compat.IrisCompat;
 import me.Azz_9.screenshot_overhaul.platform.services.IPlatformHelper;
+import me.azz_9.flex_lib.FlexConstants;
 
 public class NeoForgePlatformHelper implements IPlatformHelper {
 
@@ -28,7 +27,7 @@ public class NeoForgePlatformHelper implements IPlatformHelper {
 
 	@Override
 	public @NonNull String getPlatformName() {
-		return NEOFORGE;
+		return FlexConstants.NEOFORGE;
 	}
 
 	@Override

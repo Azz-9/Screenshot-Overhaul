@@ -14,26 +14,26 @@ import org.jspecify.annotations.Nullable;
 
 import java.util.concurrent.CompletableFuture;
 
-import me.azz_9.flex_lib.client.component.button.FlexButton;
-import me.azz_9.flex_lib.client.component.Div;
-import me.azz_9.flex_lib.client.component.FlexElement;
-import me.azz_9.flex_lib.client.component.FlexNode;
-import me.azz_9.flex_lib.client.component.ScreenGeometry;
-import me.azz_9.flex_lib.client.config.gui.Clicks;
-import me.azz_9.flex_lib.client.style.length.Length;
-import me.azz_9.flex_lib.client.style.Sides;
-import me.azz_9.flex_lib.client.style.StyleProperties;
-import me.Azz_9.screenshot_overhaul.client.config.ConfigFlexLib;
+import me.Azz_9.screenshot_overhaul.client.config.Config;
 import me.Azz_9.screenshot_overhaul.client.gui.components.gallery.content.NameWidget;
 import me.Azz_9.screenshot_overhaul.client.gui.components.rightClickMenu.RightClickMenu;
-import me.Azz_9.screenshot_overhaul.client.gui.components.screenshotGallery.content.ScreenshotEntryWidget;
 import me.Azz_9.screenshot_overhaul.client.gui.components.screenshotGallery.FullViewWidget;
 import me.Azz_9.screenshot_overhaul.client.gui.components.screenshotGallery.ScreenshotGalleryWidget;
+import me.Azz_9.screenshot_overhaul.client.gui.components.screenshotGallery.content.ScreenshotEntryWidget;
 import me.Azz_9.screenshot_overhaul.client.gui.components.toasts.CustomToastId;
 import me.Azz_9.screenshot_overhaul.client.screenshot.DeleteScreenshot;
 import me.Azz_9.screenshot_overhaul.client.screenshot.Screenshot;
 import me.Azz_9.screenshot_overhaul.client.screenshot.ScreenshotList;
 import me.Azz_9.screenshot_overhaul.client.screenshot.ScreenshotManager;
+import me.azz_9.flex_lib.client.component.Div;
+import me.azz_9.flex_lib.client.component.FlexElement;
+import me.azz_9.flex_lib.client.component.FlexNode;
+import me.azz_9.flex_lib.client.component.ScreenGeometry;
+import me.azz_9.flex_lib.client.component.button.FlexButton;
+import me.azz_9.flex_lib.client.config.gui.Clicks;
+import me.azz_9.flex_lib.client.style.Sides;
+import me.azz_9.flex_lib.client.style.StyleProperties;
+import me.azz_9.flex_lib.client.style.length.Length;
 
 public class ScreenshotGalleryScreen extends AbstractGalleryScreen {
 
@@ -225,13 +225,13 @@ public class ScreenshotGalleryScreen extends AbstractGalleryScreen {
 		super.onSave();
 		// "Save and quit" does not go through onClose(): the renamed paths must be written here
 		ScreenshotManager.save();
-		ConfigFlexLib.CONFIG.trySave();
+		Config.CONFIG.trySave();
 	}
 
 	@Override
 	public void onClose() {
 		ScreenshotManager.save();
 		super.onClose();
-		ConfigFlexLib.CONFIG.trySave();
+		Config.CONFIG.trySave();
 	}
 }
