@@ -23,7 +23,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import me.Azz_9.screenshot_overhaul.client.config.Config;
 import me.Azz_9.screenshot_overhaul.client.gui.screen.ScreenshotGalleryScreen;
-import me.Azz_9.screenshot_overhaul.compat.CompatManager;
+import me.azz_9.flex_lib.platform.FlexMods;
 
 @Mixin(value = TitleScreen.class, priority = 1100)
 public abstract class TitleScreenMixin extends Screen {
@@ -86,7 +86,7 @@ public abstract class TitleScreenMixin extends Screen {
 				screenshotButtonY = widget.getY();
 
 				// right
-				if (!CompatManager.modMenuPresent() || !widget.getMessage().contains(Component.translatable("menu.online"))) {
+				if (!FlexMods.isModMenuLoaded() || !widget.getMessage().contains(Component.translatable("menu.online"))) {
 					screenshotButtonX = widget.getRight() + screenshot_overhaul$MARGIN;
 					if (!screenshot_overhaul$overlapsWithAnyChildren(screenshotButtonX, screenshotButtonY, screenshot_overhaul$SIZE, screenshot_overhaul$SIZE)) {
 						break;

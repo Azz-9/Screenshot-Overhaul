@@ -4,9 +4,6 @@ import net.minecraft.client.KeyMapping;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.neoforged.bus.api.IEventBus;
-import net.neoforged.fml.ModList;
-import net.neoforged.fml.loading.FMLLoader;
-import net.neoforged.fml.loading.FMLPaths;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
@@ -15,35 +12,12 @@ import net.neoforged.neoforge.common.NeoForge;
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 
-import java.nio.file.Path;
-
 import me.Azz_9.screenshot_overhaul.compat.IrisCompat;
 import me.Azz_9.screenshot_overhaul.platform.services.IPlatformHelper;
-import me.azz_9.flex_lib.FlexConstants;
 
 public class NeoForgePlatformHelper implements IPlatformHelper {
 
 	public static IEventBus eventBus;
-
-	@Override
-	public @NonNull String getPlatformName() {
-		return FlexConstants.NEOFORGE;
-	}
-
-	@Override
-	public boolean isModLoaded(String modId) {
-		return ModList.get().isLoaded(modId);
-	}
-
-	@Override
-	public boolean isDevelopmentEnvironment() {
-		return !FMLLoader.getCurrent().isProduction();
-	}
-
-	@Override
-	public @NonNull Path getConfigDir() {
-		return FMLPaths.CONFIGDIR.get();
-	}
 
 	@Override
 	public @NonNull String getShaderName() {

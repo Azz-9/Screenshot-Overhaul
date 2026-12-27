@@ -24,6 +24,7 @@ import java.util.Optional;
 import java.util.UUID;
 
 import me.azz_9.flex_lib.client.config.gui.FlexConfigs;
+import me.azz_9.flex_lib.platform.FlexMods;
 import me.Azz_9.screenshot_overhaul.client.Colors;
 import me.Azz_9.screenshot_overhaul.client.config.Config;
 import me.Azz_9.screenshot_overhaul.client.panorama.Panorama;
@@ -31,7 +32,6 @@ import me.Azz_9.screenshot_overhaul.client.panorama.PanoramaHolder;
 import me.Azz_9.screenshot_overhaul.client.preview.ScreenshotPreview;
 import me.Azz_9.screenshot_overhaul.client.screenshot.ScreenshotList;
 import me.Azz_9.screenshot_overhaul.client.screenshot.ScreenshotManager;
-import me.Azz_9.screenshot_overhaul.compat.CompatManager;
 import me.Azz_9.screenshot_overhaul.compat.journeyMap.JourneyMapIntegration;
 import me.Azz_9.screenshot_overhaul.platform.Services;
 
@@ -73,7 +73,7 @@ public class CommonClass {
 		Config.screenshotsDir.addListener(CommonClass::onScreenshotDirectoryChanged);
 		FlexConfigs.registerScreen(Constants.MOD_ID, Config::screen);
 
-		if (CompatManager.journeyMapPresent()) {
+		if (FlexMods.isJourneyMapLoaded()) {
 			Config.showScreenshotsOnJourneyMap.addListener(_ -> JourneyMapIntegration.onScreenshotListChange());
 		}
 
@@ -105,7 +105,7 @@ public class CommonClass {
 		});
 
 		Services.PLATFORM.registerOnJoinWorldEvent(() -> {
-			if (CompatManager.journeyMapPresent()) {
+			if (FlexMods.isJourneyMapLoaded()) {
 				JourneyMapIntegration.init();
 			}
 		});
