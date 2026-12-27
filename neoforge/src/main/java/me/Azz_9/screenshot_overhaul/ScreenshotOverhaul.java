@@ -6,7 +6,6 @@ import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.neoforge.common.NeoForge;
 
 import me.Azz_9.screenshot_overhaul.compat.XaeroWorldmapScreenEvents;
-import me.Azz_9.screenshot_overhaul.platform.NeoForgePlatformHelper;
 import me.azz_9.flex_lib.platform.FlexMods;
 
 @Mod(Constants.MOD_ID)
@@ -19,8 +18,6 @@ public class ScreenshotOverhaul {
         // project.
 
         // Use NeoForge to bootstrap the Common mod.
-
-		NeoForgePlatformHelper.eventBus = eventBus;
 
 		CommonClass.initKeyMappings();
 

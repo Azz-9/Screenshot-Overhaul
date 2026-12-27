@@ -29,6 +29,7 @@ import me.Azz_9.screenshot_overhaul.client.screenshot.ScreenshotList;
 import me.Azz_9.screenshot_overhaul.client.screenshot.ScreenshotManager;
 import me.Azz_9.screenshot_overhaul.compat.journeyMap.JourneyMapIntegration;
 import me.Azz_9.screenshot_overhaul.platform.Services;
+import me.azz_9.flex_lib.client.FlexKeybinds;
 import me.azz_9.flex_lib.client.config.gui.FlexConfigs;
 import me.azz_9.flex_lib.platform.FlexMods;
 
@@ -110,7 +111,7 @@ public class CommonClass {
 
 	public static void initKeyMappings() {
 		// panorama screenshot
-		panoramaScreenshot = Services.PLATFORM.registerKeyMapping(new KeyMapping("screenshot_overhaul.controls.panorama_screenshot", InputConstants.Type.KEYBOARD, InputConstants.KEY_F9, KEYBIND_CATEGORY));
+		panoramaScreenshot = FlexKeybinds.register(new KeyMapping("screenshot_overhaul.controls.panorama_screenshot", InputConstants.Type.KEYBOARD, InputConstants.KEY_F9, KEYBIND_CATEGORY));
 	}
 
 	public static void handleKeybindsHook() {
