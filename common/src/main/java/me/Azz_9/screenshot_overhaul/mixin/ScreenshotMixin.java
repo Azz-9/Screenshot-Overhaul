@@ -183,7 +183,7 @@ public abstract class ScreenshotMixin {
 		// adding metadata
 		ByteArrayOutputStream baos = new ByteArrayOutputStream();
 		try (WritableByteChannel channel = Channels.newChannel(baos)) {
-			((NativeImageAccessor) (Object) instance).invokeWriteToChannel(channel);
+			instance.writeToChannel(channel);
 		}
 
 		byte[] pngWithMeta = MetadataUtils.injectIntoBytes(

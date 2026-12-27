@@ -10,7 +10,6 @@
 		"MapElementRenderHandlerBuilderMixin"
 	],
 	"client": [
-		"GuiMapAccessor",
 		"GuiMapMixin"
 	],
 	"injectors": {
