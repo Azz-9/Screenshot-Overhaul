@@ -12,6 +12,8 @@ iconFile = "${mod_id}.png" #optional
 bannerFile = "${mod_id}.png" #optional
 authors = "${mod_author}" #optional
 description = '''${description}''' #mandatory (Supports multiline text)
+[[accessTransformers]]
+file = "META-INF/accesstransformer.cfg"
 [[mixins]]
 config = "${mod_id}.mixins.json"
 [[mixins]]

@@ -13,6 +13,7 @@ import net.minecraft.network.chat.Component;
 
 import org.jspecify.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -32,6 +33,9 @@ import xaero.map.gui.GuiMap;
 
 @Mixin(GuiMap.class)
 public abstract class GuiMapMixin extends ScreenBase {
+	@Shadow
+	private @Nullable HoveredMapElementHolder<?, ?> viewed;
+
 	@Unique
 	private static final int SCREENSHOT_PADDING = 40;
 	@Unique
@@ -64,8 +68,6 @@ public abstract class GuiMapMixin extends ScreenBase {
 	private void onMapClicked(int button, int x, int y, CallbackInfo ci) {
 		if (button != InputConstants.MOUSE_BUTTON_LEFT) return;
 
-		GuiMap self = (GuiMap) (Object) this;
-		HoveredMapElementHolder<?, ?> viewed = ((GuiMapAccessor) self).getViewed();
 		if (viewed == null) return;
 
 		Object element = viewed.getElement();
@@ -78,7 +80,6 @@ public abstract class GuiMapMixin extends ScreenBase {
 	private void onExtractRenderState(GuiGraphicsExtractor guiGraphics, int scaledMouseX, int scaledMouseY, float partialTicks, CallbackInfo ci) {
 		if (screenshot_overhaul$selectedScreenshot == null) {
 			// hover cursor
-			HoveredMapElementHolder<?, ?> viewed = ((GuiMapAccessor) this).getViewed();
 			if (viewed != null && viewed.getElement() instanceof Screenshot)
 				guiGraphics.requestCursor(CursorTypes.POINTING_HAND);
 			return;
