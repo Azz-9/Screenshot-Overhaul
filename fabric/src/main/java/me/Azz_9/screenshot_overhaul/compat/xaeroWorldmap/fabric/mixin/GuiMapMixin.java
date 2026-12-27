@@ -13,6 +13,7 @@ import net.minecraft.network.chat.Component;
 
 import org.jspecify.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -26,6 +27,9 @@ import xaero.map.gui.GuiMap;
 
 @Mixin(GuiMap.class)
 public abstract class GuiMapMixin extends ScreenBase {
+	@Shadow
+	private @Nullable HoveredMapElementHolder<?, ?> viewed;
+
 	@Unique
 	private final ScreenshotViewer screenshot_overhaul$viewer = new ScreenshotViewer();
 
@@ -59,7 +63,7 @@ public abstract class GuiMapMixin extends ScreenBase {
 
 	@Unique
 	private @Nullable Object screenshot_overhaul$getViewedElement() {
-		HoveredMapElementHolder<?, ?> viewed = ((GuiMapAccessor) this).getViewed();
+		HoveredMapElementHolder<?, ?> viewed = this.viewed;
 		return viewed == null ? null : viewed.getElement();
 	}
 

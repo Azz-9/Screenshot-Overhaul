@@ -10,7 +10,6 @@ import org.joml.Matrix3x2f;
 import org.jspecify.annotations.NonNull;
 
 import me.Azz_9.screenshot_overhaul.client.texture.ScreenshotTexture;
-import me.Azz_9.screenshot_overhaul.mixin.GuiGraphicsExtractorAccessor;
 import me.Azz_9.screenshot_overhaul.platform.Services;
 
 public final class ScreenshotDrawHelper {
@@ -39,7 +38,7 @@ public final class ScreenshotDrawHelper {
 
 		if (backedTexture == null) return;
 
-		((GuiGraphicsExtractorAccessor) graphics).guiRenderState().addGuiElement(
+		graphics.guiRenderState.addGuiElement(
 				new BlitRenderState(
 						GuiPipeline.TEXTURED,
 						TextureSetup.singleTexture(backedTexture.textureView(), backedTexture.sampler()),
@@ -80,7 +79,7 @@ public final class ScreenshotDrawHelper {
 		TextureResources backedTexture = texture.getTexture();
 		if (backedTexture == null) return;
 
-		((GuiGraphicsExtractorAccessor) graphics).guiRenderState().addGuiElement(
+		graphics.guiRenderState.addGuiElement(
 				new BlitRenderState(
 						GuiPipeline.TEXTURED,
 						TextureSetup.singleTexture(backedTexture.textureView(), backedTexture.sampler()),
@@ -103,7 +102,7 @@ public final class ScreenshotDrawHelper {
 		TextureResources backedTexture = texture.getTexture();
 		if (backedTexture == null) return;
 
-		((GuiGraphicsExtractorAccessor) graphics).guiRenderState().addGuiElement(
+		graphics.guiRenderState.addGuiElement(
 				new BlitRenderState(
 						GuiPipeline.TEXTURED,
 						TextureSetup.singleTexture(backedTexture.textureView(), backedTexture.sampler()),
