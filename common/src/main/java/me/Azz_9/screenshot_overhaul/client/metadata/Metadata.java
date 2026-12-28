@@ -2,7 +2,6 @@ package me.Azz_9.screenshot_overhaul.client.metadata;
 
 import net.minecraft.resources.Identifier;
 
-import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -20,7 +19,7 @@ public class Metadata {
 	private @Nullable String serverIp;
 	private @Nullable String worldId;
 	private @Nullable String version;
-	private @NonNull List<String> resourcePacks;
+	private List<String> resourcePacks;
 	private @Nullable String shader;
 	private @Nullable Long timestamp;
 	private @Nullable String panoramaId;
@@ -30,7 +29,7 @@ public class Metadata {
 	                @Nullable Identifier dimension, @Nullable Identifier biome,
 	                @Nullable Long seed, @Nullable String worldName,
 					@Nullable String serverIp, @Nullable String worldId,
-					@Nullable String version, @NonNull List<String> resourcePacks,
+					@Nullable String version, List<String> resourcePacks,
 					@Nullable String shader, @Nullable Long timestamp,
 	                @Nullable String panoramaId, @Nullable Integer panoramaFace) {
 		this.x = x;
@@ -50,13 +49,13 @@ public class Metadata {
 		this.panoramaFace = panoramaFace;
 	}
 
-	public static @NonNull Metadata empty() {
+	public static Metadata empty() {
 		return new Metadata(null, null, null, null, null, null,
 				null, null, null, null, new ArrayList<>(), null, null,
 				null, null);
 	}
 
-	public static @NonNull Metadata copyOf(@NonNull Metadata from) {
+	public static Metadata copyOf(Metadata from) {
 		return new Metadata(from.x, from.y, from.z, from.dimension, from.biome, from.seed, from.worldName, from.serverIp,
 				from.worldId, from.version, from.resourcePacks, from.shader, from.timestamp, from.panoramaId, from.panoramaFace);
 	}
@@ -141,11 +140,11 @@ public class Metadata {
 		this.version = version;
 	}
 
-	public @NonNull List<String> getResourcePacks() {
+	public List<String> getResourcePacks() {
 		return resourcePacks;
 	}
 
-	public void setResourcePacks(@NonNull List<String> resourcePacks) {
+	public void setResourcePacks(List<String> resourcePacks) {
 		this.resourcePacks = resourcePacks;
 	}
 
@@ -209,7 +208,7 @@ public class Metadata {
 	}
 
 	@Override
-	public @NonNull String toString() {
+	public String toString() {
 		return "ScreenshotMetadata{" +
 				"x=" + x +
 				", y=" + y +

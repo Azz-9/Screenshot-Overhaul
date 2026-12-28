@@ -4,8 +4,6 @@ import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.reflect.TypeToken;
 
-import org.jspecify.annotations.NonNull;
-
 import java.io.IOException;
 import java.io.Reader;
 import java.io.Writer;
@@ -19,11 +17,11 @@ import me.Azz_9.screenshot_overhaul.client.config.Config;
 
 public class ScreenshotManager {
 
-	private static final @NonNull String STATES_FILE_NAME = "screenshot-states.json";
+	private static final String STATES_FILE_NAME = "screenshot-states.json";
 
-	private static @NonNull Path statesFile = Config.getAbsoluteScreenshotsDir().resolve(STATES_FILE_NAME);
+	private static Path statesFile = Config.getAbsoluteScreenshotsDir().resolve(STATES_FILE_NAME);
 
-	private static @NonNull HashMap<String, ScreenshotState> states = new HashMap<>();
+	private static HashMap<String, ScreenshotState> states = new HashMap<>();
 
 	public static void load() {
 		if (!Files.exists(statesFile)) return;
@@ -52,7 +50,7 @@ public class ScreenshotManager {
 		}
 	}
 
-	public static void setFavorite(@NonNull String filePathRelativeToScreenshotDir, boolean favorite) {
+	public static void setFavorite(String filePathRelativeToScreenshotDir, boolean favorite) {
 		if (states.containsKey(filePathRelativeToScreenshotDir)) {
 			states.get(filePathRelativeToScreenshotDir).favorite = favorite;
 		} else {
@@ -60,7 +58,7 @@ public class ScreenshotManager {
 		}
 	}
 
-	public static void setHiddenFromMap(@NonNull String filePathRelativeToScreenshotDir, boolean hiddenFromMap) {
+	public static void setHiddenFromMap(String filePathRelativeToScreenshotDir, boolean hiddenFromMap) {
 		if (states.containsKey(filePathRelativeToScreenshotDir)) {
 			states.get(filePathRelativeToScreenshotDir).hiddenFromMap = hiddenFromMap;
 		} else {
@@ -68,39 +66,39 @@ public class ScreenshotManager {
 		}
 	}
 
-	public static boolean isFavorite(@NonNull String filePathRelativeToScreenshotDir) {
+	public static boolean isFavorite(String filePathRelativeToScreenshotDir) {
 		if (!states.containsKey(filePathRelativeToScreenshotDir)) return false;
 		return states.get(filePathRelativeToScreenshotDir).favorite;
 	}
 
-	public static boolean isHiddenFromMap(@NonNull String filePathRelativeToScreenshotDir) {
+	public static boolean isHiddenFromMap(String filePathRelativeToScreenshotDir) {
 		if (!states.containsKey(filePathRelativeToScreenshotDir)) return false;
 		return states.get(filePathRelativeToScreenshotDir).hiddenFromMap;
 	}
 
-	public static void remove(@NonNull String filePathRelativeToScreenshotDir) {
+	public static void remove(String filePathRelativeToScreenshotDir) {
 		states.remove(filePathRelativeToScreenshotDir);
 	}
 
-	public static void changeFilePath(@NonNull String oldFilePathRelativeToScreenshotDir, @NonNull String newFilePathRelativeToScreenshotDir) {
+	public static void changeFilePath(String oldFilePathRelativeToScreenshotDir, String newFilePathRelativeToScreenshotDir) {
 		ScreenshotState state = states.remove(oldFilePathRelativeToScreenshotDir);
 		if (state != null) {
 			states.put(newFilePathRelativeToScreenshotDir, state);
 		}
 	}
 
-	public static void changeFilePath(@NonNull Path oldFilePathRelativeToScreenshotDir, @NonNull Path newFilePathRelativeToScreenshotDir) {
+	public static void changeFilePath(Path oldFilePathRelativeToScreenshotDir, Path newFilePathRelativeToScreenshotDir) {
 		changeFilePath(oldFilePathRelativeToScreenshotDir.toString(), newFilePathRelativeToScreenshotDir.toString());
 	}
 
-	public static void changeAbsoluteFilePath(@NonNull Path oldAbsoluteFilePath, @NonNull Path newAbsoluteFilePath) {
+	public static void changeAbsoluteFilePath(Path oldAbsoluteFilePath, Path newAbsoluteFilePath) {
 		changeFilePath(
 				Config.getAbsoluteScreenshotsDir().relativize(oldAbsoluteFilePath),
 				Config.getAbsoluteScreenshotsDir().relativize(newAbsoluteFilePath)
 		);
 	}
 
-	public static void onScreenshotDirectoryChanged(@NonNull Path path) {
+	public static void onScreenshotDirectoryChanged(Path path) {
 		statesFile = path.resolve(STATES_FILE_NAME);
 	}
 

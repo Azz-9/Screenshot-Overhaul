@@ -2,8 +2,7 @@ package me.Azz_9.screenshot_overhaul.client.gui.components.recycleBin;
 
 import static me.Azz_9.screenshot_overhaul.CommonClass.MINECRAFT;
 
-import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.Nullable;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -30,16 +29,16 @@ public class RecycleBinGalleryWidget extends ScrollableGallery<RecycleBinEntryWi
 	private static final int MIN_THUMBNAIL_WIDTH = 140;
 	private static final int EMPTY_BUTTON_WIDTH = 120;
 
-	private final @NotNull Consumer<RecycleBinItem> onRestoreRequested;
-	private final @NotNull Consumer<RecycleBinItem> onDeleteRequested;
-	private final @NotNull FlexButton emptyButton;
+	private final Consumer<RecycleBinItem> onRestoreRequested;
+	private final Consumer<RecycleBinItem> onDeleteRequested;
+	private final FlexButton emptyButton;
 
 	private boolean loading = false;
 
 	public RecycleBinGalleryWidget(
-			final @NotNull Consumer<RecycleBinItem> onRestoreRequested,
-			final @NotNull Consumer<RecycleBinItem> onDeleteRequested,
-			final @NotNull Runnable onEmptyRequested
+			final Consumer<RecycleBinItem> onRestoreRequested,
+			final Consumer<RecycleBinItem> onDeleteRequested,
+			final Runnable onEmptyRequested
 	) {
 		super(Config.recycleBinSortOrder, Length.px(MIN_THUMBNAIL_WIDTH), 16f / 9f, "screenshot_overhaul.recycle_bin.no_item");
 		this.onRestoreRequested = onRestoreRequested;
@@ -95,7 +94,7 @@ public class RecycleBinGalleryWidget extends ScrollableGallery<RecycleBinEntryWi
 	}
 
 	/** All the items, those hidden by the search included. */
-	public @NotNull List<RecycleBinItem> getItems() {
+	public List<RecycleBinItem> getItems() {
 		return getEntries().stream().map(RecycleBinEntryWidget::getItem).toList();
 	}
 
@@ -104,7 +103,7 @@ public class RecycleBinGalleryWidget extends ScrollableGallery<RecycleBinEntryWi
 	 *
 	 * @return the removed entry, to give to {@link #putBack} if the action fails, or null if there was none
 	 */
-	public @Nullable RecycleBinEntryWidget takeOut(final @NotNull RecycleBinItem item) {
+	public @Nullable RecycleBinEntryWidget takeOut(final RecycleBinItem item) {
 		RecycleBinEntryWidget entry = find(item);
 		if (entry == null) return null;
 
@@ -113,7 +112,7 @@ public class RecycleBinGalleryWidget extends ScrollableGallery<RecycleBinEntryWi
 		return entry;
 	}
 
-	public void putBack(final @NotNull RecycleBinEntryWidget entry) {
+	public void putBack(final RecycleBinEntryWidget entry) {
 		// a reload may already have put it back
 		if (find(entry.getItem()) != null) return;
 
@@ -129,7 +128,7 @@ public class RecycleBinGalleryWidget extends ScrollableGallery<RecycleBinEntryWi
 		updateEmptyButton();
 	}
 
-	private @Nullable RecycleBinEntryWidget find(final @NotNull RecycleBinItem item) {
+	private @Nullable RecycleBinEntryWidget find(final RecycleBinItem item) {
 		for (RecycleBinEntryWidget entry : getEntries()) {
 			if (entry.getItem().stored().directory().equals(item.stored().directory())) return entry;
 		}
@@ -142,7 +141,7 @@ public class RecycleBinGalleryWidget extends ScrollableGallery<RecycleBinEntryWi
 	}
 
 	@Override
-	protected @NotNull Path getFolderToOpen() {
+	protected Path getFolderToOpen() {
 		Path folder = Config.getAbsoluteRecycleBinDir();
 		try {
 			// it does not exist before the first deletion

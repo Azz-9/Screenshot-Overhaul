@@ -1,11 +1,16 @@
 package me.Azz_9.screenshot_overhaul.client.gui.components.screenshotGallery.content;
 
-import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.Nullable;
 
 import java.util.List;
 import java.util.function.Consumer;
 
+import me.Azz_9.screenshot_overhaul.client.Colors;
+import me.Azz_9.screenshot_overhaul.client.CommonSprites;
+import me.Azz_9.screenshot_overhaul.client.gui.components.gallery.AbstractThumbnailWidget;
+import me.Azz_9.screenshot_overhaul.client.gui.components.rightClickMenu.RightClickMenu;
+import me.Azz_9.screenshot_overhaul.client.screenshot.CopyScreenshot;
+import me.Azz_9.screenshot_overhaul.client.screenshot.Screenshot;
 import me.azz_9.flex_lib.client.component.FlexClickableDiv;
 import me.azz_9.flex_lib.client.component.FocusPolicy;
 import me.azz_9.flex_lib.client.component.image.FlexTextureImg;
@@ -13,37 +18,31 @@ import me.azz_9.flex_lib.client.component.image.ImgAppearance;
 import me.azz_9.flex_lib.client.component.image.LoadingSpinner;
 import me.azz_9.flex_lib.client.event.mouse.MouseClickEvent;
 import me.azz_9.flex_lib.client.event.mouse.MouseDownEvent;
+import me.azz_9.flex_lib.client.style.PseudoState;
+import me.azz_9.flex_lib.client.style.StyleProperties;
+import me.azz_9.flex_lib.client.style.Transition;
 import me.azz_9.flex_lib.client.style.length.Length;
 import me.azz_9.flex_lib.client.style.property.Cursor;
 import me.azz_9.flex_lib.client.style.property.ObjectFit;
 import me.azz_9.flex_lib.client.style.property.Overflow;
 import me.azz_9.flex_lib.client.style.property.Transform;
-import me.azz_9.flex_lib.client.style.PseudoState;
-import me.azz_9.flex_lib.client.style.StyleProperties;
-import me.azz_9.flex_lib.client.style.Transition;
-import me.Azz_9.screenshot_overhaul.client.Colors;
-import me.Azz_9.screenshot_overhaul.client.CommonSprites;
-import me.Azz_9.screenshot_overhaul.client.gui.components.gallery.AbstractThumbnailWidget;
-import me.Azz_9.screenshot_overhaul.client.gui.components.rightClickMenu.RightClickMenu;
-import me.Azz_9.screenshot_overhaul.client.screenshot.CopyScreenshot;
-import me.Azz_9.screenshot_overhaul.client.screenshot.Screenshot;
 
 public class ScreenshotThumbnailWidget extends AbstractThumbnailWidget {
 
 	public static final int MAX_THUMBNAIL_IMAGE_WIDTH = 512;
 
-	private final @NotNull FlexTextureImg innerImage;
+	private final FlexTextureImg innerImage;
 
-	private final @NotNull Screenshot screenshot;
+	private final Screenshot screenshot;
 	private final @Nullable Consumer<Screenshot> onClick;
-	private final @NotNull Consumer<Screenshot> onDeleteRequested;
+	private final Consumer<Screenshot> onDeleteRequested;
 
 	/** @param onClick what a left click does, or null: the thumbnail then does not look clickable */
 	public ScreenshotThumbnailWidget(
 			final float aspectRatio,
-			final @NotNull Screenshot screenshot,
+			final Screenshot screenshot,
 			final @Nullable Consumer<Screenshot> onClick,
-			final @NotNull Consumer<Screenshot> onDeleteRequested
+			final Consumer<Screenshot> onDeleteRequested
 	) {
 		this.screenshot = screenshot;
 		this.onClick = onClick;

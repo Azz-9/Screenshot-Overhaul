@@ -11,7 +11,6 @@ import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.contents.TranslatableContents;
 
-import org.jspecify.annotations.NonNull;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
@@ -88,7 +87,7 @@ public abstract class MinecraftMixin {
 	}
 
 	@Unique
-	private static @NonNull File screenshot_overhaul$getPanoramaFolder(final @NonNull File folder) {
+	private static File screenshot_overhaul$getPanoramaFolder(final File folder) {
 		String pattern = Config.panoramaFolderName.value();
 		return ScreenshotFileNameParser.resolveDirectory(folder.toPath(), pattern).toFile();
 	}

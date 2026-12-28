@@ -8,7 +8,6 @@ import net.minecraft.client.renderer.texture.CubeMapTexture;
 import net.minecraft.client.renderer.texture.TextureContents;
 import net.minecraft.resources.Identifier;
 
-import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 
 import java.io.IOException;
@@ -25,9 +24,9 @@ import me.Azz_9.screenshot_overhaul.client.texture.DynamicCubeMapTexture;
 
 public class PanoramaHolder {
 
-	public static final @NonNull Identifier PANORAMA_LOCATION = Identifier.withDefaultNamespace("textures/gui/title/background/panorama");
+	public static final Identifier PANORAMA_LOCATION = Identifier.withDefaultNamespace("textures/gui/title/background/panorama");
 	private static final int[] ORDER = new int[]{1, 3, 5, 4, 0, 2};
-	private static final @NonNull AtomicReference<Thread> currentTask = new AtomicReference<>(null);
+	private static final AtomicReference<Thread> currentTask = new AtomicReference<>(null);
 	private static volatile @Nullable Panorama currentPanorama = null;
 
 	public static void resetToDefaultAsync() {
@@ -69,7 +68,7 @@ public class PanoramaHolder {
 		thread.start();
 	}
 
-	public static void usePanoramaAsync(final @NonNull Panorama panorama) {
+	public static void usePanoramaAsync(final Panorama panorama) {
 		// Interrompt le thread précédent s'il tourne encore
 		Thread previous = currentTask.getAndSet(null);
 		if (previous != null) previous.interrupt();
@@ -104,7 +103,7 @@ public class PanoramaHolder {
 	}
 
 	/** Charge les images depuis le disque. Retourne null en cas d'erreur ou d'interruption. */
-	public static @Nullable NativeImage[] loadImages(final @NonNull Panorama panorama) {
+	public static NativeImage @Nullable [] loadImages(final Panorama panorama) {
 		NativeImage[] images = new NativeImage[ORDER.length];
 		int loaded = 0;
 		try {
@@ -145,7 +144,7 @@ public class PanoramaHolder {
 		}
 	}
 
-	private static @NonNull NativeImage flipVertical(@NonNull NativeImage src) {
+	private static NativeImage flipVertical(NativeImage src) {
 		int width = src.getWidth();
 		int height = src.getHeight();
 
@@ -165,7 +164,7 @@ public class PanoramaHolder {
 		return Objects.equals(currentPanorama, panorama);
 	}
 
-	public static void register(@NonNull NativeImage[] images, @NonNull Identifier location) {
+	public static void register(NativeImage[] images, Identifier location) {
 		DynamicCubeMapTexture texture = new DynamicCubeMapTexture();
 		texture.upload(images);
 		MINECRAFT.getTextureManager().register(

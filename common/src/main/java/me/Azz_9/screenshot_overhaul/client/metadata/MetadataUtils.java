@@ -10,12 +10,12 @@ import net.minecraft.server.packs.PackResources;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.storage.LevelResource;
 
-import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 
 import java.io.*;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.*;
 import java.util.zip.CRC32;
 
@@ -26,23 +26,23 @@ import me.azz_9.flex_lib.platform.FlexMods;
 
 public class MetadataUtils {
 
-	private static final @NonNull String KEY_X = "X";
-	private static final @NonNull String KEY_Y = "Y";
-	private static final @NonNull String KEY_Z = "Z";
-	private static final @NonNull String KEY_DIMENSION = "Dimension";
-	private static final @NonNull String KEY_BIOME = "Biome";
-	private static final @NonNull String KEY_SEED = "Seed";
-	private static final @NonNull String KEY_WORLD = "World";
-	private static final @NonNull String KEY_SERVER = "Server";
-	private static final @NonNull String KEY_WORLD_ID = "World ID";
-	private static final @NonNull String KEY_VERSION = "Version";
-	private static final @NonNull String KEY_RESOURCE_PACKS = "ResourcePacks";
-	private static final @NonNull String KEY_SHADER = "Shader";
-	private static final @NonNull String KEY_TIMESTAMP = "Timestamp";
-	private static final @NonNull String KEY_PANORAMA_ID = "PanoramaId";
-	private static final @NonNull String KEY_PANORAMA_FACE = "PanoramaFace";
+	private static final String KEY_X = "X";
+	private static final String KEY_Y = "Y";
+	private static final String KEY_Z = "Z";
+	private static final String KEY_DIMENSION = "Dimension";
+	private static final String KEY_BIOME = "Biome";
+	private static final String KEY_SEED = "Seed";
+	private static final String KEY_WORLD = "World";
+	private static final String KEY_SERVER = "Server";
+	private static final String KEY_WORLD_ID = "World ID";
+	private static final String KEY_VERSION = "Version";
+	private static final String KEY_RESOURCE_PACKS = "ResourcePacks";
+	private static final String KEY_SHADER = "Shader";
+	private static final String KEY_TIMESTAMP = "Timestamp";
+	private static final String KEY_PANORAMA_ID = "PanoramaId";
+	private static final String KEY_PANORAMA_FACE = "PanoramaFace";
 
-	public static void add(@NonNull File imageFile, @Nullable Metadata meta) {
+	public static void add(File imageFile, @Nullable Metadata meta) {
 		try {
 			byte[] originalBytes = Files.readAllBytes(imageFile.toPath());
 			byte[] newBytes = injectIntoBytes(originalBytes, meta);
@@ -57,7 +57,7 @@ public class MetadataUtils {
 	 * Construit un chunk PNG tEXt valide :
 	 * [4 bytes longueur] [4 bytes type "tEXt"] [données] [4 bytes CRC]
 	 */
-	private static byte[] buildTextChunk(@NonNull String keyword, @NonNull String value) throws Exception {
+	private static byte[] buildTextChunk(String keyword, String value) throws Exception {
 		byte[] data = (keyword + "\0" + value).getBytes(StandardCharsets.ISO_8859_1);
 
 		ByteArrayOutputStream out = new ByteArrayOutputStream();
@@ -122,7 +122,7 @@ public class MetadataUtils {
 		return injectChunks(originalBytes, textChunks);
 	}
 
-	public static @NonNull Metadata read(@NonNull File imageFile) throws Exception {
+	public static Metadata read(File imageFile) throws Exception {
 		Map<String, String> meta = new LinkedHashMap<>();
 		DataInputStream dis = new DataInputStream(new FileInputStream(imageFile));
 
@@ -169,7 +169,7 @@ public class MetadataUtils {
 		);
 	}
 
-	public static @NonNull Metadata collect(@Nullable String panoramaId, @Nullable Integer faceIndex) {
+	public static Metadata collect(@Nullable String panoramaId, @Nullable Integer faceIndex) {
 		if (MINECRAFT.player == null || MINECRAFT.level == null)
 			return new Metadata(
 					null, null, null,
@@ -227,11 +227,11 @@ public class MetadataUtils {
 		);
 	}
 
-	public static @NonNull Metadata collect() {
+	public static Metadata collect() {
 		return collect(null, null);
 	}
 
-	public static void update(@NonNull File imageFile, @Nullable Metadata meta) {
+	public static void update(File imageFile, @Nullable Metadata meta) {
 		try {
 			byte[] originalBytes = Files.readAllBytes(imageFile.toPath());
 			byte[] stripped = stripTextChunks(originalBytes);
@@ -281,7 +281,9 @@ public class MetadataUtils {
 
 	public static @Nullable String getWorldId() {
 		if (MINECRAFT.getSingleplayerServer() != null) {
-			return MINECRAFT.getSingleplayerServer().getWorldPath(LevelResource.ROOT).getParent().getFileName().toString();
+			// the root is "<world>/."
+			Path world = MINECRAFT.getSingleplayerServer().getWorldPath(LevelResource.ROOT).getParent();
+			return world == null ? null : world.getFileName().toString();
 		}
 
 		return null;

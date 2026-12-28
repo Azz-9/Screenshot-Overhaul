@@ -2,8 +2,7 @@ package me.Azz_9.screenshot_overhaul.client.gui.components.recycleBin.content;
 
 import net.minecraft.network.chat.Component;
 
-import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.Nullable;
 
 import java.util.List;
 import java.util.function.Consumer;
@@ -34,16 +33,16 @@ public class RecycleBinEntryWidget extends AbstractGalleryEntryWidget {
 	private static final int NAME_HEIGHT = 20;
 	private static final int NAME_PADDING = 4;
 
-	private final @NotNull RecycleBinItem item;
-	private final @NotNull AbstractThumbnailWidget thumbnailWidget;
-	private final @NotNull Consumer<RecycleBinItem> onRestoreRequested;
-	private final @NotNull Consumer<RecycleBinItem> onDeleteRequested;
+	private final RecycleBinItem item;
+	private final AbstractThumbnailWidget thumbnailWidget;
+	private final Consumer<RecycleBinItem> onRestoreRequested;
+	private final Consumer<RecycleBinItem> onDeleteRequested;
 
 	public RecycleBinEntryWidget(
 			final float aspectRatio,
-			final @NotNull RecycleBinItem item,
-			final @NotNull Consumer<RecycleBinItem> onRestoreRequested,
-			final @NotNull Consumer<RecycleBinItem> onDeleteRequested
+			final RecycleBinItem item,
+			final Consumer<RecycleBinItem> onRestoreRequested,
+			final Consumer<RecycleBinItem> onDeleteRequested
 	) {
 		super(item.stored().directory());
 		this.item = item;
@@ -64,7 +63,7 @@ public class RecycleBinEntryWidget extends AbstractGalleryEntryWidget {
 	}
 
 	/** The 3D preview of a panorama that has its six faces, else the first image. */
-	private @NotNull AbstractThumbnailWidget createThumbnail(final float aspectRatio) {
+	private AbstractThumbnailWidget createThumbnail(final float aspectRatio) {
 		if (item.panorama() == null) {
 			return new ScreenshotThumbnailWidget(aspectRatio, item.images().getFirst(), null, _ -> onDeleteRequested.accept(item)) {
 				@Override
@@ -85,7 +84,7 @@ public class RecycleBinEntryWidget extends AbstractGalleryEntryWidget {
 		return thumbnail;
 	}
 
-	private @NotNull Div createName() {
+	private Div createName() {
 		Div name = new Div();
 		name.addTextLiteral(item.name());
 		name.setTooltip(Component.literal(item.originalPath()));
@@ -101,7 +100,7 @@ public class RecycleBinEntryWidget extends AbstractGalleryEntryWidget {
 		return name;
 	}
 
-	private @NotNull FlexButton createButton(final @NotNull String translationKey, final @Nullable String tooltipKey, final @NotNull Consumer<RecycleBinItem> action) {
+	private FlexButton createButton(final String translationKey, final @Nullable String tooltipKey, final Consumer<RecycleBinItem> action) {
 		FlexButton button = new FlexButton();
 		button.addText(translationKey);
 		button.setTooltip(tooltipKey);
@@ -128,7 +127,7 @@ public class RecycleBinEntryWidget extends AbstractGalleryEntryWidget {
 		));
 	}
 
-	public @NotNull RecycleBinItem getItem() {
+	public RecycleBinItem getItem() {
 		return item;
 	}
 
@@ -138,12 +137,12 @@ public class RecycleBinEntryWidget extends AbstractGalleryEntryWidget {
 	}
 
 	@Override
-	public @NotNull String getName() {
+	public String getName() {
 		return item.name();
 	}
 
 	@Override
-	public @NotNull String getPathRelativeToScreenshotDir() {
+	public String getPathRelativeToScreenshotDir() {
 		return item.originalPath();
 	}
 
@@ -153,7 +152,7 @@ public class RecycleBinEntryWidget extends AbstractGalleryEntryWidget {
 		return item.deletedAt();
 	}
 
-	private @NotNull Metadata metadata() {
+	private Metadata metadata() {
 		return item.images().getFirst().getMetadata();
 	}
 

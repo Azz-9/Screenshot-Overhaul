@@ -2,7 +2,6 @@ package me.Azz_9.screenshot_overhaul.client.recycleBin;
 
 import static me.Azz_9.screenshot_overhaul.CommonClass.MINECRAFT;
 
-import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 
 import java.io.File;
@@ -38,17 +37,17 @@ public final class RecycleBin {
 	private RecycleBin() {
 	}
 
-	private static @NonNull RecycleBinStorage storage() {
+	private static RecycleBinStorage storage() {
 		return new RecycleBinStorage(Config.getAbsoluteRecycleBinDir(), Config.getAbsoluteScreenshotsDir());
 	}
 
-	private static @NonNull Source toSource(final @NonNull Screenshot screenshot) {
+	private static Source toSource(final Screenshot screenshot) {
 		String path = screenshot.pathRelativeToScreenshotDir();
 		return new Source(screenshot.file().toPath(), path, ScreenshotManager.isFavorite(path), ScreenshotManager.isHiddenFromMap(path));
 	}
 
 	/** Moves {@code screenshot} to the bin; false when it could not be moved, it is then still at its place. */
-	public static boolean recycle(final @NonNull Screenshot screenshot) {
+	public static boolean recycle(final Screenshot screenshot) {
 		String path = screenshot.pathRelativeToScreenshotDir();
 		try {
 			storage().recycle(Kind.SCREENSHOT, path, false, List.of(toSource(screenshot)));
@@ -62,7 +61,7 @@ public final class RecycleBin {
 	}
 
 	/** Moves the faces of {@code panorama} to the bin, as a single item. */
-	public static boolean recycle(final @NonNull Panorama panorama) {
+	public static boolean recycle(final Panorama panorama) {
 		String path = panorama.pathRelativeToScreenshotDir();
 		try {
 			List<Source> faces = panorama.presentFaces().stream().map(RecycleBin::toSource).toList();
@@ -78,14 +77,14 @@ public final class RecycleBin {
 		return true;
 	}
 
-	private static void removeStates(final @NonNull Panorama panorama) {
+	private static void removeStates(final Panorama panorama) {
 		for (Screenshot face : panorama.presentFaces()) {
 			ScreenshotManager.remove(face.pathRelativeToScreenshotDir());
 		}
 		ScreenshotManager.remove(panorama.pathRelativeToScreenshotDir());
 	}
 
-	private static void deleteFolderIfEmpty(final @NonNull Path folder) {
+	private static void deleteFolderIfEmpty(final Path folder) {
 		if (PathUtils.isSameDirectory(folder, Config.getAbsoluteScreenshotsDir())) return;
 		try {
 			Files.delete(folder);
@@ -96,7 +95,7 @@ public final class RecycleBin {
 		}
 	}
 
-	public static @NonNull List<RecycleBinItem> load() {
+	public static List<RecycleBinItem> load() {
 		List<RecycleBinItem> items = new ArrayList<>();
 		try {
 			for (StoredItem stored : storage().list()) {
@@ -112,7 +111,7 @@ public final class RecycleBin {
 		return items;
 	}
 
-	private static @NonNull RecycleBinItem toItem(final @NonNull StoredItem stored) {
+	private static RecycleBinItem toItem(final StoredItem stored) {
 		List<Screenshot> images = new ArrayList<>();
 		for (StoredFile file : stored.info().files()) {
 			File image = stored.pathOf(file).toFile();
@@ -131,7 +130,7 @@ public final class RecycleBin {
 		return new RecycleBinItem(stored, name, originalPath, images, toPanorama(stored, originalPath, images));
 	}
 
-	private static @Nullable Panorama toPanorama(final @NonNull StoredItem stored, final @NonNull String originalPath, final @NonNull List<Screenshot> images) {
+	private static @Nullable Panorama toPanorama(final StoredItem stored, final String originalPath, final List<Screenshot> images) {
 		if (stored.info().kind() != Kind.PANORAMA) return null;
 
 		Screenshot[] faces = new Screenshot[6];
@@ -146,7 +145,7 @@ public final class RecycleBin {
 	}
 
 	/** Puts {@code item} back in the screenshots directory; the list of the screenshots sees the new files by itself. */
-	public static boolean restore(final @NonNull RecycleBinItem item) {
+	public static boolean restore(final RecycleBinItem item) {
 		try {
 			Restored restored = storage().restore(item.stored());
 			MINECRAFT.execute(() -> {
@@ -164,7 +163,7 @@ public final class RecycleBin {
 		}
 	}
 
-	public static boolean deletePermanently(final @NonNull RecycleBinItem item) {
+	public static boolean deletePermanently(final RecycleBinItem item) {
 		try {
 			storage().delete(item.stored());
 			ScreenshotLogger.info("{} was permanently deleted.", item.originalPath());
@@ -176,7 +175,7 @@ public final class RecycleBin {
 	}
 
 	/** The info files use '/', the paths of the mod the separator of the system. */
-	private static @NonNull String toNative(final @NonNull String path) {
+	private static String toNative(final String path) {
 		return path.replace('/', File.separatorChar);
 	}
 }

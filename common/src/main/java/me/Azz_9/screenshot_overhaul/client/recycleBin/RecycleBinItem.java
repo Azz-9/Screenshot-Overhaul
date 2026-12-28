@@ -1,6 +1,5 @@
 package me.Azz_9.screenshot_overhaul.client.recycleBin;
 
-import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 
 import java.util.List;
@@ -16,10 +15,10 @@ import me.Azz_9.screenshot_overhaul.client.screenshot.Screenshot;
  * @param panorama     the panorama made of the images, or null for a screenshot or when a face is missing
  */
 public record RecycleBinItem(
-		RecycleBinStorage.@NonNull StoredItem stored,
-		@NonNull String name,
-		@NonNull String originalPath,
-		@NonNull List<Screenshot> images,
+		RecycleBinStorage.StoredItem stored,
+		String name,
+		String originalPath,
+		List<Screenshot> images,
 		@Nullable Panorama panorama
 ) {
 

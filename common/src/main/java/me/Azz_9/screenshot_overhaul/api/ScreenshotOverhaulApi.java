@@ -2,7 +2,6 @@ package me.Azz_9.screenshot_overhaul.api;
 
 import net.minecraft.client.gui.screens.Screen;
 
-import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 
 import java.nio.file.Path;
@@ -39,22 +38,22 @@ public class ScreenshotOverhaulApi {
 	 * Adds a tab to the config screen of Screenshot Overhaul. The factory is called each time the screen is opened: build
 	 * the options in it, an option keeps its working value.
 	 */
-	public static void registerConfigTab(@NonNull Function<SettingsContext, ConfigTab> factory) {
+	public static void registerConfigTab(Function<SettingsContext, ConfigTab> factory) {
 		FlexConfigs.registerTab(Constants.MOD_ID, session -> factory.apply(new Context(session)));
 	}
 
-	public static @NonNull Path getConfigDirectory() {
+	public static Path getConfigDirectory() {
 		return FlexPlatform.configDir();
 	}
 
-	public static @NonNull Screen getSettingsScreen(@Nullable Screen parent) {
+	public static Screen getSettingsScreen(@Nullable Screen parent) {
 		return Config.screen(parent);
 	}
 
-	private record Context(@NonNull ConfigSession session) implements SettingsContext {
+	private record Context(ConfigSession session) implements SettingsContext {
 
 		@Override
-		public @NonNull ConfigSession getSession() {
+		public ConfigSession getSession() {
 			return session;
 		}
 	}

@@ -5,7 +5,6 @@ import static me.Azz_9.screenshot_overhaul.CommonClass.MINECRAFT;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.util.Util;
 
-import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.UnmodifiableView;
 
 import java.nio.file.Path;
@@ -44,28 +43,28 @@ public abstract class ScrollableGallery<T extends AbstractGalleryEntryWidget> ex
 
 	private final float aspectRatio;
 
-	private final @NotNull Div topBar;
-	private final @NotNull TextInput searchBar;
-	private final @NotNull FlexCycleButton<FilterMode> filterButton;
-	private final @NotNull FlexCycleButton<SortMode> sortButton;
-	private final @NotNull FlexIconButton openFolderButton;
+	private final Div topBar;
+	private final TextInput searchBar;
+	private final FlexCycleButton<FilterMode> filterButton;
+	private final FlexCycleButton<SortMode> sortButton;
+	private final FlexIconButton openFolderButton;
 
-	private final @NotNull Div scrollableContent;
+	private final Div scrollableContent;
 	/** Shown over the gallery when it has no entry. */
-	private final @NotNull Div emptyMessage;
+	private final Div emptyMessage;
 
-	private final @NotNull List<T> entries = new ArrayList<>();
+	private final List<T> entries = new ArrayList<>();
 
 	/** Sort mode the separators are computed for. */
-	private @NotNull SortMode currentSortMode;
+	private SortMode currentSortMode;
 	private int batchDepth = 0;
 	private boolean rebuildPending = false;
 
 	protected ScrollableGallery(
-			final @NotNull ConfigEntry<SortMode> sortConfig,
-			final @NotNull Length minThumbnailWidth,
+			final ConfigEntry<SortMode> sortConfig,
+			final Length minThumbnailWidth,
 			final float aspectRatio,
-			final @NotNull String emptyMessageKey
+			final String emptyMessageKey
 	) {
 		this.aspectRatio = aspectRatio;
 		this.currentSortMode = sortConfig.value();
@@ -153,12 +152,12 @@ public abstract class ScrollableGallery<T extends AbstractGalleryEntryWidget> ex
 	}
 
 	/** The folder shown by the "open folder" button. */
-	protected @NotNull Path getFolderToOpen() {
+	protected Path getFolderToOpen() {
 		return Config.getAbsoluteScreenshotsDir();
 	}
 
 	/** A button for the top bar, that opens the recycle bin over the current screen. */
-	protected static @NotNull FlexIconButton createRecycleBinButton() {
+	protected static FlexIconButton createRecycleBinButton() {
 		FlexIconButton button = FlexIconButton.basic20x20(CommonSprites.DELETE_SPRITE);
 		button.setTooltip("screenshot_overhaul.recycle_bin");
 		Clicks.onPress(button, () -> MINECRAFT.gui.setScreen(new RecycleBinScreen(MINECRAFT.gui.screen())));
@@ -166,10 +165,10 @@ public abstract class ScrollableGallery<T extends AbstractGalleryEntryWidget> ex
 	}
 
 	/** A spinner over the gallery while the screenshots are being read from the disk. */
-	private @NotNull Div createLoadingOverlay() {
+	private Div createLoadingOverlay() {
 		Div overlay = new Div() {
 			@Override
-			public void render(final @NotNull GuiGraphicsExtractor graphics, final float opacity) {
+			public void render(final GuiGraphicsExtractor graphics, final float opacity) {
 				super.render(graphics, opacity);
 				if (isLoading()) {
 					LoadingSpinner.SPINNING_SQUARES.render(graphics, contentBox(), opacity);
@@ -181,7 +180,7 @@ public abstract class ScrollableGallery<T extends AbstractGalleryEntryWidget> ex
 	}
 
 	/** Makes {@code overlay} cover the gallery, center its content and let the pointer through. */
-	private static void styleOverlay(final @NotNull Div overlay) {
+	private static void styleOverlay(final Div overlay) {
 		overlay.declaredStyle()
 				.set(StyleProperties.POSITION, Position.ABSOLUTE)
 				.set(StyleProperties.TOP, Length.zero())
@@ -198,34 +197,34 @@ public abstract class ScrollableGallery<T extends AbstractGalleryEntryWidget> ex
 		return aspectRatio;
 	}
 
-	public @NotNull Div getTopBar() {
+	public Div getTopBar() {
 		return topBar;
 	}
 
-	public @NotNull TextInput getSearchBar() {
+	public TextInput getSearchBar() {
 		return searchBar;
 	}
 
-	public @NotNull FlexCycleButton<FilterMode> getFilterButton() {
+	public FlexCycleButton<FilterMode> getFilterButton() {
 		return filterButton;
 	}
 
-	public @NotNull FlexCycleButton<SortMode> getSortButton() {
+	public FlexCycleButton<SortMode> getSortButton() {
 		return sortButton;
 	}
 
-	public @NotNull FlexIconButton getOpenFolderButton() {
+	public FlexIconButton getOpenFolderButton() {
 		return openFolderButton;
 	}
 
-	protected void setEntries(final @NotNull List<T> newEntries) {
+	protected void setEntries(final List<T> newEntries) {
 		entries.clear();
 		entries.addAll(newEntries);
 		requestRebuild();
 	}
 
 	/** Removes {@code entry} from the gallery and rebuilds the grid. No-op when it is not an entry of this gallery. */
-	protected void removeEntry(final @NotNull T entry) {
+	protected void removeEntry(final T entry) {
 		if (entries.remove(entry)) {
 			requestRebuild();
 		}
@@ -235,16 +234,16 @@ public abstract class ScrollableGallery<T extends AbstractGalleryEntryWidget> ex
 	 * Adds {@code entry} at the end of the gallery and rebuilds the grid. The caller sorts and filters afterwards,
 	 * see {@link #batchUpdate}.
 	 */
-	protected void addEntry(final @NotNull T entry) {
+	protected void addEntry(final T entry) {
 		entries.add(entry);
 		requestRebuild();
 	}
 
-	public @NotNull @UnmodifiableView List<T> getEntries() {
+	public @UnmodifiableView List<T> getEntries() {
 		return Collections.unmodifiableList(entries);
 	}
 
-	protected void searchAndFilter(final @NotNull String query, final @NotNull FilterMode mode) {
+	protected void searchAndFilter(final String query, final FilterMode mode) {
 		for (T entry : entries) {
 			if (isEntryVisible(entry, mode, query)) {
 				entry.showInGallery();
@@ -256,7 +255,7 @@ public abstract class ScrollableGallery<T extends AbstractGalleryEntryWidget> ex
 		requestRebuild();
 	}
 
-	protected void sortEntries(@NotNull SortMode mode) {
+	protected void sortEntries(SortMode mode) {
 		entries.sort(switch (mode) {
 			case DATE_ASC -> Comparator.comparingLong(e -> e.getTimestampOrLastModified());
 			case DATE_DESC -> Comparator.comparingLong(e -> -e.getTimestampOrLastModified());
@@ -283,7 +282,7 @@ public abstract class ScrollableGallery<T extends AbstractGalleryEntryWidget> ex
 	 * Runs {@code updates} and rebuilds the grid once at the end instead of after each of
 	 * {@link #setEntries}, {@link #searchAndFilter} and {@link #sortEntries} it calls.
 	 */
-	protected void batchUpdate(final @NotNull Runnable updates) {
+	protected void batchUpdate(final Runnable updates) {
 		batchDepth++;
 		try {
 			updates.run();
@@ -328,7 +327,7 @@ public abstract class ScrollableGallery<T extends AbstractGalleryEntryWidget> ex
 		}
 	}
 
-	private @NotNull String getSeparatorLabel(final @NotNull T entry, final @NotNull SortMode mode) {
+	private String getSeparatorLabel(final T entry, final SortMode mode) {
 		return switch (mode) {
 			case DATE_ASC, DATE_DESC -> Instant.ofEpochMilli(entry.getTimestampOrLastModified())
 					.atZone(ZoneId.systemDefault())
@@ -346,7 +345,7 @@ public abstract class ScrollableGallery<T extends AbstractGalleryEntryWidget> ex
 		};
 	}
 
-	private @NotNull Div createSeparator(final @NotNull String label) {
+	private Div createSeparator(final String label) {
 		Div separator = new Div();
 		separator.declaredStyle()
 				.set(StyleProperties.GRID_COLUMN, GridPlacement.lines(1, -1))
@@ -359,7 +358,7 @@ public abstract class ScrollableGallery<T extends AbstractGalleryEntryWidget> ex
 		return separator;
 	}
 
-	private @NotNull Div createSeparatorLine() {
+	private Div createSeparatorLine() {
 		Div line = new Div();
 		line.declaredStyle()
 				.set(StyleProperties.FLEX_GROW, 1f)
@@ -368,7 +367,7 @@ public abstract class ScrollableGallery<T extends AbstractGalleryEntryWidget> ex
 		return line;
 	}
 
-	protected boolean isEntryVisible(@NotNull T entry, @NotNull FilterMode mode, @NotNull String query) {
+	protected boolean isEntryVisible(T entry, FilterMode mode, String query) {
 		String q = normalize(query);
 		boolean visibleWithFilter = mode == FilterMode.ALL || mode == FilterMode.FAVORITES && ScreenshotManager.isFavorite(entry.getPathRelativeToScreenshotDir());
 		boolean queryContainsName = q.isEmpty() || normalize(entry.getName()).contains(q);

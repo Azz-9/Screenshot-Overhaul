@@ -2,8 +2,6 @@ package me.Azz_9.screenshot_overhaul.client.gui.components.dialog;
 
 import net.minecraft.network.chat.Component;
 
-import org.jetbrains.annotations.NotNull;
-
 import me.azz_9.flex_lib.client.component.Div;
 import me.azz_9.flex_lib.client.component.button.FlexButton;
 import me.azz_9.flex_lib.client.config.gui.Clicks;
@@ -30,11 +28,11 @@ public class ConfirmDialog extends Div {
 	 * @param onCancel called when the user dismisses the popup, by its button or by a press outside of it
 	 */
 	public ConfirmDialog(
-			final @NotNull Component title,
-			final @NotNull Component body,
-			final @NotNull String confirmKey,
-			final @NotNull Runnable onConfirm,
-			final @NotNull Runnable onCancel
+			final Component title,
+			final Component body,
+			final String confirmKey,
+			final Runnable onConfirm,
+			final Runnable onCancel
 	) {
 		declaredStyle()
 				.set(StyleProperties.POSITION, Position.FIXED)
@@ -86,7 +84,7 @@ public class ConfirmDialog extends Div {
 		add(popup);
 	}
 
-	private static @NotNull FlexButton createButton(final @NotNull String translationKey, final @NotNull Runnable action) {
+	private static FlexButton createButton(final String translationKey, final Runnable action) {
 		FlexButton button = new FlexButton();
 		button.addText(translationKey);
 		Clicks.onPress(button, action);

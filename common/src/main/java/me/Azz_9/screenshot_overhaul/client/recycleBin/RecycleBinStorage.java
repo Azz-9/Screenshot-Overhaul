@@ -4,7 +4,6 @@ import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonParseException;
 
-import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 
 import java.io.File;
@@ -42,28 +41,28 @@ import me.Azz_9.screenshot_overhaul.ScreenshotLogger;
  */
 public final class RecycleBinStorage {
 
-	private static final @NonNull String INFO_FILE_NAME = "recycled_item.json";
-	private static final @NonNull Gson GSON = new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create();
+	private static final String INFO_FILE_NAME = "recycled_item.json";
+	private static final Gson GSON = new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create();
 
 	public enum Kind {SCREENSHOT, PANORAMA}
 
 	/** A file to put in the bin. {@code originalPath} is relative to the screenshots directory. */
-	public record Source(@NonNull Path file, @NonNull String originalPath, boolean favorite, boolean hiddenFromMap) {
+	public record Source(Path file, String originalPath, boolean favorite, boolean hiddenFromMap) {
 	}
 
 	/** A file in the bin, as written in the info file. {@code originalPath} always uses '/'. */
-	public record StoredFile(@NonNull String name, @NonNull String originalPath, boolean favorite,
+	public record StoredFile(String name, String originalPath, boolean favorite,
 							 boolean hiddenFromMap) {
 	}
 
 	/** The info file. For a panorama, {@code originalPath} is its folder. */
-	public record Info(@NonNull Kind kind, @NonNull String originalPath, long deletedAt, boolean favorite,
-					   @NonNull List<StoredFile> files) {
+	public record Info(Kind kind, String originalPath, long deletedAt, boolean favorite,
+					   List<StoredFile> files) {
 	}
 
-	public record StoredItem(@NonNull Path directory, @NonNull Info info) {
+	public record StoredItem(Path directory, Info info) {
 
-		public @NonNull Path pathOf(final @NonNull StoredFile file) {
+		public Path pathOf(final StoredFile file) {
 			return directory.resolve(file.name());
 		}
 	}
@@ -74,19 +73,19 @@ public final class RecycleBinStorage {
 	 * @param path  the path of the item: the file of a screenshot, the folder of a panorama
 	 * @param files the path of each file
 	 */
-	public record Restored(@NonNull String path, @NonNull Map<StoredFile, String> files) {
+	public record Restored(String path, Map<StoredFile, String> files) {
 	}
 
-	private final @NonNull Path binDir;
-	private final @NonNull Path screenshotsDir;
+	private final Path binDir;
+	private final Path screenshotsDir;
 
-	public RecycleBinStorage(final @NonNull Path binDir, final @NonNull Path screenshotsDir) {
+	public RecycleBinStorage(final Path binDir, final Path screenshotsDir) {
 		this.binDir = binDir;
 		this.screenshotsDir = screenshotsDir;
 	}
 
 	/** Moves the files in the bin as a single item. When one cannot be moved, those already moved go back. */
-	public void recycle(final @NonNull Kind kind, final @NonNull String originalPath, final boolean favorite, final @NonNull List<Source> sources) throws IOException {
+	public void recycle(final Kind kind, final String originalPath, final boolean favorite, final List<Source> sources) throws IOException {
 		if (sources.isEmpty()) throw new IOException("Nothing to move to the recycle bin");
 
 		Path directory = binDir.resolve(UUID.randomUUID().toString());
@@ -119,7 +118,7 @@ public final class RecycleBinStorage {
 	}
 
 	/** The items of the bin, in no particular order. What is not an item is ignored. */
-	public @NonNull List<StoredItem> list() throws IOException {
+	public List<StoredItem> list() throws IOException {
 		List<StoredItem> items = new ArrayList<>();
 		if (!Files.isDirectory(binDir)) return items;
 
@@ -133,7 +132,7 @@ public final class RecycleBinStorage {
 	}
 
 	/** Reads the info file of an item and keeps the files that are still there; null when there is nothing to show. */
-	private static @Nullable Info readInfo(final @NonNull Path directory) {
+	private static @Nullable Info readInfo(final Path directory) {
 		Path infoFile = directory.resolve(INFO_FILE_NAME);
 		if (!Files.isRegularFile(infoFile)) return null;
 
@@ -168,7 +167,7 @@ public final class RecycleBinStorage {
 	 * Moves an item back where it was. Nothing is overwritten: a screenshot whose name was taken in the meantime gets
 	 * another one, and so does the folder of a panorama.
 	 */
-	public @NonNull Restored restore(final @NonNull StoredItem item) throws IOException {
+	public Restored restore(final StoredItem item) throws IOException {
 		Info info = item.info();
 		boolean isPanorama = info.kind() == Kind.PANORAMA;
 
@@ -204,7 +203,7 @@ public final class RecycleBinStorage {
 	}
 
 	/** Deletes an item from the disk. */
-	public void delete(final @NonNull StoredItem item) throws IOException {
+	public void delete(final StoredItem item) throws IOException {
 		for (StoredFile file : item.info().files()) {
 			Files.deleteIfExists(item.pathOf(file));
 		}
@@ -215,7 +214,7 @@ public final class RecycleBinStorage {
 	 * Moves each key to its value, one file at a time: a whole directory cannot be moved to another drive. After a
 	 * failure, the files already moved go back.
 	 */
-	private static void moveAll(final @NonNull Map<Path, Path> moves) throws IOException {
+	private static void moveAll(final Map<Path, Path> moves) throws IOException {
 		List<Map.Entry<Path, Path>> done = new ArrayList<>();
 		try {
 			for (Map.Entry<Path, Path> move : moves.entrySet()) {
@@ -235,7 +234,7 @@ public final class RecycleBinStorage {
 	}
 
 	/** Removes the directory of an item that has no image left. What remains is harmless, so it cannot fail. */
-	private static void cleanUp(final @NonNull Path directory) {
+	private static void cleanUp(final Path directory) {
 		try {
 			Files.deleteIfExists(directory.resolve(INFO_FILE_NAME));
 			// not recursive: a file put there by something else stays
@@ -246,7 +245,7 @@ public final class RecycleBinStorage {
 	}
 
 	/** {@code path}, or the first of "name (1).png", "name (2).png"... that does not exist. */
-	private static @NonNull Path firstFreePath(final @NonNull Path path, final boolean hasExtension) {
+	private static Path firstFreePath(final Path path, final boolean hasExtension) {
 		String name = path.getFileName().toString();
 		int dot = hasExtension ? name.lastIndexOf('.') : -1;
 		String stem = dot > 0 ? name.substring(0, dot) : name;
@@ -259,11 +258,11 @@ public final class RecycleBinStorage {
 		return candidate;
 	}
 
-	private static boolean exists(final @NonNull Path path) {
+	private static boolean exists(final Path path) {
 		return Files.exists(path, LinkOption.NOFOLLOW_LINKS);
 	}
 
-	private static @NonNull String toPortable(final @NonNull String path) {
+	private static String toPortable(final String path) {
 		return path.replace(File.separatorChar, '/');
 	}
 }

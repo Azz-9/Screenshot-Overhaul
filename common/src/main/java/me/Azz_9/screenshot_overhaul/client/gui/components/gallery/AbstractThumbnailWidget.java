@@ -1,12 +1,11 @@
 package me.Azz_9.screenshot_overhaul.client.gui.components.gallery;
 
-import org.jetbrains.annotations.NotNull;
 import org.jspecify.annotations.Nullable;
 
 import me.azz_9.flex_lib.client.component.Div;
 import me.azz_9.flex_lib.client.component.FlexClickableDiv;
-import me.azz_9.flex_lib.client.style.length.Length;
 import me.azz_9.flex_lib.client.style.StyleProperties;
+import me.azz_9.flex_lib.client.style.length.Length;
 
 public abstract class AbstractThumbnailWidget extends FlexClickableDiv {
 
@@ -17,15 +16,15 @@ public abstract class AbstractThumbnailWidget extends FlexClickableDiv {
 
 	public abstract void showRightClickMenu(double mouseX, double mouseY);
 
-	public void setTopLeftButton(@NotNull EntryToggleButton topLeftButton) {
+	public void setTopLeftButton(EntryToggleButton topLeftButton) {
 		setTopButton(topLeftButton, true);
 	}
 
-	public void setTopRightButton(@NotNull EntryToggleButton topRightButton) {
+	public void setTopRightButton(EntryToggleButton topRightButton) {
 		setTopButton(topRightButton, false);
 	}
 
-	public void setTopButton(@NotNull EntryToggleButton topButton, boolean left) {
+	public void setTopButton(EntryToggleButton topButton, boolean left) {
 		Div button;
 		if (left) button = topLeftButton;
 		else button = topRightButton;

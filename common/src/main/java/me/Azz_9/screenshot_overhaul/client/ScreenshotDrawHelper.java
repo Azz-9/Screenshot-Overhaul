@@ -7,18 +7,17 @@ import net.minecraft.client.renderer.state.gui.BlitRenderState;
 import net.minecraft.client.renderer.texture.DynamicTexture;
 
 import org.joml.Matrix3x2f;
-import org.jspecify.annotations.NonNull;
 
 import me.Azz_9.screenshot_overhaul.client.texture.ScreenshotTexture;
 import me.Azz_9.screenshot_overhaul.platform.Services;
 
 public final class ScreenshotDrawHelper {
 
-	public static void drawCover(@NonNull final GuiGraphicsExtractor graphics, @NonNull final ScreenshotTexture texture, int x, int y, int boxW, int boxH) {
+	public static void drawCover(final GuiGraphicsExtractor graphics, final ScreenshotTexture texture, int x, int y, int boxW, int boxH) {
 		drawCover(graphics, texture, x, y, boxW, boxH, Colors.WHITE);
 	}
 
-	public static void drawCover(@NonNull final GuiGraphicsExtractor graphics, @NonNull final ScreenshotTexture texture, int x, int y, int boxW, int boxH, int color) {
+	public static void drawCover(final GuiGraphicsExtractor graphics, final ScreenshotTexture texture, int x, int y, int boxW, int boxH, int color) {
 		float imgRatio = texture.width() / (float) texture.height();
 		float boxRatio = boxW / (float) boxH;
 
@@ -52,11 +51,11 @@ public final class ScreenshotDrawHelper {
 		);
 	}
 
-	public static void drawContain(@NonNull final GuiGraphicsExtractor graphics, @NonNull final ScreenshotTexture texture, int x, int y, int boxW, int boxH) {
+	public static void drawContain(final GuiGraphicsExtractor graphics, final ScreenshotTexture texture, int x, int y, int boxW, int boxH) {
 		drawContain(graphics, texture, x, y, boxW, boxH, Colors.WHITE);
 	}
 
-	public static void drawContain(@NonNull final GuiGraphicsExtractor graphics, @NonNull final ScreenshotTexture texture, int x, int y, int boxW, int boxH, int color) {
+	public static void drawContain(final GuiGraphicsExtractor graphics, final ScreenshotTexture texture, int x, int y, int boxW, int boxH, int color) {
 		float imgRatio = texture.width() / (float) texture.height();
 		float boxRatio = boxW / (float) boxH;
 
@@ -93,12 +92,12 @@ public final class ScreenshotDrawHelper {
 		);
 	}
 
-	public static void drawContainCenter(@NonNull final GuiGraphicsExtractor graphics, @NonNull final ScreenshotTexture texture, int x, int y, int boxW, int boxH, int color) {
+	public static void drawContainCenter(final GuiGraphicsExtractor graphics, final ScreenshotTexture texture, int x, int y, int boxW, int boxH, int color) {
 		drawContain(graphics, texture, x - boxW / 2, y - boxH / 2, boxW, boxH, color);
 	}
 
 	// Draw en conservant le ratio exact de l'image
-	public static void drawFit(@NonNull final GuiGraphicsExtractor graphics, @NonNull final ScreenshotTexture texture, int x, int y, int w, int h) {
+	public static void drawFit(final GuiGraphicsExtractor graphics, final ScreenshotTexture texture, int x, int y, int w, int h) {
 		DynamicTexture backedTexture = texture.getTexture();
 		if (backedTexture == null) return;
 
