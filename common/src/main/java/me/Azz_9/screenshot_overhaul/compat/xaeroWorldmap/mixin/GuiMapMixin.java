@@ -21,12 +21,12 @@ import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-import me.azz_9.flex_lib.client.graphics.Loading;
-import me.Azz_9.screenshot_overhaul.client.cache.ScreenshotTextureCache;
 import me.Azz_9.screenshot_overhaul.client.Colors;
-import me.Azz_9.screenshot_overhaul.client.screenshot.Screenshot;
 import me.Azz_9.screenshot_overhaul.client.ScreenshotDrawHelper;
+import me.Azz_9.screenshot_overhaul.client.cache.ScreenshotTextureCache;
+import me.Azz_9.screenshot_overhaul.client.screenshot.Screenshot;
 import me.Azz_9.screenshot_overhaul.client.texture.ScreenshotTexture;
+import me.azz_9.flex_lib.client.graphics.Loading;
 import xaero.lib.client.gui.ScreenBase;
 import xaero.map.element.HoveredMapElementHolder;
 import xaero.map.gui.GuiMap;
@@ -47,6 +47,7 @@ public abstract class GuiMapMixin extends ScreenBase {
 	@Unique
 	private static final int DONE_BUTTON_BOTTOM_MARGIN = (SCREENSHOT_PADDING - DONE_BUTTON_HEIGHT) / 2;
 	@Unique
+	@SuppressWarnings("NullAway.Init") // set by onInit
 	private Button screenshot_overhaul$doneButton;
 	@Unique
 	private int screenshot_overhaul$mouseX, screenshot_overhaul$mouseY;

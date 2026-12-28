@@ -12,8 +12,6 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.Ease;
 
-import org.jetbrains.annotations.NotNull;
-import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 
 import java.nio.file.Path;
@@ -23,9 +21,6 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
-import me.azz_9.flex_lib.client.FlexKeybinds;
-import me.azz_9.flex_lib.client.config.gui.FlexConfigs;
-import me.azz_9.flex_lib.platform.FlexMods;
 import me.Azz_9.screenshot_overhaul.client.Colors;
 import me.Azz_9.screenshot_overhaul.client.config.Config;
 import me.Azz_9.screenshot_overhaul.client.panorama.Panorama;
@@ -35,6 +30,9 @@ import me.Azz_9.screenshot_overhaul.client.screenshot.ScreenshotList;
 import me.Azz_9.screenshot_overhaul.client.screenshot.ScreenshotManager;
 import me.Azz_9.screenshot_overhaul.compat.journeyMap.JourneyMapIntegration;
 import me.Azz_9.screenshot_overhaul.platform.Services;
+import me.azz_9.flex_lib.client.FlexKeybinds;
+import me.azz_9.flex_lib.client.config.gui.FlexConfigs;
+import me.azz_9.flex_lib.platform.FlexMods;
 
 // This class is part of the common project meaning it is shared between all supported loaders. Code written here can only
 // import and access the vanilla codebase, libraries used by vanilla, and optionally third party libraries that provide
@@ -42,9 +40,10 @@ import me.Azz_9.screenshot_overhaul.platform.Services;
 // however it will be compatible with all supported mod loaders.
 public class CommonClass {
 
+	@SuppressWarnings("NullAway.Init") // set by init()
 	public static Minecraft MINECRAFT;
 
-	public static final @NotNull KeyMapping.Category KEYBIND_CATEGORY = KeyMapping.Category.register(Identifier.fromNamespaceAndPath(MOD_ID, "screenshot-overhaul"));
+	public static final KeyMapping.Category KEYBIND_CATEGORY = KeyMapping.Category.register(Identifier.fromNamespaceAndPath(MOD_ID, "screenshot-overhaul"));
 
 	private static @Nullable KeyMapping panoramaScreenshot;
 
@@ -57,16 +56,16 @@ public class CommonClass {
 		return panoramaScreenshot;
 	}
 
-    // The loader specific projects are able to import and use any code from the common project. This allows you to
-    // write the majority of your code here and load it from your loader specific projects. This example has some
-    // code that gets invoked by the entry point of the loader specific projects.
-    public static void init() {
+	// The loader specific projects are able to import and use any code from the common project. This allows you to
+	// write the majority of your code here and load it from your loader specific projects. This example has some
+	// code that gets invoked by the entry point of the loader specific projects.
+	public static void init() {
 
-        // It is common for all supported loaders to provide a similar feature that can not be used directly in the
-        // common code. A popular way to get around this is using Java's built-in service loader feature to create
-        // your own abstraction layer. You can learn more about this in our provided services class. In this example
-        // we have an interface in the common code and use a loader specific implementation to delegate our call to
-        // the platform specific approach.
+		// It is common for all supported loaders to provide a similar feature that can not be used directly in the
+		// common code. A popular way to get around this is using Java's built-in service loader feature to create
+		// your own abstraction layer. You can learn more about this in our provided services class. In this example
+		// we have an interface in the common code and use a loader specific implementation to delegate our call to
+		// the platform specific approach.
 
 		MINECRAFT = Minecraft.getInstance();
 
@@ -123,7 +122,7 @@ public class CommonClass {
 	}
 
 	// return whether the base render method should be canceled
-	public static boolean hudRenderHook(final @NonNull GuiGraphicsExtractor graphics, final @NonNull DeltaTracker deltaTracker) {
+	public static boolean hudRenderHook(final GuiGraphicsExtractor graphics, final DeltaTracker deltaTracker) {
 		// screenshot preview
 		if (MINECRAFT.screen == null && !MINECRAFT.options.hideGui)
 			ScreenshotPreview.render(graphics, 0, 0, deltaTracker.getGameTimeDeltaPartialTick(true));
@@ -135,11 +134,11 @@ public class CommonClass {
 		return false;
 	}
 
-	public static void screenRenderTailHook(@NonNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
+	public static void screenRenderTailHook(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
 		renderScreenshotFlash(graphics);
 	}
 
-	private static void renderScreenshotFlash(@NonNull GuiGraphicsExtractor graphics) {
+	private static void renderScreenshotFlash(GuiGraphicsExtractor graphics) {
 		long elapsed = System.currentTimeMillis() - lastScreenshotTime;
 		if (Config.screenshotFlash.value() && elapsed < FLASH_DURATION) {
 			graphics.fill(0, 0, graphics.guiWidth(), graphics.guiHeight(), ARGB.color(1 - Ease.outCubic((float) elapsed / FLASH_DURATION), Colors.WHITE));
@@ -156,10 +155,10 @@ public class CommonClass {
 	}
 
 	private static class RunnableState {
-		private final @NonNull Runnable runnable;
+		private final Runnable runnable;
 		private int cooldownTicks;
 
-		private RunnableState(final @NonNull Runnable runnable, int delayTicks) {
+		private RunnableState(final Runnable runnable, int delayTicks) {
 			this.runnable = runnable;
 			this.cooldownTicks = delayTicks;
 		}

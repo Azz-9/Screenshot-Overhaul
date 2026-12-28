@@ -5,8 +5,6 @@ import static me.Azz_9.screenshot_overhaul.CommonClass.MINECRAFT;
 import net.minecraft.client.gui.components.toasts.SystemToast;
 import net.minecraft.network.chat.Component;
 
-import org.jspecify.annotations.NonNull;
-
 import java.io.File;
 import java.nio.file.Files;
 
@@ -19,11 +17,11 @@ import me.Azz_9.screenshot_overhaul.client.recycleBin.RecycleBin;
 
 /** Moves the screenshots to the {@link RecycleBin}, or deletes them for good when the user does not want it. */
 public class DeleteScreenshot {
-	public static boolean delete(@NonNull Screenshot screenshot) {
+	public static boolean delete(Screenshot screenshot) {
 		return Config.useRecycleBin.value() ? RecycleBin.recycle(screenshot) : deletePermanently(screenshot);
 	}
 
-	private static boolean deletePermanently(@NonNull Screenshot screenshot) {
+	private static boolean deletePermanently(Screenshot screenshot) {
 		try {
 			Files.delete(screenshot.file().toPath());
 			ScreenshotManager.remove(screenshot.pathRelativeToScreenshotDir());
@@ -35,16 +33,16 @@ public class DeleteScreenshot {
 		}
 	}
 
-	public static boolean delete(@NonNull File file) {
+	public static boolean delete(File file) {
 		return delete(new Screenshot(file, Metadata.empty()));
 	}
 
-	public static boolean deletePanorama(@NonNull Panorama panorama) {
+	public static boolean deletePanorama(Panorama panorama) {
 		return Config.useRecycleBin.value() ? RecycleBin.recycle(panorama) : deletePanoramaPermanently(panorama);
 	}
 
 	/** Tells the user that {@code name} could not be deleted. Call it on the render thread. */
-	public static void showFailureToast(@NonNull String name) {
+	public static void showFailureToast(String name) {
 		SystemToast.add(
 				MINECRAFT.getToastManager(),
 				CustomToastId.SCREENSHOT_DELETE_FAILED,
@@ -53,7 +51,7 @@ public class DeleteScreenshot {
 		);
 	}
 
-	private static boolean deletePanoramaPermanently(@NonNull Panorama panorama) {
+	private static boolean deletePanoramaPermanently(Panorama panorama) {
 		try {
 			// delete each faces
 			for (Screenshot face : panorama.presentFaces()) {

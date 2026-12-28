@@ -1,7 +1,6 @@
 package me.Azz_9.screenshot_overhaul.client.gui.config;
 
-import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.Nullable;
 
 import java.util.function.IntFunction;
 import java.util.function.ToIntFunction;
@@ -29,11 +28,11 @@ public final class ResolutionControl extends AbstractOptionControl<Resolution2D>
 	/** 16 384 is 5 digits; more would not be accepted anyway. */
 	private static final int DIMENSION_MAX_LENGTH = 5;
 
-	private final @NotNull ResolutionOption option;
-	private final @NotNull TextInput widthInput;
-	private final @NotNull TextInput heightInput;
+	private final ResolutionOption option;
+	private final TextInput widthInput;
+	private final TextInput heightInput;
 
-	public ResolutionControl(final @NotNull ResolutionOption option) {
+	public ResolutionControl(final ResolutionOption option) {
 		super(new ControlRow());
 		this.option = option;
 		ControlRow row = (ControlRow) element();
@@ -71,7 +70,7 @@ public final class ResolutionControl extends AbstractOptionControl<Resolution2D>
 		showValue(option.workingValue());
 	}
 
-	private static @NotNull TextInput dimensionInput(final @NotNull String labelKey) {
+	private static TextInput dimensionInput(final String labelKey) {
 		TextInput input = new TextInput();
 		input.setNarrationLabel(labelKey);
 		input.setMaxLength(DIMENSION_MAX_LENGTH);
@@ -84,9 +83,9 @@ public final class ResolutionControl extends AbstractOptionControl<Resolution2D>
 
 	/** Makes {@code input} edit one side of the resolution. */
 	private void bindDimension(
-			final @NotNull TextInput input,
-			final @NotNull ToIntFunction<Resolution2D> side,
-			final @NotNull IntFunction<Resolution2D> withSide
+			final TextInput input,
+			final ToIntFunction<Resolution2D> side,
+			final IntFunction<Resolution2D> withSide
 	) {
 		input.events().addEventListener(InputEvent.class, _ -> {
 			Integer number = parse(input.value());
@@ -96,7 +95,7 @@ public final class ResolutionControl extends AbstractOptionControl<Resolution2D>
 		input.events().addEventListener(BlurEvent.class, _ -> input.setValue(Integer.toString(side.applyAsInt(option.workingValue()))));
 	}
 
-	private static @Nullable Integer parse(final @NotNull String text) {
+	private static @Nullable Integer parse(final String text) {
 		try {
 			return Integer.parseInt(text);
 		} catch (NumberFormatException e) {
@@ -105,7 +104,7 @@ public final class ResolutionControl extends AbstractOptionControl<Resolution2D>
 	}
 
 	@Override
-	public void showValue(final @NotNull Resolution2D resolution) {
+	public void showValue(final Resolution2D resolution) {
 		widthInput.setValue(Integer.toString(resolution.width()));
 		heightInput.setValue(Integer.toString(resolution.height()));
 	}

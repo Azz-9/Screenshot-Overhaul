@@ -1,7 +1,6 @@
 package me.Azz_9.screenshot_overhaul.client.gui.components.gallery;
 
 
-import org.jetbrains.annotations.NotNull;
 
 import me.azz_9.flex_lib.client.ITranslatable;
 
@@ -15,14 +14,14 @@ public enum SortMode implements ITranslatable {
 	FOLDER_DESC("screenshot_overhaul.gallery_widget.sort_mode.folder_desc"),
 	FOLDER_ASC("screenshot_overhaul.gallery_widget.sort_mode.folder_asc");
 
-	private final @NotNull String translationKey;
+	private final String translationKey;
 
-	SortMode(final @NotNull String translationKey) {
+	SortMode(final String translationKey) {
 		this.translationKey = translationKey;
 	}
 
 	@Override
-	public @NotNull String getTranslationKey() {
+	public String getTranslationKey() {
 		return translationKey;
 	}
 }

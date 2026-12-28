@@ -3,35 +3,33 @@ package me.Azz_9.screenshot_overhaul.client.gui.components.screenshotGallery;
 import static me.Azz_9.screenshot_overhaul.CommonClass.MINECRAFT;
 import static me.Azz_9.screenshot_overhaul.utils.StringUtils.pretty;
 
-import org.jetbrains.annotations.NotNull;
-
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;
 import java.util.function.Consumer;
 import java.util.function.Function;
 
-import me.azz_9.flex_lib.client.animation.Ease;
-import me.azz_9.flex_lib.client.animation.Easing;
-import me.azz_9.flex_lib.client.component.button.FlexButton;
-import me.azz_9.flex_lib.client.component.button.FlexIconButton;
-import me.azz_9.flex_lib.client.component.Div;
-import me.azz_9.flex_lib.client.component.FlexText;
-import me.azz_9.flex_lib.client.component.image.FlexTextureImg;
-import me.azz_9.flex_lib.client.component.image.ImgAppearance;
-import me.azz_9.flex_lib.client.component.image.LoadingSpinner;
-import me.azz_9.flex_lib.client.config.gui.Clicks;
-import me.azz_9.flex_lib.client.style.length.Length;
-import me.azz_9.flex_lib.client.style.property.*;
-import me.azz_9.flex_lib.client.style.Sides;
-import me.azz_9.flex_lib.client.style.StyleProperties;
-import me.azz_9.flex_lib.client.style.Transition;
-import me.azz_9.flex_lib.client.texture.LRUFlexTextureCache;
 import me.Azz_9.screenshot_overhaul.client.Colors;
 import me.Azz_9.screenshot_overhaul.client.CommonSprites;
 import me.Azz_9.screenshot_overhaul.client.metadata.Metadata;
 import me.Azz_9.screenshot_overhaul.client.screenshot.CopyScreenshot;
 import me.Azz_9.screenshot_overhaul.client.screenshot.Screenshot;
+import me.azz_9.flex_lib.client.animation.Ease;
+import me.azz_9.flex_lib.client.animation.Easing;
+import me.azz_9.flex_lib.client.component.Div;
+import me.azz_9.flex_lib.client.component.FlexText;
+import me.azz_9.flex_lib.client.component.button.FlexButton;
+import me.azz_9.flex_lib.client.component.button.FlexIconButton;
+import me.azz_9.flex_lib.client.component.image.FlexTextureImg;
+import me.azz_9.flex_lib.client.component.image.ImgAppearance;
+import me.azz_9.flex_lib.client.component.image.LoadingSpinner;
+import me.azz_9.flex_lib.client.config.gui.Clicks;
+import me.azz_9.flex_lib.client.style.Sides;
+import me.azz_9.flex_lib.client.style.StyleProperties;
+import me.azz_9.flex_lib.client.style.Transition;
+import me.azz_9.flex_lib.client.style.length.Length;
+import me.azz_9.flex_lib.client.style.property.*;
+import me.azz_9.flex_lib.client.texture.LRUFlexTextureCache;
 
 /**
  * Overlay showing a single screenshot over the whole screen, with navigation to its neighbours, the copy, delete and
@@ -71,26 +69,26 @@ public class FullViewWidget extends Div {
 
 	// children
 	/** The page that shows the current screenshot. */
-	private @NotNull Page front;
+	private Page front;
 	/** The page waiting off screen: it becomes the front when the user navigates. */
-	private @NotNull Page back;
-	private final @NotNull FlexIconButton backButton;
-	private final @NotNull FlexIconButton nextButton;
-	private final @NotNull FlexText copyText;
-	private final @NotNull MetadataEditorPanel metadataPanel;
+	private Page back;
+	private final FlexIconButton backButton;
+	private final FlexIconButton nextButton;
+	private final FlexText copyText;
+	private final MetadataEditorPanel metadataPanel;
 
-	private @NotNull Screenshot currentScreenshot;
+	private Screenshot currentScreenshot;
 	/** The time until which a slide is running; navigation is ignored meanwhile, as before the port. */
 	private long slideEndsAt = 0;
 	/** Bumped by each copy, so that the label reset of an older copy does not cut the label of a newer one. */
 	private int copyGeneration = 0;
 
-	private final @NotNull Consumer<Screenshot> onScreenshotChanged;
-	private final @NotNull Consumer<Screenshot> onDeleteRequested;
-	private final @NotNull Runnable onClose;
-	private final @NotNull Runnable onDropFocus;
-	private final @NotNull Function<Screenshot, Optional<Screenshot>> nextSupplier;
-	private final @NotNull Function<Screenshot, Optional<Screenshot>> prevSupplier;
+	private final Consumer<Screenshot> onScreenshotChanged;
+	private final Consumer<Screenshot> onDeleteRequested;
+	private final Runnable onClose;
+	private final Runnable onDropFocus;
+	private final Function<Screenshot, Optional<Screenshot>> nextSupplier;
+	private final Function<Screenshot, Optional<Screenshot>> prevSupplier;
 
 	/**
 	 * @param screenshot          the screenshot to show first; its file must exist
@@ -103,13 +101,13 @@ public class FullViewWidget extends Div {
 	 * @param prevSupplier        gives the screenshot before the given one, or null at the start
 	 */
 	public FullViewWidget(
-			final @NotNull Screenshot screenshot,
-			final @NotNull Consumer<Screenshot> onScreenshotChanged,
-			final @NotNull Consumer<Screenshot> onDeleteRequested,
-			final @NotNull Runnable onClose,
-			final @NotNull Runnable onDropFocus,
-			final @NotNull Function<Screenshot, Optional<Screenshot>> nextSupplier,
-			final @NotNull Function<Screenshot, Optional<Screenshot>> prevSupplier
+			final Screenshot screenshot,
+			final Consumer<Screenshot> onScreenshotChanged,
+			final Consumer<Screenshot> onDeleteRequested,
+			final Runnable onClose,
+			final Runnable onDropFocus,
+			final Function<Screenshot, Optional<Screenshot>> nextSupplier,
+			final Function<Screenshot, Optional<Screenshot>> prevSupplier
 	) {
 		this.currentScreenshot = screenshot;
 		this.onScreenshotChanged = onScreenshotChanged;
@@ -206,7 +204,7 @@ public class FullViewWidget extends Div {
 	}
 
 	/** Puts a navigation button on one side of the middle, centered on the image and not on the texts under it. */
-	private static @NotNull Div navigationSlot(final @NotNull FlexIconButton button, final boolean left) {
+	private static Div navigationSlot(final FlexIconButton button, final boolean left) {
 		Div slot = new Div();
 		slot.declaredStyle()
 				.set(StyleProperties.POSITION, Position.ABSOLUTE)
@@ -220,7 +218,7 @@ public class FullViewWidget extends Div {
 		return slot;
 	}
 
-	private static @NotNull Div createTextRow() {
+	private static Div createTextRow() {
 		Div row = new Div();
 		row.declaredStyle()
 				.set(StyleProperties.HEIGHT, Length.px(TEXT_LINE_HEIGHT))
@@ -230,7 +228,7 @@ public class FullViewWidget extends Div {
 
 	// screenshot selection
 
-	public @NotNull Screenshot getCurrentScreenshot() {
+	public Screenshot getCurrentScreenshot() {
 		return currentScreenshot;
 	}
 
@@ -240,7 +238,7 @@ public class FullViewWidget extends Div {
 	 * running is cancelled.
 	 * The file of {@code screenshot} must exist.
 	 */
-	public void show(final @NotNull Screenshot screenshot) {
+	public void show(final Screenshot screenshot) {
 		currentScreenshot = screenshot;
 		// the fields of the previous screenshot are about to go: a focused one would keep the keystrokes
 		onDropFocus.run();
@@ -259,7 +257,7 @@ public class FullViewWidget extends Div {
 	 *
 	 * @param direction +1 to go forward (the new screenshot comes from the right), -1 to go back
 	 */
-	private void slideTo(final @NotNull Screenshot screenshot, final int direction) {
+	private void slideTo(final Screenshot screenshot, final int direction) {
 		currentScreenshot = screenshot;
 		// the navigation buttons stay: a focused one can be pressed again
 		if (!backButton.isFocused() && !nextButton.isFocused()) onDropFocus.run();
@@ -279,7 +277,7 @@ public class FullViewWidget extends Div {
 		preloadNeighbours(screenshot);
 	}
 
-	private static @NotNull Transform offscreen(final int direction) {
+	private static Transform offscreen(final int direction) {
 		return Transform.builder().translateX(Length.percent(100f * direction)).build();
 	}
 
@@ -311,7 +309,7 @@ public class FullViewWidget extends Div {
 		nextButton.setDisabled(nextSupplier.apply(currentScreenshot).isEmpty());
 	}
 
-	private void preloadNeighbours(final @NotNull Screenshot screenshot) {
+	private void preloadNeighbours(final Screenshot screenshot) {
 		Optional<Screenshot> next = nextSupplier.apply(screenshot);
 		Optional<Screenshot> prev = prevSupplier.apply(screenshot);
 		next.ifPresent(value -> LRUFlexTextureCache.get(value.file().toPath(), MAX_TEXTURE_SIDE_SIZE));
@@ -325,7 +323,7 @@ public class FullViewWidget extends Div {
 		front.refreshInfo(currentScreenshot);
 	}
 
-	private static @NotNull String buildInfoLine(final @NotNull Screenshot screenshot) {
+	private static String buildInfoLine(final Screenshot screenshot) {
 		StringBuilder line = new StringBuilder();
 		Metadata meta = screenshot.getMetadata();
 		if (meta.getX() != null && meta.getY() != null && meta.getZ() != null)
@@ -397,12 +395,12 @@ public class FullViewWidget extends Div {
 	 */
 	private static final class Page {
 
-		private final @NotNull Div element = new Div();
-		private final @NotNull FlexTextureImg image;
-		private final @NotNull FlexText pathText;
-		private final @NotNull FlexText infoText;
+		private final Div element = new Div();
+		private final FlexTextureImg image;
+		private final FlexText pathText;
+		private final FlexText infoText;
 
-		private Page(final @NotNull Screenshot screenshot, final @NotNull Transform initial) {
+		private Page(final Screenshot screenshot, final Transform initial) {
 			image = FlexTextureImg.builder(screenshot.file().toPath(), MAX_TEXTURE_SIDE_SIZE)
 					.spinner(LoadingSpinner.SPINNING_SQUARES)
 					.appearance(ImgAppearance.FADE_IN_UNLESS_CACHED)
@@ -434,23 +432,23 @@ public class FullViewWidget extends Div {
 			element.addAll(image, pathRow, infoRow);
 		}
 
-		private static @NotNull Transition<Transform> slideTransition() {
+		private static Transition<Transform> slideTransition() {
 			return new Transition<>(StyleProperties.TRANSFORM, SLIDE_DURATION_MS, SLIDE_EASING);
 		}
 
 		/** Shows {@code screenshot} in this page. */
-		void show(final @NotNull Screenshot screenshot) {
+		void show(final Screenshot screenshot) {
 			image.setTexturePath(screenshot.file().toPath());
 			pathText.setTextLiteral(screenshot.pathRelativeToScreenshotDir());
 			refreshInfo(screenshot);
 		}
 
-		void refreshInfo(final @NotNull Screenshot screenshot) {
+		void refreshInfo(final Screenshot screenshot) {
 			infoText.setTextLiteral(buildInfoLine(screenshot));
 		}
 
 		/** Slides to {@code transform}. */
-		void moveTo(final @NotNull Transform transform) {
+		void moveTo(final Transform transform) {
 			element.declaredStyle().set(StyleProperties.TRANSFORM, transform);
 		}
 
@@ -458,7 +456,7 @@ public class FullViewWidget extends Div {
 		 * Places the page at {@code transform} at once, and stops the slide that was running. A transition starts when a
 		 * style is resolved with another value, so it is taken off while the new value is resolved here, then put back.
 		 */
-		void jumpTo(final @NotNull Transform transform) {
+		void jumpTo(final Transform transform) {
 			element.declaredStyle().transition().set(StyleProperties.TRANSFORM, transform);
 			element.computedStyle();
 			element.declaredStyle().transition(slideTransition());

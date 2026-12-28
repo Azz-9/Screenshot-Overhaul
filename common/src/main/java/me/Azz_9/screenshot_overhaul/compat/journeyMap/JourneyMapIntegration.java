@@ -5,9 +5,8 @@ import static me.Azz_9.screenshot_overhaul.Constants.MOD_ID;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
-
-import org.jspecify.annotations.NonNull;
 
 import java.awt.geom.Point2D;
 
@@ -33,8 +32,9 @@ import me.Azz_9.screenshot_overhaul.client.screenshot.ScreenshotManager;
 @JourneyMapPlugin(apiVersion = "2.0.0")
 public class JourneyMapIntegration implements IClientPlugin {
 
+	@SuppressWarnings("NullAway.Init") // set by JourneyMap, in initialize
 	private static IClientAPI api;
-	private static final @NonNull String GROUP_NAME = "screenshots";
+	private static final String GROUP_NAME = "screenshots";
 	private static final int SCREENSHOTS_WIDTH = 128;
 
 	@Override
@@ -43,7 +43,7 @@ public class JourneyMapIntegration implements IClientPlugin {
 	}
 
 	@Override
-	public void initialize(@NonNull IClientAPI clientAPI) {
+	public void initialize(IClientAPI clientAPI) {
 		api = clientAPI;
 	}
 
@@ -53,16 +53,17 @@ public class JourneyMapIntegration implements IClientPlugin {
 		ScreenshotList.whenScreenshotsLoaded(screenshots -> {
 			for (Screenshot screenshot : screenshots) {
 				Metadata metadata = screenshot.getMetadata();
+				Integer x = metadata.getX(), y = metadata.getY(), z = metadata.getZ();
+				Identifier dimension = metadata.getDimension();
 				if (ScreenshotManager.isHiddenFromMap(screenshot.pathRelativeToScreenshotDir())
 						|| !screenshot.hasBeenTakenInTheCurrentWorldOrServer()
-						|| metadata.getX() == null || metadata.getY() == null || metadata.getZ() == null
-						|| metadata.getDimension() == null)
+						|| x == null || y == null || z == null || dimension == null)
 					continue;
 
 				ScreenshotTextureCache.getSmallThumbnail(screenshot.file().toPath()).whenReady((nativeImage, throwable) -> {
 					if (throwable != null || nativeImage == null) return;
 
-					BlockPos pos = new BlockPos(metadata.getX(), metadata.getY(), metadata.getZ());
+					BlockPos pos = new BlockPos(x, y, z);
 
 					MapImage icon = new MapImage(nativeImage)
 							.centerAnchors()
@@ -70,13 +71,13 @@ public class JourneyMapIntegration implements IClientPlugin {
 							.setDisplayHeight((double) nativeImage.getHeight() * SCREENSHOTS_WIDTH / nativeImage.getWidth());
 
 					Overlay marker = new MarkerOverlay(MOD_ID, pos, icon)
-							.setDimension(ResourceKey.create(Registries.DIMENSION, metadata.getDimension()))
+							.setDimension(ResourceKey.create(Registries.DIMENSION, dimension))
 							.setTitle(screenshot.file().getName())
 							.setOverlayGroupName(GROUP_NAME)
 							.setActiveUIs(Context.UI.Fullscreen);
 					marker.setOverlayListener(new IOverlayListener() {
 								@Override
-								public void onOverlayMenuPopup(@NonNull UIState mapState, Point2D.@NonNull Double mousePosition, @NonNull BlockPos blockPosition, @NonNull ModPopupMenu modPopupMenu) {
+								public void onOverlayMenuPopup(UIState mapState, Point2D.Double mousePosition, BlockPos blockPosition, ModPopupMenu modPopupMenu) {
 									modPopupMenu.addMenuItem(
 											"screenshot_overhaul.copy",
 											_ -> CopyScreenshot.copyToClipboard(screenshot.file(), null, null)

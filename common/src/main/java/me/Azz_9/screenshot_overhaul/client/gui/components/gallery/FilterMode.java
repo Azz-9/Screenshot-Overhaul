@@ -1,6 +1,5 @@
 package me.Azz_9.screenshot_overhaul.client.gui.components.gallery;
 
-import org.jetbrains.annotations.NotNull;
 
 import me.azz_9.flex_lib.client.ITranslatable;
 
@@ -8,14 +7,14 @@ public enum FilterMode implements ITranslatable {
 	ALL("screenshot_overhaul.gallery_widget.filter.all"),
 	FAVORITES("screenshot_overhaul.gallery_widget.filter.favorites");
 
-	private final @NotNull String translationKey;
+	private final String translationKey;
 
-	FilterMode(@NotNull String translationKey) {
+	FilterMode(String translationKey) {
 		this.translationKey = translationKey;
 	}
 
 	@Override
-	public @NotNull String getTranslationKey() {
+	public String getTranslationKey() {
 		return translationKey;
 	}
 }

@@ -1,24 +1,32 @@
 plugins {
-    id 'multiloader-common'
-    id 'net.neoforged.moddev'
+	id 'multiloader-common'
+	id 'net.neoforged.moddev'
+	id 'net.ltgt.errorprone'
 }
 
 neoForge {
-    neoFormVersion = neo_form_version
-    // Automatically enable AccessTransformers if the file exists
-    def at = file('src/main/resources/META-INF/accesstransformer.cfg')
-    if (at.exists()) {
-        accessTransformers.from(at.absolutePath)
-    }
+	neoFormVersion = neo_form_version
+	// Automatically enable AccessTransformers if the file exists
+	def at = file('src/main/resources/META-INF/accesstransformer.cfg')
+	if (at.exists()) {
+		accessTransformers.from(at.absolutePath)
+	}
 }
 
 dependencies {
-    // Fabric and NeoForge both bundle Fabric Mixin, so it is safe to use it in common
-    // If you need to update, check what version they are using to see what is compatible
-    // https://github.com/neoforged/NeoForge/blob/26.2.x/gradle.properties#L37
-    // https://github.com/FabricMC/fabric-loader/blob/master/gradle.properties#L12
+	testImplementation platform("org.junit:junit-bom:${junit_version}")
+	testImplementation "org.junit.jupiter:junit-jupiter"
+	testRuntimeOnly "org.junit.platform:junit-platform-launcher"
+
+	errorprone "com.google.errorprone:error_prone_core:${errorprone_version}"
+	errorprone "com.uber.nullaway:nullaway:${nullaway_version}"
+
+	// Fabric and NeoForge both bundle Fabric Mixin, so it is safe to use it in common
+	// If you need to update, check what version they are using to see what is compatible
+	// https://github.com/neoforged/NeoForge/blob/26.2.x/gradle.properties#L37
+	// https://github.com/FabricMC/fabric-loader/blob/master/gradle.properties#L12
 	compileOnly("net.fabricmc:sponge-mixin:${mixin_version}")
-    // Fabric and NeoForge both bundle MixinExtras, so it is safe to use it in common
+	// Fabric and NeoForge both bundle MixinExtras, so it is safe to use it in common
 	compileOnly(annotationProcessor("io.github.llamalad7:mixinextras-common:${mixin_extras_version}"))
 
 	compileOnly "xaero.map:xaeroworldmap-common-${project.xaero_worldmap_version}"
@@ -28,37 +36,66 @@ dependencies {
 	implementation("me.azz_9:flex_lib-common:${project.flex_lib_version}")
 }
 
+// NullAway makes the build fail where a @Nullable value is used as if it was never null. The other checks of Error Prone,
+// which it runs on, are off. The loaders compile these sources again: once is enough.
+tasks.withType(JavaCompile).configureEach {
+	options.errorprone.enabled = name == 'compileJava'
+}
+tasks.named('compileJava', JavaCompile) {
+	options.errorprone {
+		disableAllChecks = true
+		error('NullAway')
+		option('NullAway:OnlyNullMarked', 'true')
+		// Mixin sets them
+		option('NullAway:ExcludedFieldAnnotations', 'org.spongepowered.asm.mixin.Shadow')
+	}
+}
+
+// The tests can use Minecraft too
+sourceSets {
+	test {
+		compileClasspath += main.compileClasspath
+		runtimeClasspath += main.compileClasspath
+	}
+}
+
+tasks.named('test', Test) {
+	useJUnitPlatform()
+	// read by NullMarkedTest
+	inputs.files(rootProject.fileTree('fabric/src'), rootProject.fileTree('neoforge/src'))
+}
+
 configurations {
-    commonJava {
-        canBeResolved = false
-        canBeConsumed = true
-    }
-    commonResources {
-        canBeResolved = false
-        canBeConsumed = true
-    }
+	commonJava {
+		canBeResolved = false
+		canBeConsumed = true
+	}
+	commonResources {
+		canBeResolved = false
+		canBeConsumed = true
+	}
 }
 
 artifacts {
-    commonJava sourceSets.main.java.sourceDirectories.singleFile
-    commonResources sourceSets.main.resources.sourceDirectories.singleFile
+	commonJava sourceSets.main.java.sourceDirectories.singleFile
+	commonResources sourceSets.main.resources.sourceDirectories.singleFile
 }
 
 // Implement mcgradleconventions loader attribute
 def loaderAttribute = Attribute.of('io.github.mcgradleconventions.loader', String)
 ['apiElements', 'runtimeElements', 'sourcesElements'].each { variant ->
-    configurations.named(variant) {
-        attributes {
-            attribute(loaderAttribute, 'common')
-        }
-    }
+	configurations.named(variant) {
+		attributes {
+			attribute(loaderAttribute, 'common')
+		}
+	}
 }
 sourceSets.configureEach {
-    [it.compileClasspathConfigurationName, it.runtimeClasspathConfigurationName].each { variant->
-        configurations.named(variant) {
-            attributes {
-                attribute(loaderAttribute, 'common')
-            }
-        }
-    }
+	[it.compileClasspathConfigurationName, it.runtimeClasspathConfigurationName].each { variant->
+		configurations.named(variant) {
+			attributes {
+				attribute(loaderAttribute, 'common')
+			}
+		}
+	}
 }

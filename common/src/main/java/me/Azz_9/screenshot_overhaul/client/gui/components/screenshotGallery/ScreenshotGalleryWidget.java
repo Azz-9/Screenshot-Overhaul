@@ -2,8 +2,7 @@ package me.Azz_9.screenshot_overhaul.client.gui.components.screenshotGallery;
 
 import static me.Azz_9.screenshot_overhaul.CommonClass.MINECRAFT;
 
-import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.Nullable;
 
 import java.util.*;
 import java.util.concurrent.atomic.AtomicBoolean;
@@ -30,15 +29,15 @@ public class ScreenshotGalleryWidget extends ScrollableGallery<ScreenshotEntryWi
 	// gallery content
 	private final @Nullable Consumer<List<ScreenshotEntryWidget>> onEntriesChanged;
 	private final @Nullable Consumer<Screenshot> onThumbnailClicked;
-	private final @NotNull Consumer<Screenshot> onDeleteRequested;
+	private final Consumer<Screenshot> onDeleteRequested;
 
-	private final @NotNull AtomicBoolean refreshing = new AtomicBoolean(false);
+	private final AtomicBoolean refreshing = new AtomicBoolean(false);
 
 	public <T extends FlexScreen> ScreenshotGalleryWidget(
 			@Nullable Consumer<List<ScreenshotEntryWidget>> onEntriesChanged,
 			@Nullable Consumer<Screenshot> onThumbnailClicked,
-			@NotNull Consumer<Screenshot> onDeleteRequested,
-			@NotNull Class<T> screenClass
+			Consumer<Screenshot> onDeleteRequested,
+			Class<T> screenClass
 	) {
 		super(Config.screenshotSortOrder, Length.px(140), 16f / 9f, "screenshot_overhaul.gallery_widget.no_screenshot");
 		this.onEntriesChanged = onEntriesChanged;
@@ -84,7 +83,7 @@ public class ScreenshotGalleryWidget extends ScrollableGallery<ScreenshotEntryWi
 		});
 	}
 
-	private void rebuild(final @NotNull List<Screenshot> screenshots) {
+	private void rebuild(final List<Screenshot> screenshots) {
 		batchUpdate(() -> {
 			buildEntries(screenshots);
 			searchAndFilter(getSearchBar().value(), getFilterButton().value());
@@ -94,13 +93,13 @@ public class ScreenshotGalleryWidget extends ScrollableGallery<ScreenshotEntryWi
 	}
 
 	/** The screenshot held by the entry of the same file as {@code screenshot}, or null if there is none. */
-	public @Nullable Screenshot find(final @NotNull Screenshot screenshot) {
+	public @Nullable Screenshot find(final Screenshot screenshot) {
 		int index = indexOf(screenshot);
 		return index < 0 ? null : getEntries().get(index).getScreenshot();
 	}
 
 	/** The screenshot before {@code screenshot} among those shown in the gallery (not hidden by the search or the filter). */
-	public @NotNull Optional<Screenshot> getPreviousVisibleScreenshot(final @NotNull Screenshot screenshot) {
+	public Optional<Screenshot> getPreviousVisibleScreenshot(final Screenshot screenshot) {
 		List<ScreenshotEntryWidget> entries = getEntries();
 		for (int i = indexOf(screenshot) - 1; i >= 0; i--) {
 			if (entries.get(i).isShownInGallery())
@@ -110,7 +109,7 @@ public class ScreenshotGalleryWidget extends ScrollableGallery<ScreenshotEntryWi
 	}
 
 	/** The screenshot after {@code screenshot} among those shown in the gallery (not hidden by the search or the filter). */
-	public @NotNull Optional<Screenshot> getNextVisibleScreenshot(final @NotNull Screenshot screenshot) {
+	public Optional<Screenshot> getNextVisibleScreenshot(final Screenshot screenshot) {
 		List<ScreenshotEntryWidget> entries = getEntries();
 		int index = indexOf(screenshot);
 		if (index >= 0) {
@@ -123,7 +122,7 @@ public class ScreenshotGalleryWidget extends ScrollableGallery<ScreenshotEntryWi
 	}
 
 	/** Index of the entry of {@code screenshot}, or -1. */
-	public int indexOf(final @NotNull Screenshot screenshot) {
+	public int indexOf(final Screenshot screenshot) {
 		List<ScreenshotEntryWidget> entries = getEntries();
 		for (int i = 0; i < entries.size(); i++) {
 			if (entries.get(i).getScreenshot().equals(screenshot)) return i;
@@ -136,7 +135,7 @@ public class ScreenshotGalleryWidget extends ScrollableGallery<ScreenshotEntryWi
 	 *
 	 * @return the removed entry, to give to {@link #restoreEntry} if the deletion fails, or null if there was none
 	 */
-	public @Nullable ScreenshotEntryWidget removeEntry(final @NotNull Screenshot screenshot) {
+	public @Nullable ScreenshotEntryWidget removeEntry(final Screenshot screenshot) {
 		int index = indexOf(screenshot);
 		if (index < 0) return null;
 
@@ -147,7 +146,7 @@ public class ScreenshotGalleryWidget extends ScrollableGallery<ScreenshotEntryWi
 	}
 
 	/** Puts back an entry taken out by {@link #removeEntry}, keeping its pending edits, at its place in the order. */
-	public void restoreEntry(final @NotNull ScreenshotEntryWidget entry) {
+	public void restoreEntry(final ScreenshotEntryWidget entry) {
 		// a refresh may already have put the screenshot back
 		if (indexOf(entry.getScreenshot()) >= 0) return;
 
@@ -160,7 +159,7 @@ public class ScreenshotGalleryWidget extends ScrollableGallery<ScreenshotEntryWi
 	}
 
 	/** Loads the thumbnails of the entries around {@code screenshot}, so they are ready when the full view closes. */
-	public void preloadAround(final @NotNull Screenshot screenshot) {
+	public void preloadAround(final Screenshot screenshot) {
 		List<ScreenshotEntryWidget> entries = getEntries();
 		int index = indexOf(screenshot);
 		if (index < 0) return;
@@ -169,7 +168,7 @@ public class ScreenshotGalleryWidget extends ScrollableGallery<ScreenshotEntryWi
 		}
 	}
 
-	private void buildEntries(@NotNull List<Screenshot> screenshots) {
+	private void buildEntries(List<Screenshot> screenshots) {
 		Map<Screenshot, ScreenshotEntryWidget> previousEntries = new HashMap<>();
 		for (ScreenshotEntryWidget entry : getEntries()) {
 			previousEntries.put(entry.getScreenshot(), entry);

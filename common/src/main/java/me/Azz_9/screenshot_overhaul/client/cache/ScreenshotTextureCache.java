@@ -1,6 +1,5 @@
 package me.Azz_9.screenshot_overhaul.client.cache;
 
-import org.jspecify.annotations.NonNull;
 
 import java.nio.file.Path;
 import java.util.Map;
@@ -16,24 +15,24 @@ public final class ScreenshotTextureCache extends AbstractLruTextureCache<Path, 
 	private static final int MAX_THUMBNAIL_ENTRIES = 64;
 	private static final int MAX_FULL_VIEW_ENTRIES = 6;
 
-	private final @NonNull Map<Path, ScreenshotTexture> SMALL_THUMBNAIL_CACHE = createCache(MAX_SMALL_THUMBNAIL_ENTRIES);
-	private final @NonNull Map<Path, ScreenshotTexture> THUMBNAIL_CACHE = createCache(MAX_THUMBNAIL_ENTRIES);
-	private final @NonNull Map<Path, ScreenshotTexture> FULL_VIEW_CACHE = createCache(MAX_FULL_VIEW_ENTRIES);
+	private final Map<Path, ScreenshotTexture> SMALL_THUMBNAIL_CACHE = createCache(MAX_SMALL_THUMBNAIL_ENTRIES);
+	private final Map<Path, ScreenshotTexture> THUMBNAIL_CACHE = createCache(MAX_THUMBNAIL_ENTRIES);
+	private final Map<Path, ScreenshotTexture> FULL_VIEW_CACHE = createCache(MAX_FULL_VIEW_ENTRIES);
 
-	private static final @NonNull ScreenshotTextureCache INSTANCE = new ScreenshotTextureCache();
+	private static final ScreenshotTextureCache INSTANCE = new ScreenshotTextureCache();
 
 	private ScreenshotTextureCache() {
 	}
 
-	public static @NonNull ScreenshotTexture getSmallThumbnail(@NonNull Path path) {
+	public static ScreenshotTexture getSmallThumbnail(Path path) {
 		return INSTANCE.get(INSTANCE.SMALL_THUMBNAIL_CACHE, path, ScreenshotTexture::loadSmallThumbnail);
 	}
 
-	public static @NonNull ScreenshotTexture getThumbnail(@NonNull Path path) {
+	public static ScreenshotTexture getThumbnail(Path path) {
 		return INSTANCE.get(INSTANCE.THUMBNAIL_CACHE, path, ScreenshotTexture::loadThumbnail);
 	}
 
-	public static @NonNull ScreenshotTexture getFullView(@NonNull Path path) {
+	public static ScreenshotTexture getFullView(Path path) {
 		return INSTANCE.get(INSTANCE.FULL_VIEW_CACHE, path, ScreenshotTexture::loadScreenshot);
 	}
 
@@ -41,4 +40,3 @@ public final class ScreenshotTextureCache extends AbstractLruTextureCache<Path, 
 		INSTANCE.clear();
 	}
 }
-

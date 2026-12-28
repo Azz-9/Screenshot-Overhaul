@@ -13,7 +13,6 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.network.chat.Component;
 
-import org.jetbrains.annotations.NotNull;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
@@ -137,7 +136,7 @@ public abstract class TitleScreenMixin extends Screen {
 	}
 
 	@Unique
-	private boolean screenshot_overhaul$overlaps(int x, int y, int width, int height, @NotNull AbstractWidget widget) {
+	private boolean screenshot_overhaul$overlaps(int x, int y, int width, int height, AbstractWidget widget) {
 		return !(x + width < widget.getX() || x > widget.getRight() || y + height < widget.getY() || y > widget.getBottom());
 	}
 }

@@ -9,12 +9,11 @@ import com.mojang.blaze3d.textures.TextureFormat;
 
 import net.minecraft.client.renderer.texture.AbstractTexture;
 
-import org.jspecify.annotations.NonNull;
 
 public class DynamicCubeMapTexture extends AbstractTexture {
 
 	// MC_COPY Partially copied from net.minecraft.client.renderer.texture.CubeMapTexture.doLoad()
-	public void upload(@NonNull NativeImage[] images) {
+	public void upload(NativeImage[] images) {
 		GpuDevice device = RenderSystem.getDevice();
 
 		int width = images[0].getWidth();

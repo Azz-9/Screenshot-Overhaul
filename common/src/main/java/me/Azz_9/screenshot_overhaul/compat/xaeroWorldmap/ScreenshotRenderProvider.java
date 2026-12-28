@@ -3,6 +3,8 @@ package me.Azz_9.screenshot_overhaul.compat.xaeroWorldmap;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.Level;
 
+import org.jspecify.annotations.Nullable;
+
 import java.util.Iterator;
 import java.util.Objects;
 
@@ -16,7 +18,7 @@ import xaero.map.world.MapWorld;
 
 public class ScreenshotRenderProvider extends ElementRenderProvider<Screenshot, ScreenshotRenderContext> {
 
-	private Iterator<Screenshot> iterator;
+	private @Nullable Iterator<Screenshot> iterator;
 
 	@Override
 	public void begin(ElementRenderLocation location, ScreenshotRenderContext ctx) {
@@ -41,7 +43,7 @@ public class ScreenshotRenderProvider extends ElementRenderProvider<Screenshot, 
 
 	@Override
 	public Screenshot getNext(ElementRenderLocation location, ScreenshotRenderContext ctx) {
-		return iterator.next();
+		return Objects.requireNonNull(iterator).next();
 	}
 
 	@Override

@@ -8,7 +8,6 @@ import net.minecraft.client.gui.components.toasts.SystemToast;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Util;
 
-import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 
 import java.awt.*;
@@ -24,7 +23,7 @@ import me.Azz_9.screenshot_overhaul.ScreenshotLogger;
 import me.Azz_9.screenshot_overhaul.client.gui.components.toasts.CustomToastId;
 
 public class CopyScreenshot {
-	public static void copyToClipboardWithToastError(@NonNull File imageFile, @Nullable Runnable onCopy, @Nullable Runnable onError) {
+	public static void copyToClipboardWithToastError(File imageFile, @Nullable Runnable onCopy, @Nullable Runnable onError) {
 		copyToClipboard(imageFile, onCopy, () -> {
 			if (onError != null) onError.run();
 
@@ -39,7 +38,7 @@ public class CopyScreenshot {
 		});
 	}
 
-	public static void copyToClipboard(@NonNull File imageFile, @Nullable Runnable onCopy, @Nullable Runnable onError) {
+	public static void copyToClipboard(File imageFile, @Nullable Runnable onCopy, @Nullable Runnable onError) {
 		Util.ioPool().execute(() -> {
 			try {
 				if (MacosUtil.IS_MACOS) {
@@ -69,7 +68,7 @@ public class CopyScreenshot {
 		}
 
 		@Override
-		public @NonNull Object getTransferData(DataFlavor flavor) throws UnsupportedFlavorException {
+		public Object getTransferData(DataFlavor flavor) throws UnsupportedFlavorException {
 			if (!isDataFlavorSupported(flavor)) throw new UnsupportedFlavorException(flavor);
 			return image;
 		}
