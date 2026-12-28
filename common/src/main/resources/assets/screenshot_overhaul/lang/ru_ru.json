@@ -35,6 +35,16 @@
 
 	"screenshot_overhaul.panorama_gallery.reset": "Сбросить по умолчанию",
 
+	"screenshot_overhaul.recycle_bin": "Корзина",
+	"screenshot_overhaul.recycle_bin.no_item": "Корзина пуста.",
+	"screenshot_overhaul.recycle_bin.empty": "Очистить корзину",
+	"screenshot_overhaul.recycle_bin.open_folder": "Открыть папку корзины",
+	"screenshot_overhaul.recycle_bin.restore": "Восстановить",
+	"screenshot_overhaul.recycle_bin.delete_permanently": "Удалить навсегда",
+	"screenshot_overhaul.recycle_bin.empty_dialog.title": "Очистить корзину?",
+	"screenshot_overhaul.recycle_bin.empty_dialog.body": "Будет удалено навсегда: %s. Это действие нельзя отменить.",
+	"screenshot_overhaul.recycle_bin.empty_dialog.confirm": "Очистить",
+
 	"screenshot_overhaul.int_field.increment": "Увеличить",
 	"screenshot_overhaul.int_field.decrement": "Уменьшить",
 
@@ -42,6 +52,8 @@
 	"screenshot_overhaul.delete": "Удалить",
 	"screenshot_overhaul.delete_failed.title": "Не удалось удалить скриншот",
 	"screenshot_overhaul.delete_failed.message": "Не удалось удалить скриншот %s",
+	"screenshot_overhaul.restore_failed.title": "Не удалось восстановить",
+	"screenshot_overhaul.restore_failed.message": "Не удалось восстановить %s",
 	"screenshot_overhaul.copy": "Копировать",
 	"screenshot_overhaul.copying": "Копирование...",
 	"screenshot_overhaul.copied": "Скопировано!",
@@ -84,6 +96,7 @@
 	"screenshot_overhaul.config.section.advancement": "Достижение",
 	"screenshot_overhaul.config.section.hidden_element": "Скрытые элементы",
 	"screenshot_overhaul.config.section.panorama_animation": "Анимация панорамы",
+	"screenshot_overhaul.config.section.recycle_bin": "Корзина",
 
 	"screenshot_overhaul.config.title": "Настройки Screenshot Overhaul",
 	"screenshot_overhaul.config.title_screen_button_style": "Стиль кнопки на главном экране",
@@ -92,6 +105,11 @@
 	"screenshot_overhaul.config.button_style.classic": "Классический",
 	"screenshot_overhaul.config.show_screenshots_on_xaeros_world_map": "Показывать скриншоты на Xaero's World Map",
 	"screenshot_overhaul.config.show_screenshots_on_journey_map": "Показывать скриншоты на Journey Map",
+	"screenshot_overhaul.config.use_recycle_bin": "Использовать корзину",
+	"screenshot_overhaul.config.use_recycle_bin.tooltip": "Удалённые скриншоты и панорамы перемещаются в корзину. Если отключено, они сразу удаляются навсегда.",
+	"screenshot_overhaul.config.recycle_bin_dir": "Папка корзины",
+	"screenshot_overhaul.config.recycle_bin_dir.file_dialog_title": "Выберите папку корзины",
+	"screenshot_overhaul.config.recycle_bin_dir.invalid": "Корзина не может быть папкой скриншотов",
 	"screenshot_overhaul.config.screenshots_dir": "Папка скриншотов",
 	"screenshot_overhaul.config.screenshots_dir.file_dialog_title": "Выберите папку скриншотов",
 	"screenshot_overhaul.config.screenshots_file_name": "Имя файла скриншота",

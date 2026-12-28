@@ -10,6 +10,8 @@ import org.jspecify.annotations.Nullable;
 
 import java.io.File;
 import java.util.List;
+import java.util.concurrent.CompletableFuture;
+import java.util.function.BooleanSupplier;
 
 import me.Azz_9.screenshot_overhaul.client.Colors;
 import me.Azz_9.screenshot_overhaul.client.ScreenshotDrawHelper;
@@ -236,13 +238,23 @@ public class ScreenshotPreview {
 				for (int i = panoramas.size() - 1; i >= 0; i--) {
 					if (panoramas.get(i).uuid().toString().equals(panoramaUuid)) {
 						Panorama panorama = panoramas.get(i);
-						DeleteScreenshot.deletePanorama(panorama);
+						deleteAsync(panorama.folderName(), () -> DeleteScreenshot.deletePanorama(panorama));
 						break;
 					}
 				}
 			} else {
-				DeleteScreenshot.delete(screenshotFile);
+				File file = screenshotFile;
+				deleteAsync(file.getName(), () -> DeleteScreenshot.delete(file));
 			}
 		}
+	}
+
+	/** Off the render thread: moving a file to a recycle bin on another drive copies it. */
+	private static void deleteAsync(@NonNull String name, @NonNull BooleanSupplier deletion) {
+		CompletableFuture.runAsync(() -> {
+			if (!deletion.getAsBoolean()) {
+				MINECRAFT.execute(() -> DeleteScreenshot.showFailureToast(name));
+			}
+		});
 	}
 }

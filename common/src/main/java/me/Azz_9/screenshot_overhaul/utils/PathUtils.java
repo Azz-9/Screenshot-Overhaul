@@ -4,7 +4,11 @@ import static me.Azz_9.screenshot_overhaul.CommonClass.MINECRAFT;
 
 import org.jspecify.annotations.NonNull;
 
+import java.io.IOException;
+import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Locale;
 import java.util.regex.Pattern;
 
@@ -75,6 +79,47 @@ public final class PathUtils {
 				.toAbsolutePath()
 				.resolve(stored)
 				.normalize();
+	}
+
+	/** Whether both paths lead to the same directory, through symbolic links or not. */
+	public static boolean isSameDirectory(@NonNull Path a, @NonNull Path b) {
+		if (a.equals(b)) return true;
+		try {
+			return Files.isSameFile(a, b);
+		} catch (IOException e) {
+			// one of them does not exist
+			return false;
+		}
+	}
+
+	/**
+	 * The recycle bin of a screenshots directory when the user did not choose one: a directory next to it.
+	 *
+	 * <p>When the screenshots directory is a symbolic link, "next to it" is next to the directory it leads to: the
+	 * deleted files stay on the same drive, so moving them is instant and does not fill another drive, and the
+	 * instances of the game that share their screenshots also share their recycle bin. If nothing can be created there
+	 * (the root of a drive, a mount point), it is next to the link.</p>
+	 *
+	 * @param screenshotsDir an absolute path
+	 */
+	public static @NonNull Path defaultRecycleBinDir(@NonNull Path screenshotsDir) {
+		List<Path> locations = new ArrayList<>();
+		try {
+			locations.add(screenshotsDir.toRealPath());
+		} catch (IOException e) {
+			// not created yet, or a broken link
+		}
+		locations.add(screenshotsDir);
+
+		for (Path location : locations) {
+			Path parent = location.getParent();
+			if (parent == null || location.getFileName() == null) continue;
+
+			Path bin = parent.resolve(location.getFileName() + "_recycle_bin");
+			if (Files.isDirectory(bin) || Files.isWritable(parent)) return bin;
+		}
+		// the screenshots are at the root of a drive: the list of the screenshots skips the bin
+		return screenshotsDir.resolve("recycle_bin");
 	}
 
 	private static boolean sameRoot(@NonNull Path a, @NonNull Path b) {

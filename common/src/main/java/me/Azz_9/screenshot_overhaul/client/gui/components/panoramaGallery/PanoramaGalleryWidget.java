@@ -52,6 +52,7 @@ public class PanoramaGalleryWidget extends ScrollableGallery<PanoramaEntryWidget
 		if (onResetToDefault != null) {
 			addResetButton(onResetToDefault);
 		}
+		getTopBar().add(createRecycleBinButton());
 
 		ScreenshotList.whenPanoramasLoaded(panoramas -> {
 			// make sure the player didn't leave the screen before building entries
