@@ -5,7 +5,6 @@ import com.mojang.blaze3d.platform.NativeImage;
 import net.minecraft.client.renderer.texture.TextureResources;
 import net.minecraft.util.Util;
 
-import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 
 import java.io.InputStream;
@@ -19,15 +18,15 @@ import me.Azz_9.screenshot_overhaul.client.ImageScaler;
 
 public final class ScreenshotTexture implements AutoCloseable {
 
-	private final @NonNull CompletableFuture<NativeImage> imageFuture;
+	private final CompletableFuture<NativeImage> imageFuture;
 
 	private @Nullable TextureResources texture;
 	// Kept until close(), like the former DynamicTexture kept its pixels
 	private @Nullable NativeImage image;
-	private final @NonNull Path file;
+	private final Path file;
 	private volatile boolean closed = false;
 
-	private ScreenshotTexture(@NonNull Path file, int maxSize) {
+	private ScreenshotTexture(Path file, int maxSize) {
 		this(file, () -> {
 			try (InputStream in = Files.newInputStream(file)) {
 				NativeImage img = NativeImage.read(in);
@@ -38,11 +37,11 @@ public final class ScreenshotTexture implements AutoCloseable {
 		});
 	}
 
-	private ScreenshotTexture(@NonNull Path file, @NonNull NativeImage image, int maxSize) {
+	private ScreenshotTexture(Path file, NativeImage image, int maxSize) {
 		this(file, () -> ImageScaler.downscale(image, maxSize));
 	}
 
-	private ScreenshotTexture(@NonNull Path file, @NonNull Supplier<NativeImage> imageSupplier) {
+	private ScreenshotTexture(Path file, Supplier<NativeImage> imageSupplier) {
 		this.file = file;
 
 		this.imageFuture = CompletableFuture.supplyAsync(
@@ -51,27 +50,27 @@ public final class ScreenshotTexture implements AutoCloseable {
 		);
 	}
 
-	private ScreenshotTexture(@NonNull Path file) {
+	private ScreenshotTexture(Path file) {
 		this(file, 0);
 	}
 
-	public static @NonNull ScreenshotTexture loadSmallThumbnail(@NonNull Path file) {
+	public static ScreenshotTexture loadSmallThumbnail(Path file) {
 		return new ScreenshotTexture(file, 128); // 128x72
 	}
 
-	public static @NonNull ScreenshotTexture loadThumbnail(@NonNull Path file) {
+	public static ScreenshotTexture loadThumbnail(Path file) {
 		return new ScreenshotTexture(file, 512); // 512x288
 	}
 
-	public static @NonNull ScreenshotTexture loadThumbnail(@NonNull Path file, @NonNull NativeImage image) {
+	public static ScreenshotTexture loadThumbnail(Path file, NativeImage image) {
 		return new ScreenshotTexture(file, image, 512); //512x288
 	}
 
-	public static @NonNull ScreenshotTexture loadScreenshot(@NonNull Path file) {
+	public static ScreenshotTexture loadScreenshot(Path file) {
 		return new ScreenshotTexture(file, 1920); // 1920x1080
 	}
 
-	public @NonNull Path getFile() {
+	public Path getFile() {
 		return file;
 	}
 
@@ -110,17 +109,17 @@ public final class ScreenshotTexture implements AutoCloseable {
 		return closed;
 	}
 
-	public void whenReady(@NonNull BiConsumer<NativeImage, Throwable> consumer) {
+	public void whenReady(BiConsumer<NativeImage, Throwable> consumer) {
 		imageFuture.whenComplete(consumer);
 	}
 
 	public int width() {
-		if (getTexture() == null) return 0;
+		if (getTexture() == null || image == null) return 0;
 		return image.getWidth();
 	}
 
 	public int height() {
-		if (getTexture() == null) return 0;
+		if (getTexture() == null || image == null) return 0;
 		return image.getHeight();
 	}
 

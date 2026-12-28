@@ -5,8 +5,6 @@ import static me.Azz_9.screenshot_overhaul.client.config.Config.MIN_WINDOW_SIZE;
 
 import net.minecraft.network.chat.Component;
 
-import org.jetbrains.annotations.NotNull;
-
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
@@ -25,29 +23,29 @@ import me.azz_9.flex_lib.config.ConfigEntry;
 public final class ResolutionOption extends ConfigOption<Resolution2D> {
 
 	/** A button of the control: what it shows, and the resolution it picks. */
-	public record Preset(@NotNull Resolution2D resolution, @NotNull String label) {
+	public record Preset(Resolution2D resolution, String label) {
 	}
 
-	private final @NotNull List<Preset> presets;
+	private final List<Preset> presets;
 
-	private ResolutionOption(final @NotNull Builder builder) {
+	private ResolutionOption(final Builder builder) {
 		super(builder);
 		this.presets = List.copyOf(builder.presets);
 	}
 
-	public @NotNull List<Preset> presets() {
+	public List<Preset> presets() {
 		return presets;
 	}
 
-	public static @NotNull Builder builder(final @NotNull ConfigEntry<Resolution2D> entry) {
+	public static Builder builder(final ConfigEntry<Resolution2D> entry) {
 		return new Builder(entry);
 	}
 
 	public static final class Builder extends ConfigOption.Builder<Resolution2D, ResolutionOption, Builder> {
 
-		private final @NotNull List<Preset> presets = new ArrayList<>();
+		private final List<Preset> presets = new ArrayList<>();
 
-		private Builder(final @NotNull ConfigEntry<Resolution2D> entry) {
+		private Builder(final ConfigEntry<Resolution2D> entry) {
 			super(entry);
 			control(ResolutionControl::new);
 			validate(
@@ -61,13 +59,13 @@ public final class ResolutionOption extends ConfigOption<Resolution2D> {
 		 *
 		 * @param label text of the button, shown as it is
 		 */
-		public @NotNull Builder addPreset(final @NotNull Resolution2D resolution, final @NotNull String label) {
+		public Builder addPreset(final Resolution2D resolution, final String label) {
 			presets.add(new Preset(Objects.requireNonNull(resolution, "resolution"), Objects.requireNonNull(label, "label")));
 			return this;
 		}
 
 		@Override
-		public @NotNull ResolutionOption build() {
+		public ResolutionOption build() {
 			return new ResolutionOption(this);
 		}
 	}

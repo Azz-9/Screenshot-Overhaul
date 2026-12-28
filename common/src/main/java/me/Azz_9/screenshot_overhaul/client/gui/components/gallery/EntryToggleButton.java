@@ -4,8 +4,7 @@ import static me.Azz_9.screenshot_overhaul.Constants.MOD_ID;
 
 import net.minecraft.resources.Identifier;
 
-import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.Nullable;
 
 import java.util.function.Consumer;
 import java.util.function.Function;
@@ -24,21 +23,21 @@ public class EntryToggleButton extends FlexClickableDiv {
 
 	private static final int PADDING = 2;
 
-	private final @NotNull Identifier baseTexture;
-	private final @NotNull Identifier hoveredTexture;
-	private final @NotNull Identifier toggledTexture;
-	private final @NotNull Identifier toggledHoveredTexture;
+	private final Identifier baseTexture;
+	private final Identifier hoveredTexture;
+	private final Identifier toggledTexture;
+	private final Identifier toggledHoveredTexture;
 
 	private final @Nullable Function<Boolean, String> tooltipFunction;
 
 	private boolean toggled;
 
-	private final @NotNull Div innerImage;
+	private final Div innerImage;
 
 	private EntryToggleButton(
 			float size, boolean toggled, @Nullable Boolean2ObjectFunction<String> tooltipFunction,
-			@NotNull Identifier baseTexture, @NotNull Identifier hoveredTexture,
-			@NotNull Identifier toggledTexture, @NotNull Identifier toggledHoveredTexture
+			Identifier baseTexture, Identifier hoveredTexture,
+			Identifier toggledTexture, Identifier toggledHoveredTexture
 	) {
 		this.tooltipFunction = tooltipFunction;
 		this.baseTexture = baseTexture;
@@ -114,13 +113,13 @@ public class EntryToggleButton extends FlexClickableDiv {
 
 	private static EntryToggleButton createButton(
 			float size,
-			@NotNull Consumer<Boolean> onPress,
+			Consumer<Boolean> onPress,
 			boolean toggled,
 			@Nullable Boolean2ObjectFunction<String> tooltipFunction,
-			@NotNull Identifier baseTexture,
-			@NotNull Identifier hoveredTexture,
-			@NotNull Identifier toggledTexture,
-			@NotNull Identifier toggledHoveredTexture
+			Identifier baseTexture,
+			Identifier hoveredTexture,
+			Identifier toggledTexture,
+			Identifier toggledHoveredTexture
 	) {
 		EntryToggleButton btn = new EntryToggleButton(
 				size, toggled, tooltipFunction,
@@ -138,7 +137,7 @@ public class EntryToggleButton extends FlexClickableDiv {
 		return btn;
 	}
 
-	public static EntryToggleButton createFavorite(float size, @NotNull Consumer<Boolean> onPress, boolean filled) {
+	public static EntryToggleButton createFavorite(float size, Consumer<Boolean> onPress, boolean filled) {
 		EntryToggleButton button = createButton(
 				size,
 				onPress,
@@ -154,7 +153,7 @@ public class EntryToggleButton extends FlexClickableDiv {
 		return button;
 	}
 
-	public static EntryToggleButton createHideFromMap(float size, @NotNull Consumer<Boolean> onPress, boolean initiallyCrossed) {
+	public static EntryToggleButton createHideFromMap(float size, Consumer<Boolean> onPress, boolean initiallyCrossed) {
 		return createButton(
 				size,
 				onPress,

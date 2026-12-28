@@ -1,6 +1,5 @@
 package me.Azz_9.screenshot_overhaul.client.panorama;
 
-import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 
 import java.io.File;
@@ -13,10 +12,10 @@ import me.Azz_9.screenshot_overhaul.client.screenshot.Screenshot;
  * Représente un panorama complet ou partiel : 6 faces identifiées par le même UUID.
  * Les faces sont indexées 0-5 ; une face absente est null.
  */
-public record Panorama(@NonNull UUID uuid, @NonNull File folder, @Nullable Screenshot[] faces,
-					   @NonNull String pathRelativeToScreenshotDir) {
+public record Panorama(UUID uuid, File folder, @Nullable Screenshot[] faces,
+					   String pathRelativeToScreenshotDir) {
 
-	public Panorama(@NonNull UUID id, @NonNull File folder, @Nullable Screenshot[] faces) {
+	public Panorama(UUID id, File folder, @Nullable Screenshot[] faces) {
 		this(id, folder, faces, Config.getAbsoluteScreenshotsDir().relativize(folder.toPath()).toString());
 	}
 
@@ -34,7 +33,7 @@ public record Panorama(@NonNull UUID uuid, @NonNull File folder, @Nullable Scree
 	/**
 	 * @return les faces non-null, dans l'ordre
 	 */
-	public @NonNull List<Screenshot> presentFaces() {
+	public List<Screenshot> presentFaces() {
 		List<Screenshot> result = new ArrayList<>();
 		for (Screenshot face : faces) {
 			if (face != null) result.add(face);
@@ -42,11 +41,11 @@ public record Panorama(@NonNull UUID uuid, @NonNull File folder, @Nullable Scree
 		return result;
 	}
 
-	public @NonNull String folderName() {
+	public String folderName() {
 		return folder.getName();
 	}
 
-	public static @NonNull Optional<Screenshot> firstFace(Screenshot[] faces) {
+	public static Optional<Screenshot> firstFace(@Nullable Screenshot[] faces) {
 		for (Screenshot face : faces) {
 			if (face != null) return Optional.of(face);
 		}

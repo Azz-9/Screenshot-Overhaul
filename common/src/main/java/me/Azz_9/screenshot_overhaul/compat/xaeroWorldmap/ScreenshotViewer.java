@@ -10,12 +10,12 @@ import net.minecraft.network.chat.Component;
 
 import org.jspecify.annotations.Nullable;
 
-import me.azz_9.flex_lib.client.graphics.Loading;
-import me.Azz_9.screenshot_overhaul.client.cache.ScreenshotTextureCache;
 import me.Azz_9.screenshot_overhaul.client.Colors;
-import me.Azz_9.screenshot_overhaul.client.screenshot.Screenshot;
 import me.Azz_9.screenshot_overhaul.client.ScreenshotDrawHelper;
+import me.Azz_9.screenshot_overhaul.client.cache.ScreenshotTextureCache;
+import me.Azz_9.screenshot_overhaul.client.screenshot.Screenshot;
 import me.Azz_9.screenshot_overhaul.client.texture.ScreenshotTexture;
+import me.azz_9.flex_lib.client.graphics.Loading;
 
 /**
  * Full view of a screenshot opened from Xaero's World Map.

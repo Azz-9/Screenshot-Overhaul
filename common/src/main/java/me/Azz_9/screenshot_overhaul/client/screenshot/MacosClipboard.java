@@ -1,6 +1,5 @@
 package me.Azz_9.screenshot_overhaul.client.screenshot;
 
-import org.jspecify.annotations.NonNull;
 import org.lwjgl.system.JNI;
 import org.lwjgl.system.MemoryStack;
 import org.lwjgl.system.macosx.ObjCRuntime;
@@ -16,14 +15,14 @@ import java.io.IOException;
  */
 final class MacosClipboard {
 	// Value of NSPasteboardTypePNG
-	private static final @NonNull String PNG_TYPE = "public.png";
+	private static final String PNG_TYPE = "public.png";
 
 	private static final long OBJC_MSG_SEND = ObjCRuntime.getLibrary().getFunctionAddress("objc_msgSend");
 
 	private MacosClipboard() {
 	}
 
-	static void copyPng(@NonNull File imageFile) throws IOException {
+	static void copyPng(File imageFile) throws IOException {
 		// We are not on the main thread, so nothing else would release the autoreleased objects created below
 		long pool = send(send(getClass("NSAutoreleasePool"), "alloc"), "init");
 		try {
@@ -43,24 +42,24 @@ final class MacosClipboard {
 		}
 	}
 
-	private static long getClass(@NonNull String name) throws IOException {
+	private static long getClass(String name) throws IOException {
 		long objcClass = ObjCRuntime.objc_getClass(name);
 		if (objcClass == 0L) throw new IOException("Objective-C class not found: " + name);
 		return objcClass;
 	}
 
-	private static long nsString(@NonNull String string) throws IOException {
+	private static long nsString(String string) throws IOException {
 		try (MemoryStack stack = MemoryStack.stackPush()) {
 			stack.nUTF8(string, true);
 			return send(getClass("NSString"), "stringWithUTF8String:", stack.getPointerAddress());
 		}
 	}
 
-	private static long send(long receiver, @NonNull String selector) {
+	private static long send(long receiver, String selector) {
 		return JNI.invokePPP(receiver, ObjCRuntime.sel_getUid(selector), OBJC_MSG_SEND);
 	}
 
-	private static long send(long receiver, @NonNull String selector, long argument) {
+	private static long send(long receiver, String selector, long argument) {
 		return JNI.invokePPPP(receiver, ObjCRuntime.sel_getUid(selector), argument, OBJC_MSG_SEND);
 	}
 }

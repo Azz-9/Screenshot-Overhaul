@@ -10,8 +10,8 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-import me.azz_9.flex_lib.client.screen.FlexScreen;
 import me.Azz_9.screenshot_overhaul.client.preview.ScreenshotPreviewWidget;
+import me.azz_9.flex_lib.client.screen.FlexScreen;
 
 /**
  * A {@link FlexScreen} only sends the clicks to its own tree and never to the vanilla children, where

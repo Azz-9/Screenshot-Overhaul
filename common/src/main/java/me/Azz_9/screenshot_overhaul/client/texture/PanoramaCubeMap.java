@@ -26,7 +26,6 @@ import org.joml.Matrix4f;
 import org.joml.Matrix4fStack;
 import org.joml.Vector3f;
 import org.joml.Vector4f;
-import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 
 import java.util.Optional;
@@ -41,14 +40,14 @@ public class PanoramaCubeMap implements AutoCloseable {
 	private static final float Z_FAR = 10.0F;
 	private static final float FOV = 85.0F;
 
-	private final @NonNull Identifier location;
-	private final @NonNull GpuBuffer vertexBuffer;
-	private final @NonNull ProjectionMatrixBuffer projectionMatrixBuffer;
+	private final Identifier location;
+	private final GpuBuffer vertexBuffer;
+	private final ProjectionMatrixBuffer projectionMatrixBuffer;
 	private boolean textureReady = false;
 
 	private @Nullable TextureTarget offscreenTarget;
 
-	public PanoramaCubeMap(final @NonNull Identifier location) {
+	public PanoramaCubeMap(final Identifier location) {
 		this.location = location;
 		this.vertexBuffer = initializeVertices();
 		this.projectionMatrixBuffer = new ProjectionMatrixBuffer("panorama_widget");
@@ -58,7 +57,7 @@ public class PanoramaCubeMap implements AutoCloseable {
 	 * Charge les images et enregistre la DynamicCubeMapTexture.
 	 * Doit être appelé sur le main thread après le chargement async des images.
 	 */
-	public void uploadTexture(@NonNull NativeImage[] images) {
+	public void uploadTexture(NativeImage[] images) {
 		RenderSystem.assertOnRenderThread();
 		PanoramaHolder.register(images, location);
 		this.textureReady = true;
@@ -153,7 +152,7 @@ public class PanoramaCubeMap implements AutoCloseable {
 		this.textureReady = false;
 	}
 
-	private static @NonNull GpuBuffer initializeVertices() {
+	private static GpuBuffer initializeVertices() {
 		try (ByteBufferBuilder byteBufferBuilder = ByteBufferBuilder.exactlySized(DefaultVertexFormat.POSITION.getVertexSize() * 4 * 6)) {
 			BufferBuilder bufferBuilder = new BufferBuilder(byteBufferBuilder, PrimitiveTopology.QUADS, DefaultVertexFormat.POSITION);
 			bufferBuilder.addVertex(-1.0f, -1.0f, 1.0f);

@@ -5,7 +5,6 @@ import static me.Azz_9.screenshot_overhaul.CommonClass.MINECRAFT;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.util.Ease;
 
-import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 
 import java.io.File;
@@ -112,7 +111,7 @@ public class ScreenshotPreview {
 
 	// render
 
-	public static void render(@NonNull GuiGraphicsExtractor graphics, double mouseX, double mouseY, float delta) {
+	public static void render(GuiGraphicsExtractor graphics, double mouseX, double mouseY, float delta) {
 		if (screenshotTexture == null || !screenshotTexture.isReady()) return;
 
 		long elapsed = getElapsed();
@@ -157,7 +156,7 @@ public class ScreenshotPreview {
 		graphics.fill(x, barY, x + (int) (PREVIEW_WIDTH * holdProgress), barY + BAR_HEIGHT, Colors.WHITE);
 	}
 
-	public static void setScreenshot(@NonNull File file) {
+	public static void setScreenshot(File file) {
 		screenshotFile = file;
 		panoramaUuid = null;
 
@@ -174,7 +173,7 @@ public class ScreenshotPreview {
 		});
 	}
 
-	public static void setPanorama(@NonNull File file, @NonNull String uuid) {
+	public static void setPanorama(File file, String uuid) {
 		setScreenshot(file);
 		panoramaUuid = uuid;
 	}
@@ -250,7 +249,7 @@ public class ScreenshotPreview {
 	}
 
 	/** Off the render thread: moving a file to a recycle bin on another drive copies it. */
-	private static void deleteAsync(@NonNull String name, @NonNull BooleanSupplier deletion) {
+	private static void deleteAsync(String name, BooleanSupplier deletion) {
 		CompletableFuture.runAsync(() -> {
 			if (!deletion.getAsBoolean()) {
 				MINECRAFT.execute(() -> DeleteScreenshot.showFailureToast(name));

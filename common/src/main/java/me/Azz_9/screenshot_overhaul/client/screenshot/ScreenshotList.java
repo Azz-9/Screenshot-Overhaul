@@ -3,7 +3,6 @@ package me.Azz_9.screenshot_overhaul.client.screenshot;
 import static me.Azz_9.screenshot_overhaul.CommonClass.MINECRAFT;
 import static me.Azz_9.screenshot_overhaul.client.panorama.Panorama.firstFace;
 
-import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 
 import java.io.File;
@@ -25,20 +24,20 @@ import me.Azz_9.screenshot_overhaul.utils.PathUtils;
 import me.azz_9.flex_lib.platform.FlexMods;
 
 public class ScreenshotList {
-	private static final @NonNull List<String> ACCEPTED_SCREENSHOT_FILE_EXTENSIONS = List.of(".png");
+	private static final List<String> ACCEPTED_SCREENSHOT_FILE_EXTENSIONS = List.of(".png");
 	private static final int MAX_READ_ATTEMPTS = 10;
 	private static final int READ_DELAY_MS = 50;
 
-	private static final @NonNull List<Screenshot> screenshots = new ArrayList<>();
-	private static final @NonNull Object lock = new Object();
+	private static final List<Screenshot> screenshots = new ArrayList<>();
+	private static final Object lock = new Object();
 
 	private static volatile boolean loaded = false;
 	private static volatile boolean loading = false;
 
-	private static final @NonNull List<Runnable> pendingLoadCallbacks = new ArrayList<>();
+	private static final List<Runnable> pendingLoadCallbacks = new ArrayList<>();
 	private static @Nullable Consumer<List<Screenshot>> onChangeListener = null;
 
-	private static final @NonNull Map<WatchKey, Path> watchedDirs = new HashMap<>();
+	private static final Map<WatchKey, Path> watchedDirs = new HashMap<>();
 	private static @Nullable WatchService currentWatcher;
 	private static @Nullable Thread currentWatchThread;
 
@@ -62,7 +61,7 @@ public class ScreenshotList {
 		runAsync("screenshot-reloader", null);
 	}
 
-	private static void runAsync(@NonNull String threadName, @Nullable Runnable onComplete) {
+	private static void runAsync(String threadName, @Nullable Runnable onComplete) {
 		Thread thread = new Thread(() -> {
 			List<Screenshot> result = new ArrayList<>();
 			try {
@@ -96,15 +95,15 @@ public class ScreenshotList {
 		thread.start();
 	}
 
-	public static void whenScreenshotsLoaded(@NonNull Consumer<List<Screenshot>> onLoaded) {
+	public static void whenScreenshotsLoaded(Consumer<List<Screenshot>> onLoaded) {
 		whenLoadedInternal(onLoaded, ScreenshotList::getScreenshots);
 	}
 
-	public static void whenPanoramasLoaded(@NonNull Consumer<List<Panorama>> onLoaded) {
+	public static void whenPanoramasLoaded(Consumer<List<Panorama>> onLoaded) {
 		whenLoadedInternal(onLoaded, ScreenshotList::getPanoramas);
 	}
 
-	private static <T> void whenLoadedInternal(@NonNull Consumer<T> onLoaded, @NonNull Supplier<T> supplier) {
+	private static <T> void whenLoadedInternal(Consumer<T> onLoaded, Supplier<T> supplier) {
 		synchronized (lock) {
 			if (loaded) {
 				onLoaded.accept(supplier.get());
@@ -125,7 +124,7 @@ public class ScreenshotList {
 		MINECRAFT.execute(() -> callbacks.forEach(Runnable::run));
 	}
 
-	public static @NonNull List<Screenshot> getScreenshots() {
+	public static List<Screenshot> getScreenshots() {
 		synchronized (lock) {
 			if (!loaded) return Collections.emptyList();
 			return List.copyOf(screenshots);
@@ -136,11 +135,11 @@ public class ScreenshotList {
 	 * Retourne la liste des panoramas déduits des métadonnées, triés par date de la face 0
 	 * (ou à défaut la première face présente), du plus récent au plus ancien.
 	 */
-	public static @NonNull List<Panorama> getPanoramas() {
+	public static List<Panorama> getPanoramas() {
 		synchronized (lock) {
 			if (!loaded) return Collections.emptyList();
 
-			Map<UUID, Screenshot[]> groups = new LinkedHashMap<>();
+			Map<UUID, @Nullable Screenshot[]> groups = new LinkedHashMap<>();
 
 			for (Screenshot screenshot : screenshots) {
 				String rawId = screenshot.getMetadata().getPanoramaId();
@@ -162,10 +161,10 @@ public class ScreenshotList {
 			return groups.entrySet().stream()
 					.filter(e -> firstFace(e.getValue()).isPresent())
 					.map(e -> {
-						Screenshot[] faces = e.getValue();
+						@Nullable Screenshot[] faces = e.getValue();
 						File folder = firstFace(faces)
 								.map(s -> s.file().getParentFile())
-								.orElse(null);
+								.orElseThrow();
 						return new Panorama(e.getKey(), folder, faces);
 					})
 					.sorted(Comparator.comparing(
@@ -176,7 +175,7 @@ public class ScreenshotList {
 		}
 	}
 
-	public static void setOnChangeListener(@NonNull Consumer<List<Screenshot>> listener) {
+	public static void setOnChangeListener(Consumer<List<Screenshot>> listener) {
 		synchronized (lock) {
 			onChangeListener = listener;
 		}
@@ -319,30 +318,30 @@ public class ScreenshotList {
 	 * Unreadable entries and link cycles are logged and skipped. So is the recycle bin, which the user may have put
 	 * inside the screenshots directory.
 	 */
-	private static void walkFollowingLinks(@NonNull Path root, @NonNull Consumer<Path> onDirectory, @NonNull Consumer<Path> onFile) throws IOException {
+	private static void walkFollowingLinks(Path root, Consumer<Path> onDirectory, Consumer<Path> onFile) throws IOException {
 		Path recycleBin = Config.getAbsoluteRecycleBinDir();
 		Files.walkFileTree(root, EnumSet.of(FileVisitOption.FOLLOW_LINKS), Integer.MAX_VALUE, new SimpleFileVisitor<>() {
 			@Override
-			public @NonNull FileVisitResult preVisitDirectory(@NonNull Path dir, @NonNull BasicFileAttributes attrs) {
+			public FileVisitResult preVisitDirectory(Path dir, BasicFileAttributes attrs) {
 				if (PathUtils.isSameDirectory(dir, recycleBin)) return FileVisitResult.SKIP_SUBTREE;
 				onDirectory.accept(dir);
 				return FileVisitResult.CONTINUE;
 			}
 
 			@Override
-			public @NonNull FileVisitResult visitFile(@NonNull Path file, @NonNull BasicFileAttributes attrs) {
+			public FileVisitResult visitFile(Path file, BasicFileAttributes attrs) {
 				onFile.accept(file);
 				return FileVisitResult.CONTINUE;
 			}
 
 			@Override
-			public @NonNull FileVisitResult visitFileFailed(@NonNull Path file, @NonNull IOException e) {
+			public FileVisitResult visitFileFailed(Path file, IOException e) {
 				ScreenshotLogger.warn("Could not visit {}: {}", file, e.toString());
 				return FileVisitResult.CONTINUE;
 			}
 
 			@Override
-			public @NonNull FileVisitResult postVisitDirectory(@NonNull Path dir, @Nullable IOException e) {
+			public FileVisitResult postVisitDirectory(Path dir, @Nullable IOException e) {
 				if (e != null) ScreenshotLogger.warn("Could not read directory {}: {}", dir, e.toString());
 				return FileVisitResult.CONTINUE;
 			}
@@ -355,7 +354,7 @@ public class ScreenshotList {
 	 *
 	 * @return true if at least one screenshot was added
 	 */
-	private static boolean watchNewDirectory(@NonNull WatchService watcher, @NonNull Path directory) {
+	private static boolean watchNewDirectory(WatchService watcher, Path directory) {
 		Set<Path> directories = new HashSet<>();
 		Set<Path> files = new LinkedHashSet<>();
 		try {
@@ -387,7 +386,7 @@ public class ScreenshotList {
 	/**
 	 * @return false if the screenshot was already in the list
 	 */
-	private static boolean addScreenshot(@NonNull Path path) {
+	private static boolean addScreenshot(Path path) {
 		File file = path.toFile();
 		// a file can be reported both by the directory walk and by its own creation event
 		synchronized (lock) {
@@ -401,7 +400,7 @@ public class ScreenshotList {
 		return true;
 	}
 
-	private static void registerDirectory(@NonNull WatchService watcher, @NonNull Path dir) throws IOException {
+	private static void registerDirectory(WatchService watcher, Path dir) throws IOException {
 		WatchKey key = dir.register(watcher,
 				StandardWatchEventKinds.ENTRY_CREATE,
 				StandardWatchEventKinds.ENTRY_DELETE
@@ -411,7 +410,7 @@ public class ScreenshotList {
 		}
 	}
 
-	private static @NonNull Metadata readMetadataWithRetry(@NonNull File file) {
+	private static Metadata readMetadataWithRetry(File file) {
 		for (int i = 0; i < MAX_READ_ATTEMPTS; i++) {
 			try {
 				// Check if the file is fully written by comparing its size on two read
@@ -433,7 +432,7 @@ public class ScreenshotList {
 		return Metadata.empty();
 	}
 
-	private static boolean isScreenshot(@NonNull Path path) {
+	private static boolean isScreenshot(Path path) {
 		File file = path.toFile();
 		String name = path.getFileName().toString().toLowerCase();
 		return file.exists() && file.isFile() && ACCEPTED_SCREENSHOT_FILE_EXTENSIONS.stream().anyMatch(name::endsWith);

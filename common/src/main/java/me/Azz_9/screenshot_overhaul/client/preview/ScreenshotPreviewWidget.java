@@ -16,8 +16,6 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.Ease;
 
-import org.jspecify.annotations.NonNull;
-
 import me.Azz_9.screenshot_overhaul.client.Colors;
 
 public class ScreenshotPreviewWidget extends AbstractWidget {
@@ -41,7 +39,7 @@ public class ScreenshotPreviewWidget extends AbstractWidget {
 	}
 
 	@Override
-	protected void extractWidgetRenderState(@NonNull GuiGraphicsExtractor graphics) {
+	protected void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
 		int mouseX = graphics.mouseX();
 		int mouseY = graphics.mouseY();
 		if (!ScreenshotPreview.isVisible()) {
@@ -120,7 +118,7 @@ public class ScreenshotPreviewWidget extends AbstractWidget {
 		}
 	}
 
-	private void renderButtons(@NonNull GuiGraphicsExtractor graphics, int mouseX, int mouseY, float hoverProgress) {
+	private void renderButtons(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float hoverProgress) {
 		int halfW = width / 2;
 
 		// Fond semi-transparent fadein
@@ -149,20 +147,20 @@ public class ScreenshotPreviewWidget extends AbstractWidget {
 		}
 	}
 
-	private void renderIcon(@NonNull GuiGraphicsExtractor graphics, @NonNull Identifier icon, int x, int y, int areaW, int areaH, float alpha) {
+	private void renderIcon(GuiGraphicsExtractor graphics, Identifier icon, int x, int y, int areaW, int areaH, float alpha) {
 		int iconSize = Math.min(areaW, areaH) / 3;
 		int iconX = x + (areaW - iconSize) / 2;
 		int iconY = y + (areaH - iconSize) / 3;
 		graphics.blitSprite(GuiPipeline.TEXTURED, icon, iconX, iconY, iconSize, iconSize, ARGB.color(alpha, Colors.WHITE));
 	}
 
-	private void renderLabel(@NonNull GuiGraphicsExtractor graphics, int x, int y, int areaW, int areaH, @NonNull Component text, float alpha) {
+	private void renderLabel(GuiGraphicsExtractor graphics, int x, int y, int areaW, int areaH, Component text, float alpha) {
 		int iconSize = Math.min(areaW, areaH) / 3;
 		graphics.centeredText(MINECRAFT.font, text, x + areaW / 2, y + (areaH + iconSize) / 2, ARGB.color(alpha, Colors.WHITE));
 	}
 
 	@Override
-	public void onClick(@NonNull MouseButtonEvent click, boolean doubleClick) {
+	public void onClick(MouseButtonEvent click, boolean doubleClick) {
 		int halfW = this.width / 2;
 		int previewH = this.height - ScreenshotPreview.BAR_HEIGHT - 2;
 
@@ -177,6 +175,6 @@ public class ScreenshotPreviewWidget extends AbstractWidget {
 	}
 
 	@Override
-	protected void updateWidgetNarration(@NonNull NarrationElementOutput output) {
+	protected void updateWidgetNarration(NarrationElementOutput output) {
 	}
 }

@@ -5,21 +5,19 @@ import static me.Azz_9.screenshot_overhaul.CommonClass.MINECRAFT;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 
-import org.jetbrains.annotations.NotNull;
-
 import java.util.List;
 
+import me.Azz_9.screenshot_overhaul.client.Colors;
 import me.azz_9.flex_lib.client.component.Div;
 import me.azz_9.flex_lib.client.component.FlexClickableDiv;
 import me.azz_9.flex_lib.client.component.FlexNode;
 import me.azz_9.flex_lib.client.config.gui.Clicks;
 import me.azz_9.flex_lib.client.event.mouse.MouseDownEvent;
-import me.azz_9.flex_lib.client.style.length.Length;
-import me.azz_9.flex_lib.client.style.property.*;
 import me.azz_9.flex_lib.client.style.PseudoState;
 import me.azz_9.flex_lib.client.style.Sides;
 import me.azz_9.flex_lib.client.style.StyleProperties;
-import me.Azz_9.screenshot_overhaul.client.Colors;
+import me.azz_9.flex_lib.client.style.length.Length;
+import me.azz_9.flex_lib.client.style.property.*;
 
 /**
  * A context menu, added to the root of the screen while open. It covers the whole screen with an invisible backdrop,
@@ -32,10 +30,10 @@ public class RightClickMenu extends Div {
 	private static final int ICON_SIZE = 16;
 	private static final int PADDING = 2;
 
-	public record Item(@NotNull Identifier icon, @NotNull String translationKey, @NotNull Runnable action) {
+	public record Item(Identifier icon, String translationKey, Runnable action) {
 	}
 
-	private RightClickMenu(final float x, final float y, final float screenWidth, final float screenHeight, final @NotNull List<Item> items) {
+	private RightClickMenu(final float x, final float y, final float screenWidth, final float screenHeight, final List<Item> items) {
 		declaredStyle()
 				.set(StyleProperties.POSITION, Position.FIXED)
 				.set(StyleProperties.TOP, Length.zero())
@@ -76,7 +74,7 @@ public class RightClickMenu extends Div {
 		add(menu);
 	}
 
-	private @NotNull Div createItem(final @NotNull Item item, final int iconPadding) {
+	private Div createItem(final Item item, final int iconPadding) {
 		FlexClickableDiv button = new FlexClickableDiv();
 		button.declaredStyle()
 				.set(StyleProperties.HEIGHT, Length.px(ITEM_HEIGHT))
@@ -105,7 +103,7 @@ public class RightClickMenu extends Div {
 	}
 
 	/** Opens a menu with its top left corner at ({@code x}, {@code y}), in root coordinates. */
-	public static void open(final @NotNull Div root, final float x, final float y, final @NotNull List<Item> items) {
+	public static void open(final Div root, final float x, final float y, final List<Item> items) {
 		closeIn(root);
 		root.add(new RightClickMenu(x, y, root.borderBox().width(), root.borderBox().height(), items));
 	}
@@ -115,7 +113,7 @@ public class RightClickMenu extends Div {
 	 *
 	 * @return whether there was one
 	 */
-	public static boolean closeIn(final @NotNull Div root) {
+	public static boolean closeIn(final Div root) {
 		for (FlexNode child : root.children()) {
 			if (child instanceof RightClickMenu menu) {
 				menu.close();

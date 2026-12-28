@@ -1,5 +1,6 @@
 package me.Azz_9.screenshot_overhaul.compat.xaeroWorldmap.mixin;
 
+import org.jspecify.annotations.Nullable;
 import org.objectweb.asm.tree.ClassNode;
 import org.spongepowered.asm.mixin.extensibility.IMixinConfigPlugin;
 import org.spongepowered.asm.mixin.extensibility.IMixinInfo;
@@ -29,7 +30,7 @@ public class XaeroWorldmapMixinPlugin implements IMixinConfigPlugin {
 	}
 
 	@Override
-	public String getRefMapperConfig() {
+	public @Nullable String getRefMapperConfig() {
 		return null;
 	}
 
@@ -38,7 +39,7 @@ public class XaeroWorldmapMixinPlugin implements IMixinConfigPlugin {
 	}
 
 	@Override
-	public List<String> getMixins() {
+	public @Nullable List<String> getMixins() {
 		return null;
 	}
 }

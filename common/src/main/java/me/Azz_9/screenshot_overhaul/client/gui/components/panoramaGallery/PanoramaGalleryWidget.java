@@ -1,7 +1,6 @@
 package me.Azz_9.screenshot_overhaul.client.gui.components.panoramaGallery;
 
-import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -32,16 +31,16 @@ public class PanoramaGalleryWidget extends ScrollableGallery<PanoramaEntryWidget
 
 	private final @Nullable Consumer<List<PanoramaEntryWidget>> onEntriesChanged;
 	private final @Nullable Consumer<Panorama> onThumbnailClicked;
-	private final @NotNull Consumer<Panorama> onDeleteRequested;
+	private final Consumer<Panorama> onDeleteRequested;
 
-	private final @NotNull AtomicBoolean refreshing = new AtomicBoolean(false);
+	private final AtomicBoolean refreshing = new AtomicBoolean(false);
 
 	public <T extends FlexScreen> PanoramaGalleryWidget(
 			final @Nullable Consumer<List<PanoramaEntryWidget>> onEntriesChanged,
 			final @Nullable Consumer<Panorama> onThumbnailClicked,
-			final @NotNull Consumer<Panorama> onDeleteRequested,
+			final Consumer<Panorama> onDeleteRequested,
 			final @Nullable Runnable onResetToDefault,
-			final @NotNull Class<T> screenClass
+			final Class<T> screenClass
 	) {
 		super(Config.panoramaSortOrder, Length.px(MIN_THUMBNAIL_WIDTH), 1f,
 				"screenshot_overhaul.gallery_widget.no_panorama");
@@ -63,7 +62,7 @@ public class PanoramaGalleryWidget extends ScrollableGallery<PanoramaEntryWidget
 	}
 
 	/** Puts the button right before the "open folder" one, both at the right end of the top bar. */
-	private void addResetButton(final @NotNull Runnable onResetToDefault) {
+	private void addResetButton(final Runnable onResetToDefault) {
 		FlexButton resetButton = new FlexButton();
 		resetButton.addText("screenshot_overhaul.panorama_gallery.reset");
 		Clicks.onPress(resetButton, onResetToDefault);
@@ -79,7 +78,7 @@ public class PanoramaGalleryWidget extends ScrollableGallery<PanoramaEntryWidget
 	}
 
 	/** Index of the entry of {@code panorama}, or -1. */
-	public int indexOf(final @NotNull Panorama panorama) {
+	public int indexOf(final Panorama panorama) {
 		List<PanoramaEntryWidget> entries = getEntries();
 		for (int i = 0; i < entries.size(); i++) {
 			if (entries.get(i).getPanorama().folder().equals(panorama.folder())) return i;
@@ -92,7 +91,7 @@ public class PanoramaGalleryWidget extends ScrollableGallery<PanoramaEntryWidget
 	 *
 	 * @return the removed entry, to give to {@link #restoreEntry} if the deletion fails, or null if there was none
 	 */
-	public @Nullable PanoramaEntryWidget removeEntry(final @NotNull Panorama panorama) {
+	public @Nullable PanoramaEntryWidget removeEntry(final Panorama panorama) {
 		int index = indexOf(panorama);
 		if (index < 0) return null;
 
@@ -103,7 +102,7 @@ public class PanoramaGalleryWidget extends ScrollableGallery<PanoramaEntryWidget
 	}
 
 	/** Puts back an entry taken out by {@link #removeEntry}, keeping its pending edits, at its place in the order. */
-	public void restoreEntry(final @NotNull PanoramaEntryWidget entry) {
+	public void restoreEntry(final PanoramaEntryWidget entry) {
 		// a refresh may already have put the panorama back
 		if (indexOf(entry.getPanorama()) >= 0) return;
 
@@ -137,7 +136,7 @@ public class PanoramaGalleryWidget extends ScrollableGallery<PanoramaEntryWidget
 		});
 	}
 
-	private void rebuild(final @NotNull List<Panorama> panoramas) {
+	private void rebuild(final List<Panorama> panoramas) {
 		batchUpdate(() -> {
 			buildEntries(panoramas);
 			searchAndFilter(getSearchBar().value(), getFilterButton().value());
@@ -146,7 +145,7 @@ public class PanoramaGalleryWidget extends ScrollableGallery<PanoramaEntryWidget
 		onEntriesUpdated();
 	}
 
-	private void buildEntries(final @NotNull List<Panorama> panoramas) {
+	private void buildEntries(final List<Panorama> panoramas) {
 		// panoramas are equal when they have the same id, folder and face files
 		Map<Panorama, PanoramaEntryWidget> previousEntries = new HashMap<>();
 		for (PanoramaEntryWidget entry : getEntries()) {
@@ -169,7 +168,7 @@ public class PanoramaGalleryWidget extends ScrollableGallery<PanoramaEntryWidget
 		setEntries(newEntries);
 	}
 
-	private static boolean haveSameMetadata(final @NotNull Panorama first, final @NotNull Panorama second) {
+	private static boolean haveSameMetadata(final Panorama first, final Panorama second) {
 		return first.presentFaces().stream().map(Screenshot::getMetadata).toList()
 				.equals(second.presentFaces().stream().map(Screenshot::getMetadata).toList());
 	}

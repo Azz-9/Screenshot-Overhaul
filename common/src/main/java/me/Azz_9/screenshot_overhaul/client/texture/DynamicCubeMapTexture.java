@@ -13,7 +13,6 @@ import com.mojang.renderpearl.api.textures.GpuTextureView;
 
 import net.minecraft.client.renderer.texture.TextureResources;
 
-import org.jspecify.annotations.NonNull;
 
 public final class DynamicCubeMapTexture {
 
@@ -21,7 +20,7 @@ public final class DynamicCubeMapTexture {
 	}
 
 	// MC_COPY Partially copied from net.minecraft.client.renderer.texture.CubemapTextureProvider.createTexture()
-	public static @NonNull TextureResources upload(@NonNull NativeImage[] images) {
+	public static TextureResources upload(NativeImage[] images) {
 		GpuDevice device = RenderSystem.getDevice();
 
 		int width = images[0].getWidth();

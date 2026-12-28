@@ -7,7 +7,6 @@ import static me.Azz_9.screenshot_overhaul.utils.PathUtils.MAX_FILE_NAME_LENGTH;
 import net.minecraft.SharedConstants;
 import net.minecraft.util.Util;
 
-import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 
 import java.nio.file.Files;
@@ -24,8 +23,8 @@ import me.azz_9.flex_lib.platform.FlexMods;
 public final class ScreenshotFileNameParser {
 
 	// Tous les tokens supportés
-	private static final @NonNull Map<String, Supplier<String>> TOKENS;
-	private static final @NonNull String PNG_EXTENSION = ".png";
+	private static final Map<String, Supplier<String>> TOKENS;
+	private static final String PNG_EXTENSION = ".png";
 
 	public static final int MAX_FILE_STEM_LENGTH = MAX_FILE_NAME_LENGTH - PNG_EXTENSION.length();
 
@@ -75,7 +74,7 @@ public final class ScreenshotFileNameParser {
 	 * @param pattern           valeur de la ConfigOption (ex. "<year>/<month>/<datetime>")
 	 * @return Path absolu vers le fichier .png, garanti inexistant
 	 */
-	public static @NonNull Path resolve(@NonNull Path screenshotsFolder, @NonNull String pattern) {
+	public static Path resolve(Path screenshotsFolder, String pattern) {
 		return resolve(screenshotsFolder, pattern, PNG_EXTENSION, MAX_FILE_STEM_LENGTH);
 	}
 
@@ -87,11 +86,11 @@ public final class ScreenshotFileNameParser {
 	 * @param pattern           valeur de la ConfigOption (ex. "panorama_<datetime>")
 	 * @return Path absolu vers le dossier, sans extension, garanti inexistant
 	 */
-	public static @NonNull Path resolveDirectory(@NonNull Path screenshotsFolder, @NonNull String pattern) {
+	public static Path resolveDirectory(Path screenshotsFolder, String pattern) {
 		return resolve(screenshotsFolder, pattern, "", MAX_FILE_NAME_LENGTH);
 	}
 
-	private static @NonNull Path resolve(@NonNull Path screenshotsFolder, @NonNull String pattern, @NonNull String extension, int maxNameLength) {
+	private static Path resolve(Path screenshotsFolder, String pattern, String extension, int maxNameLength) {
 		String resolved = resolveTokens(pattern);
 
 		// normalisation slash
@@ -123,7 +122,7 @@ public final class ScreenshotFileNameParser {
 
 	// -------------------------------------------------------------------------
 
-	private static @NonNull String resolveTokens(@NonNull String pattern) {
+	private static String resolveTokens(String pattern) {
 		StringBuilder sb = new StringBuilder(pattern.length());
 
 		int i = 0;
@@ -158,11 +157,11 @@ public final class ScreenshotFileNameParser {
 		return sb.toString();
 	}
 
-	private static @NonNull String sanitizeDirectoryName(@NonNull String segment) {
+	private static String sanitizeDirectoryName(String segment) {
 		return sanitizeName(segment, MAX_FILE_NAME_LENGTH);
 	}
 
-	private static @NonNull String sanitizeName(@NonNull String name, int maxLength) {
+	private static String sanitizeName(String name, int maxLength) {
 		String s = sanitize(name);
 
 		if (s.length() > maxLength) {
@@ -172,7 +171,7 @@ public final class ScreenshotFileNameParser {
 		return s;
 	}
 
-	private static @NonNull String sanitize(@NonNull String segment) {
+	private static String sanitize(String segment) {
 		String s = ILLEGAL_CHARS.matcher(segment.trim()).replaceAll("_");
 
 		if (s.equals(".") || s.equals("..")) return "_";
@@ -184,7 +183,7 @@ public final class ScreenshotFileNameParser {
 		return s;
 	}
 
-	private static @NonNull Path findUniquePath(@NonNull Path folder, @NonNull String name, @NonNull String extension, int maxNameLength) {
+	private static Path findUniquePath(Path folder, String name, String extension, int maxNameLength) {
 		Path candidate = folder.resolve(name + extension);
 		if (!Files.exists(candidate)) return candidate;
 
@@ -205,7 +204,7 @@ public final class ScreenshotFileNameParser {
 		}
 	}
 
-	private static @NonNull Path findNumericPath(@NonNull Path folder, @NonNull String extension) {
+	private static Path findNumericPath(Path folder, String extension) {
 		int count = 1;
 
 		while (true) {
@@ -268,7 +267,7 @@ public final class ScreenshotFileNameParser {
 	/**
 	 * Retire les <token> du string pour analyser la partie statique uniquement.
 	 */
-	private static @NonNull String stripTokens(@NonNull String s) {
+	private static String stripTokens(String s) {
 		return s.replaceAll("<[^>]*>", "");
 	}
 }

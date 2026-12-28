@@ -8,7 +8,6 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.network.chat.Component;
 
-import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 
 import java.util.concurrent.CompletableFuture;
@@ -46,7 +45,7 @@ public class ScreenshotGalleryScreen extends AbstractGalleryScreen {
 	}
 
 	@Override
-	protected void onInitContent(final @NonNull Div content) {
+	protected void onInitContent(final Div content) {
 		FlexButton panoramasButton = new FlexButton();
 		panoramasButton.addText("screenshot_overhaul.options.panoramas");
 		Clicks.onPress(panoramasButton, () ->
@@ -102,7 +101,7 @@ public class ScreenshotGalleryScreen extends AbstractGalleryScreen {
 
 	/** Makes the full view follow the refreshed gallery: {@code current} was shown before the refresh. */
 	private void refreshFullView(
-			final @NonNull Screenshot current,
+			final Screenshot current,
 			final @Nullable Screenshot next,
 			final @Nullable Screenshot previous
 	) {
@@ -124,7 +123,7 @@ public class ScreenshotGalleryScreen extends AbstractGalleryScreen {
 
 	// full view
 
-	private void openFullView(final @NonNull Screenshot screenshot) {
+	private void openFullView(final Screenshot screenshot) {
 		if (gallery == null || fullView != null || !screenshot.file().exists()) return;
 
 		fullView = new FullViewWidget(
@@ -160,11 +159,11 @@ public class ScreenshotGalleryScreen extends AbstractGalleryScreen {
 		}
 	}
 
-	private void onFullViewScreenshotChanged(final @NonNull Screenshot screenshot) {
+	private void onFullViewScreenshotChanged(final Screenshot screenshot) {
 		if (gallery != null) gallery.preloadAround(screenshot);
 	}
 
-	private void onDeleteRequested(final @NonNull Screenshot screenshot) {
+	private void onDeleteRequested(final Screenshot screenshot) {
 		if (gallery == null) return;
 
 		// the neighbours are found before the entry goes away
@@ -198,7 +197,7 @@ public class ScreenshotGalleryScreen extends AbstractGalleryScreen {
 
 	// Escape never reaches the elements (FlexScreen closes the screen first), so the menu and the full view get it here
 	@Override
-	public boolean keyPressed(final @NonNull KeyEvent event) {
+	public boolean keyPressed(final KeyEvent event) {
 		if (event.isEscape() && RightClickMenu.closeIn(root())) {
 			return true;
 		}

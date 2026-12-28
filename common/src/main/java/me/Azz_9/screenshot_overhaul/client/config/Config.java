@@ -10,8 +10,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 
-import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.Nullable;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -50,7 +49,7 @@ public class Config {
 	public static final int MIN_WINDOW_SIZE = 1;
 	public static final int MAX_WINDOW_SIZE = 16_384;
 
-	private static final @NotNull Codec<Path> PATH_CODEC = Codec.STRING.comapFlatMap(
+	private static final Codec<Path> PATH_CODEC = Codec.STRING.comapFlatMap(
 			text -> {
 				try {
 					return DataResult.success(Path.of(text));
@@ -62,7 +61,7 @@ public class Config {
 	);
 
 	/** A value is never null in an entry: no panorama selected is an empty optional, stored as an empty string. */
-	private static final @NotNull Codec<Optional<UUID>> OPTIONAL_UUID_CODEC = Codec.STRING.comapFlatMap(
+	private static final Codec<Optional<UUID>> OPTIONAL_UUID_CODEC = Codec.STRING.comapFlatMap(
 			text -> {
 				if (text.isEmpty()) return DataResult.success(Optional.empty());
 				try {
@@ -140,7 +139,7 @@ public class Config {
 	}
 
 	/** The screenshots directory as an absolute path, created if it does not exist. */
-	public static @NotNull Path getAbsoluteScreenshotsDir() {
+	public static Path getAbsoluteScreenshotsDir() {
 		Path absolute = PathUtils.toAbsolutePath(screenshotsDir.value());
 		if (!Files.exists(absolute)) {
 			try {
@@ -154,14 +153,14 @@ public class Config {
 	}
 
 	/** The recycle bin directory as an absolute path. It may not exist yet: it is created by the first deletion. */
-	public static @NotNull Path getAbsoluteRecycleBinDir() {
+	public static Path getAbsoluteRecycleBinDir() {
 		Path screenshots = PathUtils.toAbsolutePath(screenshotsDir.value());
 		Path bin = resolveRecycleBinDir(recycleBinDir.value(), screenshots);
 		// the screen refuses it, but the file can be edited: the bin would hide every screenshot
 		return PathUtils.isSameDirectory(bin, screenshots) ? PathUtils.defaultRecycleBinDir(screenshots) : bin;
 	}
 
-	private static @NotNull Path resolveRecycleBinDir(final @NotNull Path stored, final @NotNull Path absoluteScreenshotsDir) {
+	private static Path resolveRecycleBinDir(final Path stored, final Path absoluteScreenshotsDir) {
 		return stored.toString().isEmpty()
 				? PathUtils.defaultRecycleBinDir(absoluteScreenshotsDir)
 				: PathUtils.toAbsolutePath(stored);
@@ -172,7 +171,7 @@ public class Config {
 	}
 
 	/** Builds the screen each time: an option keeps its working value, so one must not outlive its screen. */
-	public static @NotNull Screen screen(@Nullable Screen parent) {
+	public static Screen screen(@Nullable Screen parent) {
 		// General
 		EnumOption<ScreenButtonStyle> titleScreenButtonStyleOption = EnumOption.builder(titleScreenButtonStyle)
 				.build();
@@ -317,18 +316,18 @@ public class Config {
 		ICON("screenshot_overhaul.config.button_style.icon"),
 		CLASSIC("screenshot_overhaul.config.button_style.classic");
 
-		private final @NotNull String translationKey;
+		private final String translationKey;
 
-		ScreenButtonStyle(@NotNull String translationKey) {
+		ScreenButtonStyle(String translationKey) {
 			this.translationKey = translationKey;
 		}
 
 		@Override
-		public @NotNull String getTranslationKey() {
+		public String getTranslationKey() {
 			return translationKey;
 		}
 
-		public @NotNull Component getText() {
+		public Component getText() {
 			return Component.translatable(getTranslationKey());
 		}
 	}
@@ -337,18 +336,18 @@ public class Config {
 		TO_LEFT("screenshot_overhaul.config.rotation_direction.to_left"),
 		TO_RIGHT("screenshot_overhaul.config.rotation_direction.to_right");
 
-		private final @NotNull String translationKey;
+		private final String translationKey;
 
-		RotationDirection(@NotNull String translationKey) {
+		RotationDirection(String translationKey) {
 			this.translationKey = translationKey;
 		}
 
 		@Override
-		public @NotNull String getTranslationKey() {
+		public String getTranslationKey() {
 			return translationKey;
 		}
 
-		public @NotNull Component getText() {
+		public Component getText() {
 			return Component.translatable(getTranslationKey());
 		}
 	}
@@ -359,48 +358,48 @@ public class Config {
 		BOTTOM_RIGHT("screenshot_overhaul.config.preview_placement.bottom_right"),
 		BOTTOM_LEFT("screenshot_overhaul.config.preview_placement.bottom_left");
 
-		private final @NotNull String translationKey;
+		private final String translationKey;
 
-		PreviewPlacement(@NotNull String translationKey) {
+		PreviewPlacement(String translationKey) {
 			this.translationKey = translationKey;
 		}
 
 		@Override
-		public @NotNull String getTranslationKey() {
+		public String getTranslationKey() {
 			return translationKey;
 		}
 
-		public @NotNull Component getText() {
+		public Component getText() {
 			return Component.translatable(getTranslationKey());
 		}
 	}
 
 	public record Resolution2D(int width, int height) {
 
-		public static final @NotNull Codec<Resolution2D> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+		public static final Codec<Resolution2D> CODEC = RecordCodecBuilder.create(instance -> instance.group(
 				Codec.INT.fieldOf("width").forGetter(Resolution2D::width),
 				Codec.INT.fieldOf("height").forGetter(Resolution2D::height)
 		).apply(instance, Resolution2D::new));
 
-		public static @NotNull Resolution2D fullHD() {
+		public static Resolution2D fullHD() {
 			return new Resolution2D(1920, 1080);
 		}
 
-		public static @NotNull Resolution2D QHD() {
+		public static Resolution2D QHD() {
 			return new Resolution2D(2560, 1440);
 		}
 
-		public static @NotNull Resolution2D UHD() {
+		public static Resolution2D UHD() {
 			return new Resolution2D(3840, 2160);
 		}
 
 		/** The same resolution with each side brought into {@code [MIN_WINDOW_SIZE, MAX_WINDOW_SIZE]}. */
-		public @NotNull Resolution2D clamped() {
+		public Resolution2D clamped() {
 			return new Resolution2D(Math.clamp(width, MIN_WINDOW_SIZE, MAX_WINDOW_SIZE), Math.clamp(height, MIN_WINDOW_SIZE, MAX_WINDOW_SIZE));
 		}
 
 		@Override
-		public @NotNull String toString() {
+		public String toString() {
 			return width + "x" + height;
 		}
 	}

@@ -2,8 +2,6 @@ package me.Azz_9.screenshot_overhaul.utils;
 
 import static me.Azz_9.screenshot_overhaul.CommonClass.MINECRAFT;
 
-import org.jspecify.annotations.NonNull;
-
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -32,7 +30,7 @@ public final class PathUtils {
 
 	public static final int MAX_FILE_NAME_LENGTH = 255;
 
-	public static final @NonNull Pattern ILLEGAL_CHARS = Pattern.compile("[\\\\:*?\"<>|\u0000-\u001F]");
+	public static final Pattern ILLEGAL_CHARS = Pattern.compile("[\\\\:*?\"<>|\u0000-\u001F]");
 
 	private PathUtils() {
 	}
@@ -49,7 +47,7 @@ public final class PathUtils {
 	 * @param absolute the absolute path to convert
 	 * @return a relative or absolute path suitable for storage
 	 */
-	public static @NonNull Path toStoredPath(@NonNull Path absolute) {
+	public static Path toStoredPath(Path absolute) {
 		Path gameDir = MINECRAFT.gameDirectory.toPath().toAbsolutePath().normalize();
 		Path normalized = absolute.toAbsolutePath().normalize();
 
@@ -73,7 +71,7 @@ public final class PathUtils {
 	 * @param stored the path as read from config (relative or absolute)
 	 * @return the corresponding absolute path
 	 */
-	public static @NonNull Path toAbsolutePath(@NonNull Path stored) {
+	public static Path toAbsolutePath(Path stored) {
 		if (stored.isAbsolute()) return stored.normalize();
 		return MINECRAFT.gameDirectory.toPath()
 				.toAbsolutePath()
@@ -82,7 +80,7 @@ public final class PathUtils {
 	}
 
 	/** Whether both paths lead to the same directory, through symbolic links or not. */
-	public static boolean isSameDirectory(@NonNull Path a, @NonNull Path b) {
+	public static boolean isSameDirectory(Path a, Path b) {
 		if (a.equals(b)) return true;
 		try {
 			return Files.isSameFile(a, b);
@@ -102,7 +100,7 @@ public final class PathUtils {
 	 *
 	 * @param screenshotsDir an absolute path
 	 */
-	public static @NonNull Path defaultRecycleBinDir(@NonNull Path screenshotsDir) {
+	public static Path defaultRecycleBinDir(Path screenshotsDir) {
 		List<Path> locations = new ArrayList<>();
 		try {
 			locations.add(screenshotsDir.toRealPath());
@@ -122,7 +120,7 @@ public final class PathUtils {
 		return screenshotsDir.resolve("recycle_bin");
 	}
 
-	private static boolean sameRoot(@NonNull Path a, @NonNull Path b) {
+	private static boolean sameRoot(Path a, Path b) {
 		Path rootA = a.getRoot();
 		Path rootB = b.getRoot();
 		if (rootA == null || rootB == null) return rootA == rootB;
@@ -132,21 +130,21 @@ public final class PathUtils {
 	/**
 	 * Noms réservés sur Windows (CON, PRN, AUX, NUL, COM1-9, LPT1-9).
 	 */
-	public static boolean isReservedName(@NonNull String fileName) {
+	public static boolean isReservedName(String fileName) {
 		String upper = fileName.toUpperCase(Locale.ROOT);
 		return upper.matches("CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9]");
 	}
 
-	public static boolean isValidString(@NonNull String string) {
+	public static boolean isValidString(String string) {
 		return !ILLEGAL_CHARS.matcher(string).find();
 	}
 
-	public static boolean isValidFileName(@NonNull String fileName) {
+	public static boolean isValidFileName(String fileName) {
 		fileName = fileName.trim();
 		return !fileName.isEmpty() && !isReservedName(fileName) && !fileName.equals("..") && !fileName.equals(".") && !ILLEGAL_CHARS.matcher(fileName).find();
 	}
 
-	public static boolean exists(@NonNull Path parentFolder, @NonNull String fileName) {
+	public static boolean exists(Path parentFolder, String fileName) {
 		return parentFolder.resolve(fileName).toFile().exists();
 	}
 }
