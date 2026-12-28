@@ -230,15 +230,17 @@ public class ScreenshotList {
 
 	private static void startWatchService() {
 		try {
+			// the thread keeps its own watcher: the field may already hold the one of the next directory
+			WatchService watcher = FileSystems.getDefault().newWatchService();
 			synchronized (lock) {
-				currentWatcher = FileSystems.getDefault().newWatchService();
+				currentWatcher = watcher;
 			}
 
 			Path root = Config.getAbsoluteScreenshotsDir();
 
 			walkFollowingLinks(root, dir -> {
 				try {
-					registerDirectory(currentWatcher, dir);
+					registerDirectory(watcher, dir);
 				} catch (IOException e) {
 					ScreenshotLogger.warn("Could not watch directory {}: {}", dir, e.getMessage());
 				}
@@ -248,9 +250,7 @@ public class ScreenshotList {
 			Thread watchThread = new Thread(() -> {
 				try {
 					while (true) {
-						if (currentWatcher == null) continue;
-
-						WatchKey key = currentWatcher.take();
+						WatchKey key = watcher.take();
 						Path dir;
 						synchronized (lock) {
 							dir = watchedDirs.get(key);
@@ -271,7 +271,7 @@ public class ScreenshotList {
 
 							if (event.kind() == StandardWatchEventKinds.ENTRY_CREATE) {
 								if (Files.isDirectory(fullPath)) {
-									if (!watchNewDirectory(currentWatcher, fullPath)) continue;
+									if (!watchNewDirectory(watcher, fullPath)) continue;
 								} else {
 									if (!isScreenshot(fullPath) || !addScreenshot(fullPath)) continue;
 								}
@@ -293,9 +293,11 @@ public class ScreenshotList {
 					}
 				} catch (InterruptedException e) {
 					Thread.currentThread().interrupt();
+				} catch (ClosedWatchServiceException ignored) {
+					// closed by stopWatchService
 				} finally {
 					try {
-						currentWatcher.close();
+						watcher.close();
 					} catch (IOException ignored) {
 					}
 				}
