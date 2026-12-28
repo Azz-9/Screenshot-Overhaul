@@ -9,7 +9,6 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.network.chat.Component;
 
-import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 
 import java.util.List;
@@ -88,7 +87,7 @@ public class RecycleBinScreen extends FlexScreen {
 
 	// actions
 
-	private void restore(final @NonNull RecycleBinItem item) {
+	private void restore(final RecycleBinItem item) {
 		run(item, RecycleBin::restore, () -> SystemToast.add(
 				MINECRAFT.gui.toastManager(),
 				CustomToastId.SCREENSHOT_RESTORE_FAILED,
@@ -97,12 +96,12 @@ public class RecycleBinScreen extends FlexScreen {
 		));
 	}
 
-	private void deletePermanently(final @NonNull RecycleBinItem item) {
+	private void deletePermanently(final RecycleBinItem item) {
 		run(item, RecycleBin::deletePermanently, () -> DeleteScreenshot.showFailureToast(item.name()));
 	}
 
 	/** Takes {@code item} out of the gallery at once, then runs {@code action}; the entry comes back if it fails. */
-	private void run(final @NonNull RecycleBinItem item, final @NonNull Predicate<RecycleBinItem> action, final @NonNull Runnable onFailure) {
+	private void run(final RecycleBinItem item, final Predicate<RecycleBinItem> action, final Runnable onFailure) {
 		if (gallery == null) return;
 		RecycleBinGalleryWidget shownGallery = gallery;
 
@@ -142,7 +141,7 @@ public class RecycleBinScreen extends FlexScreen {
 		requestFocus(null);
 	}
 
-	private void empty(final @NonNull List<RecycleBinItem> items) {
+	private void empty(final List<RecycleBinItem> items) {
 		if (gallery == null) return;
 		RecycleBinGalleryWidget shownGallery = gallery;
 		shownGallery.clear();
@@ -178,7 +177,7 @@ public class RecycleBinScreen extends FlexScreen {
 
 	// Escape never reaches the elements (FlexScreen closes the screen first), so the menu and the dialog get it here
 	@Override
-	public boolean keyPressed(final @NonNull KeyEvent event) {
+	public boolean keyPressed(final KeyEvent event) {
 		if (event.isEscape() && (RightClickMenu.closeIn(root()) || hideDialog())) {
 			return true;
 		}

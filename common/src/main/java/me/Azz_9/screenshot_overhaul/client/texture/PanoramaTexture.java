@@ -9,7 +9,6 @@ import com.mojang.blaze3d.platform.NativeImage;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Util;
 
-import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 
 import java.util.Arrays;
@@ -21,13 +20,13 @@ import me.Azz_9.screenshot_overhaul.client.ImageScaler;
 import me.Azz_9.screenshot_overhaul.client.panorama.Panorama;
 
 public class PanoramaTexture implements AutoCloseable {
-	private static final @NonNull AtomicInteger ID_COUNTER = new AtomicInteger(0);
+	private static final AtomicInteger ID_COUNTER = new AtomicInteger(0);
 
-	private final @NonNull CompletableFuture<PanoramaCubeMap> cubeMapFuture;
+	private final CompletableFuture<PanoramaCubeMap> cubeMapFuture;
 
 	private volatile boolean closed = false;
 
-	public PanoramaTexture(@NonNull Panorama panorama, int size) {
+	public PanoramaTexture(Panorama panorama, int size) {
 		this.cubeMapFuture = CompletableFuture.supplyAsync(
 				() -> loadData(panorama, size),
 				Util.backgroundExecutor()
@@ -40,11 +39,11 @@ public class PanoramaTexture implements AutoCloseable {
 		);
 	}
 
-	public static @NonNull PanoramaTexture loadThumbnail(@NonNull Panorama panorama) {
+	public static PanoramaTexture loadThumbnail(Panorama panorama) {
 		return new PanoramaTexture(panorama, 512);
 	}
 
-	private static @Nullable LoadedPanoramaData loadData(@NonNull Panorama panorama, int size) {
+	private static @Nullable LoadedPanoramaData loadData(Panorama panorama, int size) {
 		NativeImage[] images = loadImages(panorama);
 		if (images == null) return null;
 
@@ -65,7 +64,7 @@ public class PanoramaTexture implements AutoCloseable {
 		return new LoadedPanoramaData(panorama, downscaledImages);
 	}
 
-	private static @NonNull PanoramaCubeMap createCubeMap(@NonNull LoadedPanoramaData data) {
+	private static PanoramaCubeMap createCubeMap(LoadedPanoramaData data) {
 		PanoramaCubeMap cubeMap = new PanoramaCubeMap(
 				Identifier.fromNamespaceAndPath(MOD_ID,
 						"dynamic/panorama_widget_" + ID_COUNTER.getAndIncrement())
@@ -110,6 +109,6 @@ public class PanoramaTexture implements AutoCloseable {
 		}
 	}
 
-	private record LoadedPanoramaData(@NonNull Panorama panorama, @NonNull NativeImage[] images) {
+	private record LoadedPanoramaData(Panorama panorama, NativeImage[] images) {
 	}
 }

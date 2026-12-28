@@ -5,20 +5,18 @@ import static me.Azz_9.screenshot_overhaul.CommonClass.MINECRAFT;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 
-import org.jetbrains.annotations.NotNull;
-
 import java.nio.file.Path;
-import java.util.concurrent.CompletableFuture;
 import java.util.Optional;
+import java.util.concurrent.CompletableFuture;
 
+import me.Azz_9.screenshot_overhaul.utils.FileDialogUtils;
+import me.Azz_9.screenshot_overhaul.utils.PathUtils;
 import me.azz_9.flex_lib.client.component.button.FlexButton;
 import me.azz_9.flex_lib.client.component.input.TextInput;
 import me.azz_9.flex_lib.client.config.gui.AbstractOptionControl;
 import me.azz_9.flex_lib.client.config.gui.Clicks;
-import me.azz_9.flex_lib.client.style.length.Length;
 import me.azz_9.flex_lib.client.style.StyleProperties;
-import me.Azz_9.screenshot_overhaul.utils.FileDialogUtils;
-import me.Azz_9.screenshot_overhaul.utils.PathUtils;
+import me.azz_9.flex_lib.client.style.length.Length;
 
 /**
  * The control of a {@link PathOption}: a read-only field with the path (its absolute form is the tooltip of the
@@ -30,10 +28,10 @@ public final class PathControl extends AbstractOptionControl<Path> {
 	/** A path is cut by the field above this length, which would show a wrong path. */
 	private static final int MAX_PATH_LENGTH = 4096;
 
-	private final @NotNull PathOption option;
-	private final @NotNull TextInput field;
+	private final PathOption option;
+	private final TextInput field;
 
-	public PathControl(final @NotNull PathOption option) {
+	public PathControl(final PathOption option) {
 		super(new ControlRow());
 		this.option = option;
 		ControlRow row = (ControlRow) element();
@@ -64,7 +62,7 @@ public final class PathControl extends AbstractOptionControl<Path> {
 	}
 
 	@Override
-	public void showValue(final @NotNull Path path) {
+	public void showValue(final Path path) {
 		Path absolute = option.resolve(path);
 		field.setValue((path.toString().isEmpty() ? PathUtils.toStoredPath(absolute) : path).toString());
 		field.setTooltip(Component.literal(absolute.toString()));

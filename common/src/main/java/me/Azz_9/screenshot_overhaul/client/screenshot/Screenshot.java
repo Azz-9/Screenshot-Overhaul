@@ -2,8 +2,6 @@ package me.Azz_9.screenshot_overhaul.client.screenshot;
 
 import static me.Azz_9.screenshot_overhaul.CommonClass.MINECRAFT;
 
-import org.jspecify.annotations.NonNull;
-
 import java.io.File;
 import java.util.Objects;
 
@@ -12,33 +10,33 @@ import me.Azz_9.screenshot_overhaul.client.metadata.Metadata;
 import me.Azz_9.screenshot_overhaul.client.metadata.MetadataUtils;
 
 public class Screenshot {
-	private final @NonNull File file;
-	private final @NonNull String pathRelativeToScreenshotDir;
-	private @NonNull Metadata metadata;
+	private final File file;
+	private final String pathRelativeToScreenshotDir;
+	private Metadata metadata;
 
-	public Screenshot(@NonNull File file, @NonNull Metadata metadata, @NonNull String pathRelativeToScreenshotDir) {
+	public Screenshot(File file, Metadata metadata, String pathRelativeToScreenshotDir) {
 		this.file = file;
 		this.pathRelativeToScreenshotDir = pathRelativeToScreenshotDir;
 		this.metadata = metadata;
 	}
 
-	public Screenshot(@NonNull File file, @NonNull Metadata metadata) {
+	public Screenshot(File file, Metadata metadata) {
 		this(file, metadata, Config.getAbsoluteScreenshotsDir().relativize(file.toPath()).toString());
 	}
 
-	public @NonNull File file() {
+	public File file() {
 		return file;
 	}
 
-	public @NonNull Metadata getMetadata() {
+	public Metadata getMetadata() {
 		return metadata;
 	}
 
-	public void setMetadata(@NonNull Metadata metadata) {
+	public void setMetadata(Metadata metadata) {
 		this.metadata = metadata;
 	}
 
-	public @NonNull String pathRelativeToScreenshotDir() {
+	public String pathRelativeToScreenshotDir() {
 		return pathRelativeToScreenshotDir;
 	}
 

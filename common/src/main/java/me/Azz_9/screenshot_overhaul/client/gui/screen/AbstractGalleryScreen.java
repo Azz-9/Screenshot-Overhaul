@@ -4,7 +4,6 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 
-import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -15,8 +14,8 @@ import java.util.List;
 import java.util.Set;
 
 import me.azz_9.flex_lib.client.config.ConfigSession;
-import me.azz_9.flex_lib.client.config.gui.SavableScreen;
 import me.azz_9.flex_lib.client.config.TrackableChanges;
+import me.azz_9.flex_lib.client.config.gui.SavableScreen;
 
 /**
  * A {@link SavableScreen} whose edited items are the entries of a gallery.
@@ -29,24 +28,24 @@ import me.azz_9.flex_lib.client.config.TrackableChanges;
  */
 public abstract class AbstractGalleryScreen extends SavableScreen {
 
-	private final @NonNull TrackedEntries entries;
+	private final TrackedEntries entries;
 
-	protected AbstractGalleryScreen(final @NonNull Component title, final @Nullable Screen parent) {
+	protected AbstractGalleryScreen(final Component title, final @Nullable Screen parent) {
 		this(title, parent, new TrackedEntries());
 	}
 
-	private AbstractGalleryScreen(final @NonNull Component title, final @Nullable Screen parent, final @NonNull TrackedEntries entries) {
+	private AbstractGalleryScreen(final Component title, final @Nullable Screen parent, final TrackedEntries entries) {
 		super(title, parent, new ConfigSession().track(entries));
 		this.entries = entries;
 	}
 
 	/** Replaces the entries that are saved, reverted and checked with the screen. */
-	protected void setTrackedItems(final @NonNull Collection<? extends TrackableChanges> items) {
+	protected void setTrackedItems(final Collection<? extends TrackableChanges> items) {
 		entries.set(items);
 	}
 
 	@Override
-	public void extractRenderState(final @NonNull GuiGraphicsExtractor graphics, final int mouseX, final int mouseY, final float delta) {
+	public void extractRenderState(final GuiGraphicsExtractor graphics, final int mouseX, final int mouseY, final float delta) {
 		session().notifyChanged();
 		super.extractRenderState(graphics, mouseX, mouseY, delta);
 	}
@@ -54,14 +53,14 @@ public abstract class AbstractGalleryScreen extends SavableScreen {
 	/** The entries of the gallery, seen by the session as a single item. */
 	private static final class TrackedEntries implements TrackableChanges {
 
-		private final @NonNull Set<TrackableChanges> items = Collections.newSetFromMap(new IdentityHashMap<>());
+		private final Set<TrackableChanges> items = Collections.newSetFromMap(new IdentityHashMap<>());
 
-		synchronized void set(final @NonNull Collection<? extends TrackableChanges> newItems) {
+		synchronized void set(final Collection<? extends TrackableChanges> newItems) {
 			items.clear();
 			items.addAll(newItems);
 		}
 
-		private synchronized @NonNull List<TrackableChanges> snapshot() {
+		private synchronized List<TrackableChanges> snapshot() {
 			return new ArrayList<>(items);
 		}
 

@@ -1,7 +1,6 @@
 package me.Azz_9.screenshot_overhaul.client.gui.config;
 
-import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -9,10 +8,10 @@ import java.util.function.Consumer;
 
 import me.azz_9.flex_lib.client.component.Div;
 import me.azz_9.flex_lib.client.component.FlexElement;
+import me.azz_9.flex_lib.client.style.StyleProperties;
 import me.azz_9.flex_lib.client.style.length.Length;
 import me.azz_9.flex_lib.client.style.property.AlignItems;
 import me.azz_9.flex_lib.client.style.property.Display;
-import me.azz_9.flex_lib.client.style.StyleProperties;
 
 /**
  * The element of a control made of several parts (a field and a button, two fields and presets, ...).
@@ -24,7 +23,7 @@ final class ControlRow extends Div {
 
 	private static final int GAP = 4;
 
-	private final @NotNull List<FlexElement> parts = new ArrayList<>();
+	private final List<FlexElement> parts = new ArrayList<>();
 	private @Nullable Consumer<Boolean> invalidHandler;
 
 	ControlRow() {
@@ -34,13 +33,13 @@ final class ControlRow extends Div {
 				.set(StyleProperties.GAP, Length.px(GAP));
 	}
 
-	<T extends FlexElement> @NotNull T addPart(final @NotNull T part) {
+	<T extends FlexElement> T addPart(final T part) {
 		parts.add(part);
 		return add(part);
 	}
 
 	/** Replaces the default behavior (every part is marked invalid) when only some of the parts are at fault. */
-	void onInvalidChanged(final @NotNull Consumer<Boolean> handler) {
+	void onInvalidChanged(final Consumer<Boolean> handler) {
 		this.invalidHandler = handler;
 	}
 

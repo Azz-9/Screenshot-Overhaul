@@ -1,42 +1,41 @@
 package me.Azz_9.screenshot_overhaul.client.gui.components.panoramaGallery.content;
 
-import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.Nullable;
 
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.function.Consumer;
 
-import me.azz_9.flex_lib.client.component.input.TextInput;
-import me.azz_9.flex_lib.client.event.input.InputEvent;
-import me.azz_9.flex_lib.client.FlexColors;
-import me.azz_9.flex_lib.client.style.length.Length;
-import me.azz_9.flex_lib.client.style.property.FontStyle;
-import me.azz_9.flex_lib.client.style.StyleProperties;
+import me.Azz_9.screenshot_overhaul.ScreenshotLogger;
 import me.Azz_9.screenshot_overhaul.client.gui.components.gallery.AbstractGalleryEntryWidget;
-import me.Azz_9.screenshot_overhaul.client.gui.components.gallery.content.NameWidget;
 import me.Azz_9.screenshot_overhaul.client.gui.components.gallery.EntryToggleButton;
+import me.Azz_9.screenshot_overhaul.client.gui.components.gallery.content.NameWidget;
 import me.Azz_9.screenshot_overhaul.client.panorama.Panorama;
 import me.Azz_9.screenshot_overhaul.client.screenshot.Screenshot;
 import me.Azz_9.screenshot_overhaul.client.screenshot.ScreenshotManager;
-import me.Azz_9.screenshot_overhaul.ScreenshotLogger;
 import me.Azz_9.screenshot_overhaul.utils.PathUtils;
+import me.azz_9.flex_lib.client.FlexColors;
+import me.azz_9.flex_lib.client.component.input.TextInput;
+import me.azz_9.flex_lib.client.event.input.InputEvent;
+import me.azz_9.flex_lib.client.style.StyleProperties;
+import me.azz_9.flex_lib.client.style.length.Length;
+import me.azz_9.flex_lib.client.style.property.FontStyle;
 
 public class PanoramaEntryWidget extends AbstractGalleryEntryWidget {
 
-	private final @NotNull String initialName;
+	private final String initialName;
 
 	// children
-	private final @NotNull PanoramaThumbnailWidget thumbnailWidget;
-	private final @NotNull NameWidget nameWidget;
+	private final PanoramaThumbnailWidget thumbnailWidget;
+	private final NameWidget nameWidget;
 
-	private final @NotNull Panorama panorama;
+	private final Panorama panorama;
 
 	public PanoramaEntryWidget(
-			final @NotNull Panorama panorama,
+			final Panorama panorama,
 			final @Nullable Consumer<Panorama> onThumbnailClicked,
-			final @NotNull Consumer<Panorama> onDeleteRequested
+			final Consumer<Panorama> onDeleteRequested
 	) {
 		super(panorama.folder().getParentFile().toPath());
 		this.initialName = panorama.folderName();
@@ -72,7 +71,7 @@ public class PanoramaEntryWidget extends AbstractGalleryEntryWidget {
 		);
 	}
 
-	public @NotNull Panorama getPanorama() {
+	public Panorama getPanorama() {
 		return panorama;
 	}
 
@@ -87,12 +86,12 @@ public class PanoramaEntryWidget extends AbstractGalleryEntryWidget {
 	}
 
 	@Override
-	public @NotNull String getName() {
+	public String getName() {
 		return nameWidget.value();
 	}
 
 	@Override
-	public @NotNull String getPathRelativeToScreenshotDir() {
+	public String getPathRelativeToScreenshotDir() {
 		return panorama.pathRelativeToScreenshotDir();
 	}
 

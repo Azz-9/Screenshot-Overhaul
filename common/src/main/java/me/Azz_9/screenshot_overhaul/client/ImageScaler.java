@@ -2,7 +2,6 @@ package me.Azz_9.screenshot_overhaul.client;
 
 import com.mojang.blaze3d.platform.NativeImage;
 
-import org.jspecify.annotations.NonNull;
 
 public final class ImageScaler {
 
@@ -25,7 +24,7 @@ public final class ImageScaler {
 	 * @param maxSize the maximum allowed size for the largest side of the image
 	 * @return a new downscaled {@link NativeImage}
 	 */
-	public static @NonNull NativeImage downscale(@NonNull NativeImage src, int maxSize) {
+	public static NativeImage downscale(NativeImage src, int maxSize) {
 		int srcW = src.getWidth();
 		int srcH = src.getHeight();
 

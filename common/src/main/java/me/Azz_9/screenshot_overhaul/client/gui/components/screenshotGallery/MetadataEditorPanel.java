@@ -2,8 +2,7 @@ package me.Azz_9.screenshot_overhaul.client.gui.components.screenshotGallery;
 
 import net.minecraft.resources.Identifier;
 
-import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.Nullable;
 
 import java.time.Instant;
 import java.time.ZoneId;
@@ -13,21 +12,21 @@ import java.util.Arrays;
 import java.util.Objects;
 import java.util.function.*;
 
-import me.azz_9.flex_lib.client.animation.Ease;
-import me.azz_9.flex_lib.client.component.button.FlexButton;
-import me.azz_9.flex_lib.client.component.button.FlexIconButton;
-import me.azz_9.flex_lib.client.component.Div;
-import me.azz_9.flex_lib.client.component.input.TextInput;
-import me.azz_9.flex_lib.client.config.gui.Clicks;
-import me.azz_9.flex_lib.client.event.input.InputEvent;
-import me.azz_9.flex_lib.client.FlexColors;
-import me.azz_9.flex_lib.client.style.*;
-import me.azz_9.flex_lib.client.style.length.*;
-import me.azz_9.flex_lib.client.style.property.*;
 import me.Azz_9.screenshot_overhaul.client.Colors;
 import me.Azz_9.screenshot_overhaul.client.CommonSprites;
 import me.Azz_9.screenshot_overhaul.client.metadata.Metadata;
 import me.Azz_9.screenshot_overhaul.client.screenshot.Screenshot;
+import me.azz_9.flex_lib.client.FlexColors;
+import me.azz_9.flex_lib.client.animation.Ease;
+import me.azz_9.flex_lib.client.component.Div;
+import me.azz_9.flex_lib.client.component.button.FlexButton;
+import me.azz_9.flex_lib.client.component.button.FlexIconButton;
+import me.azz_9.flex_lib.client.component.input.TextInput;
+import me.azz_9.flex_lib.client.config.gui.Clicks;
+import me.azz_9.flex_lib.client.event.input.InputEvent;
+import me.azz_9.flex_lib.client.style.*;
+import me.azz_9.flex_lib.client.style.length.*;
+import me.azz_9.flex_lib.client.style.property.*;
 
 /**
  * Panel sliding in from the right edge of the full view, listing the editable fields of a screenshot's
@@ -47,11 +46,11 @@ public class MetadataEditorPanel extends Div {
 	private static final int SLIDE_DURATION_MS = 400;
 	private static final int MAX_STRING_LENGTH = 200;
 
-	private static final @NotNull DateTimeFormatter TIMESTAMP_TOOLTIP_FORMATTER = DateTimeFormatter
+	private static final DateTimeFormatter TIMESTAMP_TOOLTIP_FORMATTER = DateTimeFormatter
 			.ofPattern("dd/MM/yyyy HH:mm:ss")
 			.withZone(ZoneId.systemDefault());
 
-	private final @NotNull Div fieldList;
+	private final Div fieldList;
 	private final @Nullable Runnable onMetadataChanged;
 
 	private boolean open = false;
@@ -64,7 +63,7 @@ public class MetadataEditorPanel extends Div {
 	public MetadataEditorPanel(
 			final int width,
 			final @Nullable Runnable onMetadataChanged,
-			final @NotNull Runnable onClosed
+			final Runnable onClosed
 	) {
 		this.onMetadataChanged = onMetadataChanged;
 
@@ -135,7 +134,7 @@ public class MetadataEditorPanel extends Div {
 	}
 
 	/** Rebuilds the fields for {@code screenshot}. */
-	public void init(final @NotNull Screenshot screenshot) {
+	public void init(final Screenshot screenshot) {
 		fieldList.removeAll();
 
 		Metadata meta = screenshot.getMetadata();
@@ -175,9 +174,9 @@ public class MetadataEditorPanel extends Div {
 	// field builders
 
 	private void intField(
-			final @NotNull Supplier<@Nullable Integer> getter,
-			final @NotNull Consumer<@Nullable Integer> setter,
-			final @NotNull String labelKey
+			final Supplier<@Nullable Integer> getter,
+			final Consumer<@Nullable Integer> setter,
+			final String labelKey
 	) {
 		numberField(
 				getter.get(), setter, labelKey,
@@ -186,12 +185,12 @@ public class MetadataEditorPanel extends Div {
 
 	private <N extends Number> void numberField(
 			final @Nullable N initialValue,
-			final @NotNull Consumer<@Nullable N> setter,
-			final @NotNull String labelKey,
-			final @NotNull Function<String, N> parser,
-			final @NotNull Predicate<N> validator,
-			final @NotNull UnaryOperator<N> increment,
-			final @NotNull UnaryOperator<N> decrement,
+			final Consumer<@Nullable N> setter,
+			final String labelKey,
+			final Function<String, N> parser,
+			final Predicate<N> validator,
+			final UnaryOperator<N> increment,
+			final UnaryOperator<N> decrement,
 			final @Nullable Function<N, String> tooltip
 	) {
 		fieldList.add(new NumberField<>(
@@ -204,9 +203,9 @@ public class MetadataEditorPanel extends Div {
 	}
 
 	private void stringField(
-			final @NotNull Supplier<@Nullable String> getter,
-			final @NotNull Consumer<@Nullable String> setter,
-			final @NotNull String labelKey,
+			final Supplier<@Nullable String> getter,
+			final Consumer<@Nullable String> setter,
+			final String labelKey,
 			final @Nullable String hintKey
 	) {
 		fieldList.add(new StringField(
@@ -223,7 +222,7 @@ public class MetadataEditorPanel extends Div {
 
 	// field widgets
 
-	private static @NotNull Div createFieldContainer(final @NotNull String labelKey, final @NotNull Div row) {
+	private static Div createFieldContainer(final String labelKey, final Div row) {
 		Div container = new Div();
 		container.declaredStyle()
 				.set(StyleProperties.DISPLAY, Display.FLEX)
@@ -243,7 +242,7 @@ public class MetadataEditorPanel extends Div {
 		return container;
 	}
 
-	private static @NotNull TextInput createInput(final @NotNull String initialText) {
+	private static TextInput createInput(final String initialText) {
 		TextInput input = new TextInput();
 		input.setValue(initialText);
 		input.declaredStyle()
@@ -256,7 +255,7 @@ public class MetadataEditorPanel extends Div {
 		return input;
 	}
 
-	private static @NotNull FlexButton createSquareButton(final @NotNull String literal, final @NotNull String tooltipKey, final @NotNull Runnable onPress) {
+	private static FlexButton createSquareButton(final String literal, final String tooltipKey, final Runnable onPress) {
 		FlexButton button = new FlexButton();
 		button.addTextLiteral(literal);
 		button.setTooltip(tooltipKey);
@@ -268,7 +267,7 @@ public class MetadataEditorPanel extends Div {
 		return button;
 	}
 
-	private static @NotNull FlexIconButton createResetButton(final @NotNull Runnable onPress) {
+	private static FlexIconButton createResetButton(final Runnable onPress) {
 		FlexIconButton button = FlexIconButton.basic20x20(CommonSprites.RESET_SPRITE);
 		button.setTooltip("screenshot_overhaul.reset");
 		Clicks.onPress(button, onPress);
@@ -285,24 +284,24 @@ public class MetadataEditorPanel extends Div {
 	private static final class NumberField<N extends Number> extends Div {
 
 		private final @Nullable N initialValue;
-		private final @NotNull Function<String, N> parser;
-		private final @NotNull Predicate<N> validator;
-		private final @NotNull Consumer<@Nullable N> callback;
+		private final Function<String, N> parser;
+		private final Predicate<N> validator;
+		private final Consumer<@Nullable N> callback;
 		private final @Nullable Function<N, String> tooltip;
 
-		private final @NotNull TextInput input;
-		private final @NotNull FlexIconButton resetButton;
+		private final TextInput input;
+		private final FlexIconButton resetButton;
 
 		private @Nullable N current;
 
 		NumberField(
-				final @NotNull String labelKey,
+				final String labelKey,
 				final @Nullable N initialValue,
-				final @NotNull Function<String, N> parser,
-				final @NotNull Predicate<N> validator,
-				final @NotNull UnaryOperator<N> increment,
-				final @NotNull UnaryOperator<N> decrement,
-				final @NotNull Consumer<@Nullable N> callback,
+				final Function<String, N> parser,
+				final Predicate<N> validator,
+				final UnaryOperator<N> increment,
+				final UnaryOperator<N> decrement,
+				final Consumer<@Nullable N> callback,
 				final @Nullable Function<N, String> tooltip
 		) {
 			this.initialValue = initialValue;
@@ -335,7 +334,7 @@ public class MetadataEditorPanel extends Div {
 			add(createFieldContainer(labelKey, row));
 		}
 
-		private void onTextChanged(final @NotNull String text) {
+		private void onTextChanged(final String text) {
 			if (text.isEmpty()) {
 				apply(null, true);
 				return;
@@ -353,7 +352,7 @@ public class MetadataEditorPanel extends Div {
 			}
 		}
 
-		private void applyOperator(final @NotNull UnaryOperator<N> operator) {
+		private void applyOperator(final UnaryOperator<N> operator) {
 			if (current == null) return;
 			N next = operator.apply(current);
 			if (!validator.test(next)) return;
@@ -379,14 +378,14 @@ public class MetadataEditorPanel extends Div {
 	/** A text field: the input and a reset button. An empty input means "no value". */
 	private static final class StringField extends Div {
 
-		private final @NotNull TextInput input;
-		private final @NotNull FlexIconButton resetButton;
+		private final TextInput input;
+		private final FlexIconButton resetButton;
 
 		StringField(
-				final @NotNull String labelKey,
+				final String labelKey,
 				final @Nullable String initialValue,
 				final @Nullable String hintKey,
-				final @NotNull Consumer<@Nullable String> setter
+				final Consumer<@Nullable String> setter
 		) {
 			input = createInput(initialValue == null ? "" : initialValue);
 			input.setMaxLength(MAX_STRING_LENGTH);
@@ -411,7 +410,7 @@ public class MetadataEditorPanel extends Div {
 
 		private void apply(
 				final @Nullable String value,
-				final @NotNull Consumer<@Nullable String> setter,
+				final Consumer<@Nullable String> setter,
 				final @Nullable String initialValue
 		) {
 			resetButton.setDisabled(Objects.equals(value, initialValue));

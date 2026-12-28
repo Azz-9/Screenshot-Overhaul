@@ -3,7 +3,7 @@ package me.Azz_9.screenshot_overhaul.utils;
 import static org.lwjgl.sdl.SDLDialog.*;
 import static org.lwjgl.sdl.SDLProperties.*;
 
-import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.Nullable;
 import org.lwjgl.PointerBuffer;
 import org.lwjgl.sdl.SDL_DialogFileCallbackI;
 import org.lwjgl.sdl.SDL_DialogFileFilter;
@@ -124,7 +124,7 @@ public final class FileDialogUtils {
 		return future;
 	}
 
-	private static void freeFilters(@Nullable SDL_DialogFileFilter.Buffer filters) {
+	private static void freeFilters(SDL_DialogFileFilter.@Nullable Buffer filters) {
 		if (filters == null) {
 			return;
 		}

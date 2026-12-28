@@ -6,18 +6,16 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.util.Mth;
 import net.minecraft.util.Util;
 
-import org.jetbrains.annotations.NotNull;
-
-import me.azz_9.flex_lib.client.component.input.TextInput;
+import me.Azz_9.screenshot_overhaul.client.Colors;
 import me.azz_9.flex_lib.client.FlexColors;
+import me.azz_9.flex_lib.client.component.input.TextInput;
 import me.azz_9.flex_lib.client.geometry.Box;
+import me.azz_9.flex_lib.client.style.Sides;
+import me.azz_9.flex_lib.client.style.StyleProperties;
 import me.azz_9.flex_lib.client.style.length.Dimension;
 import me.azz_9.flex_lib.client.style.length.Length;
 import me.azz_9.flex_lib.client.style.property.Border;
 import me.azz_9.flex_lib.client.style.property.TextAlign;
-import me.azz_9.flex_lib.client.style.Sides;
-import me.azz_9.flex_lib.client.style.StyleProperties;
-import me.Azz_9.screenshot_overhaul.client.Colors;
 
 public class NameWidget extends TextInput {
 	/** Duration of the underline animation, in milliseconds. */
@@ -28,7 +26,7 @@ public class NameWidget extends TextInput {
 	private float underlineTarget = 0.0f;
 	private long underlineStartTime = 0L;
 
-	public NameWidget(final @NotNull Dimension height, final @NotNull String initialText) {
+	public NameWidget(final Dimension height, final String initialText) {
 		setMaxLength(255);
 		setValue(initialText);
 
@@ -41,7 +39,7 @@ public class NameWidget extends TextInput {
 	}
 
 	@Override
-	public void render(final @NotNull GuiGraphicsExtractor graphics, final float opacity) {
+	public void render(final GuiGraphicsExtractor graphics, final float opacity) {
 		super.render(graphics, opacity);
 
 		float progress = underlineProgress();
@@ -68,7 +66,7 @@ public class NameWidget extends TextInput {
 		return Mth.lerp(eased, underlineFrom, underlineTarget);
 	}
 
-	private void renderUnderline(final @NotNull GuiGraphicsExtractor graphics, final float opacity, final float progress) {
+	private void renderUnderline(final GuiGraphicsExtractor graphics, final float opacity, final float progress) {
 		Box content = contentBox();
 		int contentLeft = content.roundedLeft();
 		int contentRight = content.roundedRight();

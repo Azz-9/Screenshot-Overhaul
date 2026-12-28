@@ -1,46 +1,45 @@
 package me.Azz_9.screenshot_overhaul.client.gui.components.screenshotGallery.content;
 
-import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.Nullable;
 
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.function.Consumer;
 
-import me.azz_9.flex_lib.client.component.input.TextInput;
-import me.azz_9.flex_lib.client.event.input.InputEvent;
-import me.azz_9.flex_lib.client.FlexColors;
-import me.azz_9.flex_lib.client.style.length.Length;
-import me.azz_9.flex_lib.client.style.property.FontStyle;
-import me.azz_9.flex_lib.client.style.StyleProperties;
+import me.Azz_9.screenshot_overhaul.ScreenshotLogger;
 import me.Azz_9.screenshot_overhaul.client.gui.components.gallery.AbstractGalleryEntryWidget;
-import me.Azz_9.screenshot_overhaul.client.gui.components.gallery.content.NameWidget;
 import me.Azz_9.screenshot_overhaul.client.gui.components.gallery.EntryToggleButton;
+import me.Azz_9.screenshot_overhaul.client.gui.components.gallery.content.NameWidget;
 import me.Azz_9.screenshot_overhaul.client.metadata.Metadata;
 import me.Azz_9.screenshot_overhaul.client.metadata.MetadataUtils;
 import me.Azz_9.screenshot_overhaul.client.screenshot.Screenshot;
 import me.Azz_9.screenshot_overhaul.client.screenshot.ScreenshotManager;
-import me.Azz_9.screenshot_overhaul.ScreenshotLogger;
 import me.Azz_9.screenshot_overhaul.utils.PathUtils;
+import me.azz_9.flex_lib.client.FlexColors;
+import me.azz_9.flex_lib.client.component.input.TextInput;
+import me.azz_9.flex_lib.client.event.input.InputEvent;
+import me.azz_9.flex_lib.client.style.StyleProperties;
+import me.azz_9.flex_lib.client.style.length.Length;
+import me.azz_9.flex_lib.client.style.property.FontStyle;
 
 public class ScreenshotEntryWidget extends AbstractGalleryEntryWidget {
 
 	// initial values
-	private final @NotNull String initialName;
-	private final @NotNull Metadata initialMetadata;
+	private final String initialName;
+	private final Metadata initialMetadata;
 
 	// children
-	private final @NotNull ScreenshotThumbnailWidget thumbnailWidget;
-	private final @NotNull NameWidget nameWidget;
+	private final ScreenshotThumbnailWidget thumbnailWidget;
+	private final NameWidget nameWidget;
 
-	private final @NotNull Screenshot screenshot;
+	private final Screenshot screenshot;
 
 	public ScreenshotEntryWidget(
 			final float aspectRatio,
-			final @NotNull Screenshot screenshot,
+			final Screenshot screenshot,
 			final @Nullable Consumer<Screenshot> onThumbnailClicked,
-			final @NotNull Consumer<Screenshot> onDeleteRequested
+			final Consumer<Screenshot> onDeleteRequested
 	) {
 		super(screenshot.file().getParentFile().toPath());
 		this.initialName = screenshot.file().getName();
@@ -93,7 +92,7 @@ public class ScreenshotEntryWidget extends AbstractGalleryEntryWidget {
 		add(nameWidget);
 	}
 
-	public @NotNull Screenshot getScreenshot() {
+	public Screenshot getScreenshot() {
 		return screenshot;
 	}
 
@@ -108,12 +107,12 @@ public class ScreenshotEntryWidget extends AbstractGalleryEntryWidget {
 	}
 
 	@Override
-	public @NotNull String getName() {
+	public String getName() {
 		return nameWidget.value();
 	}
 
 	@Override
-	public @NotNull String getPathRelativeToScreenshotDir() {
+	public String getPathRelativeToScreenshotDir() {
 		return screenshot.pathRelativeToScreenshotDir();
 	}
 

@@ -3,8 +3,6 @@ package me.Azz_9.screenshot_overhaul.client.config;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 
-import org.jetbrains.annotations.NotNull;
-
 import java.util.Map;
 
 public class ConfigFormatMigrator {
@@ -12,7 +10,7 @@ public class ConfigFormatMigrator {
 	private ConfigFormatMigrator() {
 	}
 
-	public static @NotNull JsonObject fromCamelCaseToSnakeCase(final @NotNull JsonObject root) {
+	public static JsonObject fromCamelCaseToSnakeCase(final JsonObject root) {
 		JsonObject newRoot = new JsonObject();
 
 		for (Map.Entry<String, JsonElement> entry : root.entrySet()) {
@@ -28,7 +26,7 @@ public class ConfigFormatMigrator {
 		return newRoot;
 	}
 
-	private static @NotNull String stringFromCamelCaseToSnakeCase(final @NotNull String input) {
+	private static String stringFromCamelCaseToSnakeCase(final String input) {
 		if (input.isEmpty()) return "";
 		StringBuilder sb = new StringBuilder();
 		for (int i = 0; i < input.length(); i++) {

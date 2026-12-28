@@ -1,6 +1,5 @@
 package me.Azz_9.screenshot_overhaul.client.cache;
 
-import org.jspecify.annotations.NonNull;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -10,9 +9,9 @@ import java.util.function.Function;
 
 public abstract class AbstractLruTextureCache<K, T extends AutoCloseable> {
 
-	private final @NonNull List<Map<K, T>> caches = new ArrayList<>();
+	private final List<Map<K, T>> caches = new ArrayList<>();
 
-	protected @NonNull Map<K, T> createCache(int maxEntries) {
+	protected Map<K, T> createCache(int maxEntries) {
 		LinkedHashMap<K, T> cache = new LinkedHashMap<>(16, 0.75f, true) {
 			@Override
 			protected boolean removeEldestEntry(Map.Entry<K, T> eldest) {
@@ -31,7 +30,7 @@ public abstract class AbstractLruTextureCache<K, T extends AutoCloseable> {
 		return cache;
 	}
 
-	protected @NonNull T get(@NonNull Map<K, T> cache, @NonNull K key, @NonNull Function<K, T> loader) {
+	protected T get(Map<K, T> cache, K key, Function<K, T> loader) {
 		return cache.computeIfAbsent(key, loader);
 	}
 
@@ -41,12 +40,12 @@ public abstract class AbstractLruTextureCache<K, T extends AutoCloseable> {
 		}
 	}
 
-	private void clearMap(@NonNull Map<K, T> map) {
+	private void clearMap(Map<K, T> map) {
 		map.values().forEach(this::safeClose);
 		map.clear();
 	}
 
-	private void safeClose(@NonNull T value) {
+	private void safeClose(T value) {
 		try {
 			value.close();
 		} catch (Exception ignored) {

@@ -1,6 +1,5 @@
 package me.Azz_9.screenshot_overhaul.client.cache;
 
-import org.jspecify.annotations.NonNull;
 
 import java.util.Map;
 
@@ -10,14 +9,14 @@ import me.Azz_9.screenshot_overhaul.client.texture.PanoramaTexture;
 public final class PanoramaTextureCache extends AbstractLruTextureCache<Panorama, PanoramaTexture> {
 	private static final int MAX_ENTRIES = 16;
 
-	private final @NonNull Map<Panorama, PanoramaTexture> thumbnailCache = createCache(MAX_ENTRIES);
+	private final Map<Panorama, PanoramaTexture> thumbnailCache = createCache(MAX_ENTRIES);
 
-	private static final @NonNull PanoramaTextureCache INSTANCE = new PanoramaTextureCache();
+	private static final PanoramaTextureCache INSTANCE = new PanoramaTextureCache();
 
 	private PanoramaTextureCache() {
 	}
 
-	public static @NonNull PanoramaTexture getThumbnail(@NonNull Panorama panorama) {
+	public static PanoramaTexture getThumbnail(Panorama panorama) {
 		return INSTANCE.get(INSTANCE.thumbnailCache, panorama, PanoramaTexture::loadThumbnail);
 	}
 

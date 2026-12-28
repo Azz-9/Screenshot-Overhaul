@@ -10,30 +10,13 @@ import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 
-import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
+import org.jspecify.annotations.Nullable;
 
 import java.util.List;
 import java.util.function.Consumer;
 
-import me.azz_9.flex_lib.client.component.Div;
-import me.azz_9.flex_lib.client.component.FocusPolicy;
-import me.azz_9.flex_lib.client.component.image.LoadingSpinner;
-import me.azz_9.flex_lib.client.component.ScreenGeometry;
-import me.azz_9.flex_lib.client.event.Event;
-import me.azz_9.flex_lib.client.event.mouse.DragEvent;
-import me.azz_9.flex_lib.client.event.mouse.MouseClickEvent;
-import me.azz_9.flex_lib.client.event.mouse.MouseDownEvent;
-import me.azz_9.flex_lib.client.geometry.Box;
-import me.azz_9.flex_lib.client.style.PseudoState;
-import me.azz_9.flex_lib.client.style.Transition;
-import me.azz_9.flex_lib.client.style.length.Length;
-import me.azz_9.flex_lib.client.style.property.BackgroundImage;
-import me.azz_9.flex_lib.client.style.property.Cursor;
-import me.azz_9.flex_lib.client.style.property.Position;
-import me.azz_9.flex_lib.client.style.StyleProperties;
-import me.Azz_9.screenshot_overhaul.client.cache.PanoramaTextureCache;
 import me.Azz_9.screenshot_overhaul.client.CommonSprites;
+import me.Azz_9.screenshot_overhaul.client.cache.PanoramaTextureCache;
 import me.Azz_9.screenshot_overhaul.client.gui.components.gallery.AbstractThumbnailWidget;
 import me.Azz_9.screenshot_overhaul.client.gui.components.rightClickMenu.RightClickMenu;
 import me.Azz_9.screenshot_overhaul.client.panorama.Panorama;
@@ -41,6 +24,22 @@ import me.Azz_9.screenshot_overhaul.client.renderState.PanoramaThumbnailRenderQu
 import me.Azz_9.screenshot_overhaul.client.renderState.PanoramaThumbnailRenderState;
 import me.Azz_9.screenshot_overhaul.client.texture.PanoramaCubeMap;
 import me.Azz_9.screenshot_overhaul.client.texture.PanoramaTexture;
+import me.azz_9.flex_lib.client.component.Div;
+import me.azz_9.flex_lib.client.component.FocusPolicy;
+import me.azz_9.flex_lib.client.component.ScreenGeometry;
+import me.azz_9.flex_lib.client.component.image.LoadingSpinner;
+import me.azz_9.flex_lib.client.event.Event;
+import me.azz_9.flex_lib.client.event.mouse.DragEvent;
+import me.azz_9.flex_lib.client.event.mouse.MouseClickEvent;
+import me.azz_9.flex_lib.client.event.mouse.MouseDownEvent;
+import me.azz_9.flex_lib.client.geometry.Box;
+import me.azz_9.flex_lib.client.style.PseudoState;
+import me.azz_9.flex_lib.client.style.StyleProperties;
+import me.azz_9.flex_lib.client.style.Transition;
+import me.azz_9.flex_lib.client.style.length.Length;
+import me.azz_9.flex_lib.client.style.property.BackgroundImage;
+import me.azz_9.flex_lib.client.style.property.Cursor;
+import me.azz_9.flex_lib.client.style.property.Position;
 
 /**
  * A 3D preview of a panorama: dragging it turns the view, clicking it uses the panorama.
@@ -54,9 +53,9 @@ public class PanoramaThumbnailWidget extends AbstractThumbnailWidget {
 	private static final int ICON_SIZE = 26;
 	private static final int ICON_MARGIN = 2;
 
-	private final @NotNull Panorama panorama;
+	private final Panorama panorama;
 	private final @Nullable Consumer<Panorama> onClick;
-	private final @NotNull Consumer<Panorama> onDeleteRequested;
+	private final Consumer<Panorama> onDeleteRequested;
 
 	private float yaw = 0f;
 	private float pitch = 0f;
@@ -69,9 +68,9 @@ public class PanoramaThumbnailWidget extends AbstractThumbnailWidget {
 
 	/** @param onClick what a left click does, or null: the thumbnail can then only be dragged */
 	public PanoramaThumbnailWidget(
-			final @NotNull Panorama panorama,
+			final Panorama panorama,
 			final @Nullable Consumer<Panorama> onClick,
-			final @NotNull Consumer<Panorama> onDeleteRequested
+			final Consumer<Panorama> onDeleteRequested
 	) {
 		this.panorama = panorama;
 		this.onClick = onClick;
@@ -95,7 +94,7 @@ public class PanoramaThumbnailWidget extends AbstractThumbnailWidget {
 	}
 
 	/** The "360" icon in the bottom right corner; the pointer goes through it, to drag the view from there too. */
-	private static @NotNull Div createIcon() {
+	private static Div createIcon() {
 		Div icon = new Div();
 		icon.declaredStyle()
 				.set(StyleProperties.POSITION, Position.ABSOLUTE)
@@ -114,7 +113,7 @@ public class PanoramaThumbnailWidget extends AbstractThumbnailWidget {
 
 	// input
 
-	private void onMouseDown(final @NotNull MouseDownEvent event) {
+	private void onMouseDown(final MouseDownEvent event) {
 		if (event.target() != this) return;
 
 		pressed = event.leftClick();
@@ -130,7 +129,7 @@ public class PanoramaThumbnailWidget extends AbstractThumbnailWidget {
 		}
 	}
 
-	private void onDrag(final @NotNull DragEvent event) {
+	private void onDrag(final DragEvent event) {
 		if (!pressed) return;
 
 		if (Math.hypot(event.mouseX() - pressX, event.mouseY() - pressY) > DRAG_THRESHOLD) didDrag = true;
@@ -143,7 +142,7 @@ public class PanoramaThumbnailWidget extends AbstractThumbnailWidget {
 		lastY = event.mouseY();
 	}
 
-	private void onMouseClick(final @NotNull MouseClickEvent event) {
+	private void onMouseClick(final MouseClickEvent event) {
 		if (event.target() != this || !event.leftClick()) return;
 
 		pressed = false;
@@ -156,7 +155,7 @@ public class PanoramaThumbnailWidget extends AbstractThumbnailWidget {
 	}
 
 	@Override
-	public void defaultAction(final @NotNull Event event) {
+	public void defaultAction(final Event event) {
 		// not calling super: the click sound must not play on a press that starts a drag
 	}
 
@@ -177,7 +176,7 @@ public class PanoramaThumbnailWidget extends AbstractThumbnailWidget {
 	}
 
 	@Override
-	public void render(final @NotNull GuiGraphicsExtractor graphics, final float opacity) {
+	public void render(final GuiGraphicsExtractor graphics, final float opacity) {
 		super.render(graphics, opacity);
 
 		// scrolled out thumbnails are still rendered (only clipped): they must neither load nor be drawn offscreen,

@@ -8,7 +8,6 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.network.chat.Component;
 
-import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 
 import java.util.concurrent.CompletableFuture;
@@ -40,7 +39,7 @@ public class PanoramaGalleryScreen extends AbstractGalleryScreen {
 	}
 
 	@Override
-	protected void onInitContent(final @NonNull Div content) {
+	protected void onInitContent(final Div content) {
 		gallery = new PanoramaGalleryWidget(
 				this::setTrackedItems,
 				PanoramaHolder::usePanoramaAsync,
@@ -76,7 +75,7 @@ public class PanoramaGalleryScreen extends AbstractGalleryScreen {
 		});
 	}
 
-	private void onDeleteRequested(final @NonNull Panorama panorama) {
+	private void onDeleteRequested(final Panorama panorama) {
 		if (gallery == null) return;
 
 		PanoramaEntryWidget removedEntry = gallery.removeEntry(panorama);
@@ -96,7 +95,7 @@ public class PanoramaGalleryScreen extends AbstractGalleryScreen {
 	// input
 
 	@Override
-	public boolean keyPressed(final @NonNull KeyEvent event) {
+	public boolean keyPressed(final KeyEvent event) {
 		// Escape never reaches the elements (FlexScreen closes the screen first), so the menu gets it here
 		if (event.isEscape() && RightClickMenu.closeIn(root())) {
 			return true;
