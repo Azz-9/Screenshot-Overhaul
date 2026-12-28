@@ -1,11 +1,14 @@
 package me.Azz_9.screenshot_overhaul.client.gui.components.gallery;
 
+import static me.Azz_9.screenshot_overhaul.CommonClass.MINECRAFT;
+
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.util.Util;
 
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.UnmodifiableView;
 
+import java.nio.file.Path;
 import java.text.Normalizer;
 import java.time.Instant;
 import java.time.ZoneId;
@@ -15,6 +18,7 @@ import java.util.*;
 import me.Azz_9.screenshot_overhaul.client.Colors;
 import me.Azz_9.screenshot_overhaul.client.CommonSprites;
 import me.Azz_9.screenshot_overhaul.client.config.Config;
+import me.Azz_9.screenshot_overhaul.client.gui.screen.RecycleBinScreen;
 import me.Azz_9.screenshot_overhaul.client.screenshot.ScreenshotList;
 import me.Azz_9.screenshot_overhaul.client.screenshot.ScreenshotManager;
 import me.azz_9.flex_lib.client.component.Div;
@@ -113,7 +117,7 @@ public abstract class ScrollableGallery<T extends AbstractGalleryEntryWidget> ex
 		openFolderButton = FlexIconButton.basic20x20(CommonSprites.FOLDER_SPRITE);
 		openFolderButton.setTooltip("screenshot_overhaul.gallery_widget.open_screenshot_folder");
 		Clicks.onPress(openFolderButton, () ->
-				Util.getPlatform().openPath(Config.getAbsoluteScreenshotsDir()));
+				Util.getPlatform().openPath(getFolderToOpen()));
 		openFolderButton.declaredStyle()
 				.set(StyleProperties.MARGIN_LEFT, Dimension.auto());
 
@@ -143,13 +147,31 @@ public abstract class ScrollableGallery<T extends AbstractGalleryEntryWidget> ex
 		this.addAll(topBar, scrollableContent, emptyMessage, createLoadingOverlay());
 	}
 
+	/** Whether the content of the gallery is still being read from the disk. */
+	protected boolean isLoading() {
+		return !ScreenshotList.isLoaded();
+	}
+
+	/** The folder shown by the "open folder" button. */
+	protected @NotNull Path getFolderToOpen() {
+		return Config.getAbsoluteScreenshotsDir();
+	}
+
+	/** A button for the top bar, that opens the recycle bin over the current screen. */
+	protected static @NotNull FlexIconButton createRecycleBinButton() {
+		FlexIconButton button = FlexIconButton.basic20x20(CommonSprites.DELETE_SPRITE);
+		button.setTooltip("screenshot_overhaul.recycle_bin");
+		Clicks.onPress(button, () -> MINECRAFT.setScreen(new RecycleBinScreen(MINECRAFT.screen)));
+		return button;
+	}
+
 	/** A spinner over the gallery while the screenshots are being read from the disk. */
-	private static @NotNull Div createLoadingOverlay() {
+	private @NotNull Div createLoadingOverlay() {
 		Div overlay = new Div() {
 			@Override
 			public void render(final @NotNull GuiGraphicsExtractor graphics, final float opacity) {
 				super.render(graphics, opacity);
-				if (!ScreenshotList.isLoaded()) {
+				if (isLoading()) {
 					LoadingSpinner.SPINNING_SQUARES.render(graphics, contentBox(), opacity);
 				}
 			}

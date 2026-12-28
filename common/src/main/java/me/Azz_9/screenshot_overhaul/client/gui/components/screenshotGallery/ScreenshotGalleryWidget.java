@@ -49,7 +49,7 @@ public class ScreenshotGalleryWidget extends ScrollableGallery<ScreenshotEntryWi
 		settingsButton.setTooltip("screenshot_overhaul.settings");
 		Clicks.onPress(settingsButton, () ->
 				MINECRAFT.setScreen(Config.screen(MINECRAFT.screen)));
-		getTopBar().add(settingsButton);
+		getTopBar().addAll(createRecycleBinButton(), settingsButton);
 
 		ScreenshotList.whenScreenshotsLoaded((screenshots -> {
 			// make sure the player didn't leave the screen before building entries

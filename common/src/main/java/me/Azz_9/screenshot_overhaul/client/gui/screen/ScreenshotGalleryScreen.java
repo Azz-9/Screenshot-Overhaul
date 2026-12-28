@@ -4,7 +4,6 @@ import static me.Azz_9.screenshot_overhaul.CommonClass.MINECRAFT;
 
 import com.mojang.blaze3d.platform.InputConstants;
 
-import net.minecraft.client.gui.components.toasts.SystemToast;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.network.chat.Component;
@@ -20,7 +19,6 @@ import me.Azz_9.screenshot_overhaul.client.gui.components.rightClickMenu.RightCl
 import me.Azz_9.screenshot_overhaul.client.gui.components.screenshotGallery.FullViewWidget;
 import me.Azz_9.screenshot_overhaul.client.gui.components.screenshotGallery.ScreenshotGalleryWidget;
 import me.Azz_9.screenshot_overhaul.client.gui.components.screenshotGallery.content.ScreenshotEntryWidget;
-import me.Azz_9.screenshot_overhaul.client.gui.components.toasts.CustomToastId;
 import me.Azz_9.screenshot_overhaul.client.screenshot.DeleteScreenshot;
 import me.Azz_9.screenshot_overhaul.client.screenshot.Screenshot;
 import me.Azz_9.screenshot_overhaul.client.screenshot.ScreenshotList;
@@ -193,12 +191,7 @@ public class ScreenshotGalleryScreen extends AbstractGalleryScreen {
 			MINECRAFT.execute(() -> {
 				// rollback: the same entry goes back in, with its pending edits
 				if (gallery != null && removedEntry != null) gallery.restoreEntry(removedEntry);
-				SystemToast.add(
-						MINECRAFT.getToastManager(),
-						CustomToastId.SCREENSHOT_DELETE_FAILED,
-						Component.translatable("screenshot_overhaul.delete_failed.title"),
-						Component.translatable("screenshot_overhaul.delete_failed.message", screenshot.file().getName())
-				);
+				DeleteScreenshot.showFailureToast(screenshot.file().getName());
 			});
 		});
 	}

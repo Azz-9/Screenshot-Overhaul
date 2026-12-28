@@ -17,6 +17,7 @@ import me.azz_9.flex_lib.client.config.gui.Clicks;
 import me.azz_9.flex_lib.client.style.*;
 import me.azz_9.flex_lib.client.style.length.*;
 import me.azz_9.flex_lib.client.style.property.BackgroundImage;
+import me.azz_9.flex_lib.client.style.property.Cursor;
 import me.azz_9.flex_lib.client.style.property.Position;
 
 public class EntryToggleButton extends FlexClickableDiv {
@@ -49,6 +50,8 @@ public class EntryToggleButton extends FlexClickableDiv {
 				.set(StyleProperties.PADDING, Sides.of(Length.px(PADDING)))
 				.set(StyleProperties.POSITION, Position.ABSOLUTE)
 				.set(StyleProperties.Z_INDEX, 999)
+				// else it inherits the one of the thumbnail
+				.set(StyleProperties.CURSOR, Cursor.POINTER)
 				.transition(new Transition<>(StyleProperties.OPACITY, 200));
 
 		declaredStyle().parentOn(PseudoState.HOVER)

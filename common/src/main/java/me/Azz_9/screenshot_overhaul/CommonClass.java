@@ -72,6 +72,8 @@ public class CommonClass {
 
 		// the config is loaded when Config is first used
 		Config.screenshotsDir.addListener(CommonClass::onScreenshotDirectoryChanged);
+		// the list skips the recycle bin when it is inside the screenshots directory
+		Config.recycleBinDir.addListener(_ -> ScreenshotList.onScreenshotDirectoryChanged());
 		FlexConfigs.registerScreen(Constants.MOD_ID, Config::screen);
 
 		if (FlexMods.isJourneyMapLoaded()) {

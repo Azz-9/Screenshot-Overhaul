@@ -17,4 +17,5 @@ public class CommonSprites {
 	public static final @NonNull Identifier SETTINGS_SPRITE = Identifier.fromNamespaceAndPath(MOD_ID, "icon/cogwheel");
 	public static final @NonNull Identifier CLOSE_SPRITE = Identifier.fromNamespaceAndPath(MOD_ID, "icon/close");
 	public static final @NonNull Identifier RESET_SPRITE = Identifier.fromNamespaceAndPath(MOD_ID, "icon/reset");
+	public static final @NonNull Identifier PANORAMA_360_SPRITE = Identifier.fromNamespaceAndPath(MOD_ID, "icon/360");
 }

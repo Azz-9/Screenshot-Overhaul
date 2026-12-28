@@ -34,6 +34,16 @@
 
 	"screenshot_overhaul.panorama_gallery.reset": "Reset to default",
 
+	"screenshot_overhaul.recycle_bin": "Recycle bin",
+	"screenshot_overhaul.recycle_bin.no_item": "The recycle bin is empty.",
+	"screenshot_overhaul.recycle_bin.empty": "Empty recycle bin",
+	"screenshot_overhaul.recycle_bin.open_folder": "Open recycle bin folder",
+	"screenshot_overhaul.recycle_bin.restore": "Restore",
+	"screenshot_overhaul.recycle_bin.delete_permanently": "Delete permanently",
+	"screenshot_overhaul.recycle_bin.empty_dialog.title": "Empty the recycle bin?",
+	"screenshot_overhaul.recycle_bin.empty_dialog.body": "Items to permanently delete: %s. This cannot be undone.",
+	"screenshot_overhaul.recycle_bin.empty_dialog.confirm": "Empty",
+
 	"screenshot_overhaul.int_field.increment": "Increment",
 	"screenshot_overhaul.int_field.decrement": "Decrement",
 
@@ -41,6 +51,8 @@
 	"screenshot_overhaul.delete": "Delete",
 	"screenshot_overhaul.delete_failed.title": "Screenshot delete failed",
 	"screenshot_overhaul.delete_failed.message": "Failed to delete screenshot %s",
+	"screenshot_overhaul.restore_failed.title": "Restore failed",
+	"screenshot_overhaul.restore_failed.message": "Failed to restore %s",
 	"screenshot_overhaul.copy": "Copy",
 	"screenshot_overhaul.copying": "Copying...",
 	"screenshot_overhaul.copied": "Copied!",
@@ -85,6 +97,7 @@
 	"screenshot_overhaul.config.section.advancement": "Advancement",
 	"screenshot_overhaul.config.section.hidden_element": "Hidden elements",
 	"screenshot_overhaul.config.section.panorama_animation": "Panorama animation",
+	"screenshot_overhaul.config.section.recycle_bin": "Recycle bin",
 
 	"screenshot_overhaul.config.title_screen_button_style": "Title screen button style",
 	"screenshot_overhaul.config.pause_screen_button_style": "Pause screen button style",
@@ -92,6 +105,11 @@
 	"screenshot_overhaul.config.button_style.classic": "Classic",
 	"screenshot_overhaul.config.show_screenshots_on_xaeros_world_map": "Show screenshots on Xaero's World Map",
 	"screenshot_overhaul.config.show_screenshots_on_journey_map": "Show screenshots on Journey Map",
+	"screenshot_overhaul.config.use_recycle_bin": "Use the recycle bin",
+	"screenshot_overhaul.config.use_recycle_bin.tooltip": "Deleted screenshots and panoramas are moved to the recycle bin. When disabled, they are permanently deleted right away.",
+	"screenshot_overhaul.config.recycle_bin_dir": "Recycle bin directory",
+	"screenshot_overhaul.config.recycle_bin_dir.file_dialog_title": "Select the recycle bin directory",
+	"screenshot_overhaul.config.recycle_bin_dir.invalid": "The recycle bin cannot be the screenshots directory",
 	"screenshot_overhaul.config.screenshots_dir": "Screenshots directory",
 	"screenshot_overhaul.config.screenshots_dir.file_dialog_title": "Select the screenshot directory",
 	"screenshot_overhaul.config.screenshots_file_name": "Screenshots file name",

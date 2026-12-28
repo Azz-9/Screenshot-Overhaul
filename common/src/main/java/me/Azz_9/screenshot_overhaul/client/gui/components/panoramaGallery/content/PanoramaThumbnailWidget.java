@@ -16,6 +16,8 @@ import org.jetbrains.annotations.Nullable;
 import java.util.List;
 import java.util.function.Consumer;
 
+import me.azz_9.flex_lib.client.component.Div;
+import me.azz_9.flex_lib.client.component.FocusPolicy;
 import me.azz_9.flex_lib.client.component.image.LoadingSpinner;
 import me.azz_9.flex_lib.client.component.ScreenGeometry;
 import me.azz_9.flex_lib.client.event.Event;
@@ -23,8 +25,12 @@ import me.azz_9.flex_lib.client.event.mouse.DragEvent;
 import me.azz_9.flex_lib.client.event.mouse.MouseClickEvent;
 import me.azz_9.flex_lib.client.event.mouse.MouseDownEvent;
 import me.azz_9.flex_lib.client.geometry.Box;
+import me.azz_9.flex_lib.client.style.PseudoState;
+import me.azz_9.flex_lib.client.style.Transition;
 import me.azz_9.flex_lib.client.style.length.Length;
+import me.azz_9.flex_lib.client.style.property.BackgroundImage;
 import me.azz_9.flex_lib.client.style.property.Cursor;
+import me.azz_9.flex_lib.client.style.property.Position;
 import me.azz_9.flex_lib.client.style.StyleProperties;
 import me.Azz_9.screenshot_overhaul.client.cache.PanoramaTextureCache;
 import me.Azz_9.screenshot_overhaul.client.CommonSprites;
@@ -44,6 +50,9 @@ public class PanoramaThumbnailWidget extends AbstractThumbnailWidget {
 	private static final float DRAG_SENSITIVITY = 0.45f;
 	private static final float PITCH_CLAMP = 85f;
 	private static final double DRAG_THRESHOLD = 4.0;
+	/** The size of the texture, to keep its pixels sharp. */
+	private static final int ICON_SIZE = 26;
+	private static final int ICON_MARGIN = 2;
 
 	private final @NotNull Panorama panorama;
 	private final @Nullable Consumer<Panorama> onClick;
@@ -58,6 +67,7 @@ public class PanoramaThumbnailWidget extends AbstractThumbnailWidget {
 	private float pressX, pressY;
 	private float lastX, lastY;
 
+	/** @param onClick what a left click does, or null: the thumbnail can then only be dragged */
 	public PanoramaThumbnailWidget(
 			final @NotNull Panorama panorama,
 			final @Nullable Consumer<Panorama> onClick,
@@ -70,12 +80,36 @@ public class PanoramaThumbnailWidget extends AbstractThumbnailWidget {
 		declaredStyle()
 				.set(StyleProperties.WIDTH, Length.percent(100))
 				.set(StyleProperties.ASPECT_RATIO, 1f)
-				.set(StyleProperties.CURSOR, Cursor.POINTER);
+				// the icon is placed in its corner
+				.set(StyleProperties.POSITION, Position.RELATIVE)
+				// tells that the view can be turned, clickable or not
+				.set(StyleProperties.CURSOR, Cursor.MOVE);
+		if (onClick == null) setFocusPolicy(FocusPolicy.NONE);
+
+		add(createIcon());
 
 		// the events of the children (favorite button) bubble up to here, hence the target checks
 		events().addEventListener(MouseDownEvent.class, this::onMouseDown);
 		events().addEventListener(DragEvent.class, this::onDrag);
 		events().addEventListener(MouseClickEvent.class, this::onMouseClick);
+	}
+
+	/** The "360" icon in the bottom right corner; the pointer goes through it, to drag the view from there too. */
+	private static @NotNull Div createIcon() {
+		Div icon = new Div();
+		icon.declaredStyle()
+				.set(StyleProperties.POSITION, Position.ABSOLUTE)
+				.set(StyleProperties.RIGHT, Length.px(ICON_MARGIN))
+				.set(StyleProperties.BOTTOM, Length.px(ICON_MARGIN))
+				.set(StyleProperties.WIDTH, Length.px(ICON_SIZE))
+				.set(StyleProperties.HEIGHT, Length.px(ICON_SIZE))
+				.set(StyleProperties.BACKGROUND_IMAGE, BackgroundImage.of(CommonSprites.PANORAMA_360_SPRITE))
+				.set(StyleProperties.OPACITY, 0f)
+				.set(StyleProperties.POINTER_EVENTS, false)
+				.transition(new Transition<>(StyleProperties.OPACITY, 200));
+		icon.declaredStyle().parentOn(PseudoState.HOVER)
+				.set(StyleProperties.OPACITY, 0.5f);
+		return icon;
 	}
 
 	// input
@@ -115,9 +149,10 @@ public class PanoramaThumbnailWidget extends AbstractThumbnailWidget {
 		pressed = false;
 		// Enter and Space are no drag, whatever the mouse did last
 		if (didDrag && !event.fromKeyboard()) return;
+		if (onClick == null) return;
 
 		MINECRAFT.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
-		if (onClick != null) onClick.accept(panorama);
+		onClick.accept(panorama);
 	}
 
 	@Override

@@ -34,6 +34,16 @@
 
 	"screenshot_overhaul.panorama_gallery.reset": "Panorama par défaut",
 
+	"screenshot_overhaul.recycle_bin": "Corbeille",
+	"screenshot_overhaul.recycle_bin.no_item": "La corbeille est vide.",
+	"screenshot_overhaul.recycle_bin.empty": "Vider la corbeille",
+	"screenshot_overhaul.recycle_bin.open_folder": "Ouvrir le dossier de la corbeille",
+	"screenshot_overhaul.recycle_bin.restore": "Restaurer",
+	"screenshot_overhaul.recycle_bin.delete_permanently": "Supprimer définitivement",
+	"screenshot_overhaul.recycle_bin.empty_dialog.title": "Vider la corbeille ?",
+	"screenshot_overhaul.recycle_bin.empty_dialog.body": "Éléments à supprimer définitivement : %s. Cette action est irréversible.",
+	"screenshot_overhaul.recycle_bin.empty_dialog.confirm": "Vider",
+
 	"screenshot_overhaul.int_field.increment": "Incrémenter",
 	"screenshot_overhaul.int_field.decrement": "Décrémenter",
 
@@ -41,6 +51,8 @@
 	"screenshot_overhaul.delete": "Supprimer",
 	"screenshot_overhaul.delete_failed.title": "Échec de la suppression de la capture d'écran",
 	"screenshot_overhaul.delete_failed.message": "Échec de la suppression de la capture d'écran %s",
+	"screenshot_overhaul.restore_failed.title": "Échec de la restauration",
+	"screenshot_overhaul.restore_failed.message": "Échec de la restauration de %s",
 	"screenshot_overhaul.copy": "Copier",
 	"screenshot_overhaul.copying": "Copie...",
 	"screenshot_overhaul.copied": "Copié !",
@@ -85,6 +97,7 @@
 	"screenshot_overhaul.config.section.advancement": "Succès",
 	"screenshot_overhaul.config.section.hidden_element": "Éléments cachés",
 	"screenshot_overhaul.config.section.panorama_animation": "Animation du panorama",
+	"screenshot_overhaul.config.section.recycle_bin": "Corbeille",
 
 	"screenshot_overhaul.config.title_screen_button_style": "Style du bouton dans l'écran titre",
 	"screenshot_overhaul.config.pause_screen_button_style": "Style du bouton dans l'écran pause",
@@ -92,6 +105,11 @@
 	"screenshot_overhaul.config.button_style.classic": "Classique",
 	"screenshot_overhaul.config.show_screenshots_on_xaeros_world_map": "Afficher les captures d'écran sur la Xaero's World Map",
 	"screenshot_overhaul.config.show_screenshots_on_journey_map": "Afficher les captures d'écran sur la Journey Map",
+	"screenshot_overhaul.config.use_recycle_bin": "Utiliser la corbeille",
+	"screenshot_overhaul.config.use_recycle_bin.tooltip": "Les captures d'écran et panoramas supprimés sont déplacés dans la corbeille. Si désactivé, ils sont immédiatement supprimés définitivement.",
+	"screenshot_overhaul.config.recycle_bin_dir": "Dossier de la corbeille",
+	"screenshot_overhaul.config.recycle_bin_dir.file_dialog_title": "Sélectionner le dossier de la corbeille",
+	"screenshot_overhaul.config.recycle_bin_dir.invalid": "La corbeille ne peut pas être le dossier des captures d'écran",
 	"screenshot_overhaul.config.screenshots_dir": "Dossier des captures d'écran",
 	"screenshot_overhaul.config.screenshots_dir.file_dialog_title": "Sélectionner le dossier des captures d'écran",
 	"screenshot_overhaul.config.screenshots_file_name": "Nom de fichier des captures d'écran",

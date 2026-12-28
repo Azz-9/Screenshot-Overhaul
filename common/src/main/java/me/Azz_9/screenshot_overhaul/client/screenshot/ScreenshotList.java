@@ -21,6 +21,7 @@ import me.Azz_9.screenshot_overhaul.client.metadata.Metadata;
 import me.Azz_9.screenshot_overhaul.client.metadata.MetadataUtils;
 import me.Azz_9.screenshot_overhaul.client.panorama.Panorama;
 import me.Azz_9.screenshot_overhaul.compat.journeyMap.JourneyMapIntegration;
+import me.Azz_9.screenshot_overhaul.utils.PathUtils;
 import me.azz_9.flex_lib.platform.FlexMods;
 
 public class ScreenshotList {
@@ -313,12 +314,15 @@ public class ScreenshotList {
 	/**
 	 * Walks the tree under {@code root}, following symbolic links (including {@code root} itself).
 	 * The visited paths keep the link path as prefix, so they can be relativized against {@code root}.
-	 * Unreadable entries and link cycles are logged and skipped.
+	 * Unreadable entries and link cycles are logged and skipped. So is the recycle bin, which the user may have put
+	 * inside the screenshots directory.
 	 */
 	private static void walkFollowingLinks(@NonNull Path root, @NonNull Consumer<Path> onDirectory, @NonNull Consumer<Path> onFile) throws IOException {
+		Path recycleBin = Config.getAbsoluteRecycleBinDir();
 		Files.walkFileTree(root, EnumSet.of(FileVisitOption.FOLLOW_LINKS), Integer.MAX_VALUE, new SimpleFileVisitor<>() {
 			@Override
 			public @NonNull FileVisitResult preVisitDirectory(@NonNull Path dir, @NonNull BasicFileAttributes attrs) {
+				if (PathUtils.isSameDirectory(dir, recycleBin)) return FileVisitResult.SKIP_SUBTREE;
 				onDirectory.accept(dir);
 				return FileVisitResult.CONTINUE;
 			}
