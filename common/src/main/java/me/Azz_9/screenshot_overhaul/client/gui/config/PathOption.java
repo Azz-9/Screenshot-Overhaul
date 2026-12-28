@@ -7,7 +7,9 @@ import org.jetbrains.annotations.Nullable;
 
 import java.nio.file.Path;
 import java.util.Objects;
+import java.util.function.UnaryOperator;
 
+import me.Azz_9.screenshot_overhaul.utils.PathUtils;
 import me.azz_9.flex_lib.client.config.ConfigOption;
 import me.azz_9.flex_lib.config.ConfigEntry;
 
@@ -39,6 +41,7 @@ public final class PathOption extends ConfigOption<Path> {
 	private final @NotNull String dialogTitleKey;
 	private final @Nullable String fileExtensionFilter;
 	private final @Nullable String fileExtensionDescription;
+	private final @NotNull UnaryOperator<Path> resolver;
 
 	private PathOption(final @NotNull Builder builder) {
 		super(builder);
@@ -46,6 +49,7 @@ public final class PathOption extends ConfigOption<Path> {
 		this.dialogTitleKey = builder.dialogTitleKey != null ? builder.dialogTitleKey : builder.selectionMode.getDefaultDialogTitleKey();
 		this.fileExtensionFilter = builder.fileExtensionFilter;
 		this.fileExtensionDescription = builder.fileExtensionDescription;
+		this.resolver = builder.resolver;
 	}
 
 	public @NotNull SelectionMode selectionMode() {
@@ -67,6 +71,11 @@ public final class PathOption extends ConfigOption<Path> {
 		return fileExtensionDescription != null ? fileExtensionDescription : fileExtensionFilter;
 	}
 
+	/** The absolute path a value of this option stands for. */
+	public @NotNull Path resolve(final @NotNull Path value) {
+		return resolver.apply(value);
+	}
+
 	public static @NotNull Builder builder(final @NotNull ConfigEntry<Path> entry) {
 		return new Builder(entry);
 	}
@@ -77,6 +86,7 @@ public final class PathOption extends ConfigOption<Path> {
 		private @Nullable String dialogTitleKey;
 		private @Nullable String fileExtensionFilter;
 		private @Nullable String fileExtensionDescription;
+		private @NotNull UnaryOperator<Path> resolver = PathUtils::toAbsolutePath;
 
 		private Builder(final @NotNull ConfigEntry<Path> entry) {
 			super(entry);
@@ -103,6 +113,15 @@ public final class PathOption extends ConfigOption<Path> {
 		public @NotNull Builder filterExtension(final @NotNull String extension, final @NotNull String description) {
 			this.fileExtensionFilter = Objects.requireNonNull(extension, "extension");
 			this.fileExtensionDescription = Objects.requireNonNull(description, "description");
+			return this;
+		}
+
+		/**
+		 * How to get the absolute path from a value, when an empty one means a default that is computed. It may read the
+		 * working value of the other options of the screen.
+		 */
+		public @NotNull Builder resolver(final @NotNull UnaryOperator<Path> resolver) {
+			this.resolver = Objects.requireNonNull(resolver, "resolver");
 			return this;
 		}
 

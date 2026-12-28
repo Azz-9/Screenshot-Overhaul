@@ -19,6 +19,7 @@ integrations.
 - PNG metadata added to screenshots: position, dimension, biome, seed, world, server, version, resource packs, shader,
   and timestamp.
 - Metadata editing directly from the gallery.
+- Recycle bin for deleted screenshots and panoramas: restore them, delete them permanently, or empty it.
 - Configurable screenshot directory, with support for subfolders.
 - Custom screenshot file names using tokens (`<datetime>`, `<worldname>`, `<shader>`, etc.).
 - Animated screenshot preview after capture.
@@ -68,6 +69,13 @@ The configuration file is created automatically on first launch: `.minecraft/con
 | `showScreenshotsOnXaerosWorldMap` | Boolean | `true`  | Shows screenshots on Xaero's World Map if the mod is installed. |
 | `showScreenshotsOnJourneyMap`     | Boolean | `true`  | Shows screenshots on JourneyMap if the mod is installed.        |
 
+### Recycle bin
+
+| Option          | Type    |           Default            | Description                                                                                        |
+|-----------------|---------|:----------------------------:|----------------------------------------------------------------------------------------------------|
+| `useRecycleBin` | Boolean |            `true`            | Moves deleted screenshots and panoramas to the recycle bin instead of permanently deleting them.   |
+| `recycleBinDir` | Path    | empty (next to screenshots)  | Recycle bin directory. If the screenshots directory is a symbolic link, it is next to its target.  |
+
 ### Screenshot
 
 | Option                        | Type    |    Default    | Description                                                                               |
@@ -101,6 +109,7 @@ These values are saved by the mod but are not primary gameplay options.
 |------------------------|----------------|:-----------:|---------------------------------------------------------|
 | `screenshotSortOrder`  | Enum           | `DATE_DESC` | Saved sort order for the screenshot gallery.            |
 | `panoramaSortOrder`    | Enum           | `DATE_DESC` | Saved sort order for the panorama gallery.              |
+| `recycleBinSortOrder`  | Enum           | `DATE_DESC` | Saved sort order for the recycle bin.                   |
 | `selectedPanoramaUUID` | UUID or `null` |   `null`    | Panorama currently used as the title screen background. |
 
 ### Naming Tokens
