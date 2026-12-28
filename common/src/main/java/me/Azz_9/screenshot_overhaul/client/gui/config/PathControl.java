@@ -59,16 +59,19 @@ public final class PathControl extends AbstractOptionControl<Path> {
 		row.addPart(browse);
 
 		showValue(option.workingValue());
+		// what an empty value stands for may depend on the other options
+		option.addStateListener(() -> showValue(option.workingValue()));
 	}
 
 	@Override
 	public void showValue(final @NotNull Path path) {
-		field.setValue(path.toString());
-		field.setTooltip(Component.literal(PathUtils.toAbsolutePath(path).toString()));
+		Path absolute = option.resolve(path);
+		field.setValue((path.toString().isEmpty() ? PathUtils.toStoredPath(absolute) : path).toString());
+		field.setTooltip(Component.literal(absolute.toString()));
 	}
 
 	private void openFileChooser() {
-		Path currentAbsolute = PathUtils.toAbsolutePath(option.workingValue());
+		Path currentAbsolute = option.resolve(option.workingValue());
 
 		CompletableFuture<Optional<Path>> chooser = switch (option.selectionMode()) {
 			case FILES_ONLY -> FileDialogUtils.openFile(

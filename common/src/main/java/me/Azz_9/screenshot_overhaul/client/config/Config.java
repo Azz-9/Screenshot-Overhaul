@@ -19,6 +19,7 @@ import java.nio.file.InvalidPathException;
 import java.nio.file.Path;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.function.UnaryOperator;
 
 import me.Azz_9.screenshot_overhaul.Constants;
 import me.Azz_9.screenshot_overhaul.ScreenshotLogger;
@@ -121,9 +122,17 @@ public class Config {
 	public static final ConfigEntry<Integer> verticalAngle = CONFIG.intEntry("vertical_angle", 10, -180, 180);
 	public static final ConfigEntry<Integer> startingHorizontalAngle = CONFIG.intEntry("starting_horizontal_angle", 0, 0, 360);
 
+	// Recycle bin
+	public static final ConfigEntry<Boolean> useRecycleBin = CONFIG.boolEntry("use_recycle_bin", true);
+	/** Empty by default: next to the screenshots directory, wherever it is. Read it with {@link #getAbsoluteRecycleBinDir}. */
+	public static final ConfigEntry<Path> recycleBinDir = CONFIG.builder("recycle_bin_dir", PATH_CODEC, Path.of(""))
+			.sanitizer(path -> path.isAbsolute() ? PathUtils.toStoredPath(path) : path)
+			.build();
+
 	// Not in the screen: what the galleries remember
 	public static final ConfigEntry<SortMode> screenshotSortOrder = CONFIG.enumEntry("screenshot_sort_order", SortMode.DATE_DESC);
 	public static final ConfigEntry<SortMode> panoramaSortOrder = CONFIG.enumEntry("panorama_sort_order", SortMode.DATE_DESC);
+	public static final ConfigEntry<SortMode> recycleBinSortOrder = CONFIG.enumEntry("recycle_bin_sort_order", SortMode.DATE_DESC);
 	public static final ConfigEntry<Optional<UUID>> selectedPanoramaUUID = CONFIG.entry("selected_panorama_uuid", OPTIONAL_UUID_CODEC, Optional.empty());
 
 	static {
@@ -142,6 +151,20 @@ public class Config {
 		}
 
 		return absolute;
+	}
+
+	/** The recycle bin directory as an absolute path. It may not exist yet: it is created by the first deletion. */
+	public static @NotNull Path getAbsoluteRecycleBinDir() {
+		Path screenshots = PathUtils.toAbsolutePath(screenshotsDir.value());
+		Path bin = resolveRecycleBinDir(recycleBinDir.value(), screenshots);
+		// the screen refuses it, but the file can be edited: the bin would hide every screenshot
+		return PathUtils.isSameDirectory(bin, screenshots) ? PathUtils.defaultRecycleBinDir(screenshots) : bin;
+	}
+
+	private static @NotNull Path resolveRecycleBinDir(final @NotNull Path stored, final @NotNull Path absoluteScreenshotsDir) {
+		return stored.toString().isEmpty()
+				? PathUtils.defaultRecycleBinDir(absoluteScreenshotsDir)
+				: PathUtils.toAbsolutePath(stored);
 	}
 
 	public static boolean allowCustomResolution() {
@@ -215,6 +238,22 @@ public class Config {
 				.dependsOn(grabScreenshotOnAdvancementOption)
 				.build();
 
+		// Recycle bin
+		BooleanOption useRecycleBinOption = BooleanOption.builder(useRecycleBin)
+				.tooltip("screenshot_overhaul.config.use_recycle_bin.tooltip")
+				.build();
+		// the default follows the screenshots directory chosen in this screen
+		UnaryOperator<Path> recycleBinResolver = path ->
+				resolveRecycleBinDir(path, PathUtils.toAbsolutePath(screenshotsDirOption.workingValue()));
+		PathOption recycleBinDirOption = PathOption.builder(recycleBinDir)
+				.selectionMode(PathOption.SelectionMode.DIRECTORIES_ONLY)
+				.fileDialogTitle("screenshot_overhaul.config.recycle_bin_dir.file_dialog_title")
+				.resolver(recycleBinResolver)
+				.validate(path -> !PathUtils.isSameDirectory(recycleBinResolver.apply(path), PathUtils.toAbsolutePath(screenshotsDirOption.workingValue())),
+						Component.translatable("screenshot_overhaul.config.recycle_bin_dir.invalid"))
+				.dependsOn(useRecycleBinOption)
+				.build();
+
 		// Panorama
 		StringOption panoramaFolderNameOption = StringOption.builder(panoramaFolderName)
 				.maxLength(MAX_FILE_STEM_LENGTH)
@@ -240,7 +279,10 @@ public class Config {
 						.option(titleScreenButtonStyleOption)
 						.option(pauseScreenButtonStyleOption)
 						.option(showScreenshotsOnXaerosWorldMapOption)
-						.option(showScreenshotsOnJourneyMapOption))
+						.option(showScreenshotsOnJourneyMapOption)
+						.section("screenshot_overhaul.config.section.recycle_bin")
+						.option(useRecycleBinOption)
+						.option(recycleBinDirOption))
 				.tab("screenshot_overhaul.config.category.screenshot", tab -> tab
 						.option(screenshotsFileNameOption)
 						.option(screenshotsDirOption)

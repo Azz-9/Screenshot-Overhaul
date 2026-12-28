@@ -10,5 +10,6 @@ public class CustomToastId {
 	}
 
 	public static final @NotNull SystemToast.SystemToastId SCREENSHOT_DELETE_FAILED = new SystemToast.SystemToastId();
+	public static final @NotNull SystemToast.SystemToastId SCREENSHOT_RESTORE_FAILED = new SystemToast.SystemToastId();
 	public static final @NotNull SystemToast.SystemToastId SCREENSHOT_COPY_FAILED = new SystemToast.SystemToastId();
 }
