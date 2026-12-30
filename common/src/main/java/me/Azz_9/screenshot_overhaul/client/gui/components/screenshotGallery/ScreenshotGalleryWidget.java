@@ -15,7 +15,7 @@ import me.Azz_9.screenshot_overhaul.client.gui.components.gallery.ScrollableGall
 import me.Azz_9.screenshot_overhaul.client.gui.components.screenshotGallery.content.ScreenshotEntryWidget;
 import me.Azz_9.screenshot_overhaul.client.gui.components.screenshotGallery.content.ScreenshotThumbnailWidget;
 import me.Azz_9.screenshot_overhaul.client.screenshot.Screenshot;
-import me.Azz_9.screenshot_overhaul.client.screenshot.ScreenshotList;
+import me.Azz_9.screenshot_overhaul.client.screenshot.ScreenshotLibrary;
 import me.azz_9.flex_lib.client.component.button.FlexIconButton;
 import me.azz_9.flex_lib.client.config.gui.Clicks;
 import me.azz_9.flex_lib.client.screen.FlexScreen;
@@ -50,7 +50,7 @@ public class ScreenshotGalleryWidget extends ScrollableGallery<ScreenshotEntryWi
 				MINECRAFT.gui.setScreen(Config.screen(MINECRAFT.gui.screen())));
 		getTopBar().addAll(createRecycleBinButton(), settingsButton);
 
-		ScreenshotList.whenScreenshotsLoaded((screenshots -> {
+		ScreenshotLibrary.list().whenScreenshotsLoaded((screenshots -> {
 			// make sure the player didn't leave the screen before building entries
 			if (FlexScreen.isInFlexScreenClass(screenClass)) {
 				rebuild(screenshots);
@@ -71,8 +71,8 @@ public class ScreenshotGalleryWidget extends ScrollableGallery<ScreenshotEntryWi
 
 		ScreenshotLogger.info("Refreshing screenshot gallery entries");
 
-		ScreenshotList.reloadAsync();
-		ScreenshotList.whenScreenshotsLoaded(screenshots -> {
+		ScreenshotLibrary.list().reloadAsync();
+		ScreenshotLibrary.list().whenScreenshotsLoaded(screenshots -> {
 			if (clearCache) {
 				LRUFlexTextureCache.clearCache(ScreenshotThumbnailWidget.MAX_THUMBNAIL_IMAGE_WIDTH);
 				LRUFlexTextureCache.clearCache(FullViewWidget.MAX_TEXTURE_SIDE_SIZE);

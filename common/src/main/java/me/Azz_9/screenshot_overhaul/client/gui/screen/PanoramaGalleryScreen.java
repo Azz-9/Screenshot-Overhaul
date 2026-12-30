@@ -20,8 +20,7 @@ import me.Azz_9.screenshot_overhaul.client.gui.components.rightClickMenu.RightCl
 import me.Azz_9.screenshot_overhaul.client.panorama.Panorama;
 import me.Azz_9.screenshot_overhaul.client.panorama.PanoramaHolder;
 import me.Azz_9.screenshot_overhaul.client.screenshot.DeleteScreenshot;
-import me.Azz_9.screenshot_overhaul.client.screenshot.ScreenshotList;
-import me.Azz_9.screenshot_overhaul.client.screenshot.ScreenshotManager;
+import me.Azz_9.screenshot_overhaul.client.screenshot.ScreenshotLibrary;
 import me.azz_9.flex_lib.client.component.Div;
 import me.azz_9.flex_lib.client.component.ScreenGeometry;
 import me.azz_9.flex_lib.client.style.Sides;
@@ -53,13 +52,13 @@ public class PanoramaGalleryScreen extends AbstractGalleryScreen {
 
 		content.add(gallery);
 
-		ScreenshotList.setOnChangeListener(_ -> refresh(false));
+		ScreenshotLibrary.list().setOnChangeListener(_ -> refresh(false));
 	}
 
 	@Override
 	public void removed() {
 		// the listener is global: a closed screen must not keep refreshing
-		ScreenshotList.setOnChangeListener(_ -> {
+		ScreenshotLibrary.list().setOnChangeListener(_ -> {
 		});
 		super.removed();
 	}
@@ -111,13 +110,13 @@ public class PanoramaGalleryScreen extends AbstractGalleryScreen {
 	protected void onSave() {
 		super.onSave();
 		// "Save and quit" does not go through onClose()
-		ScreenshotManager.save();
+		ScreenshotLibrary.states().save();
 		Config.CONFIG.trySave();
 	}
 
 	@Override
 	public void onClose() {
-		ScreenshotManager.save();
+		ScreenshotLibrary.states().save();
 		super.onClose();
 		Config.CONFIG.trySave();
 	}

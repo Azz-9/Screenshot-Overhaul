@@ -27,45 +27,21 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-import java.io.ByteArrayOutputStream;
 import java.io.File;
-import java.nio.channels.Channels;
-import java.nio.channels.WritableByteChannel;
-import java.nio.file.Files;
 import java.util.function.Consumer;
 
 import me.Azz_9.screenshot_overhaul.CommonClass;
 import me.Azz_9.screenshot_overhaul.client.Sounds;
 import me.Azz_9.screenshot_overhaul.client.config.Config;
-import me.Azz_9.screenshot_overhaul.client.metadata.MetadataUtils;
-import me.Azz_9.screenshot_overhaul.client.panorama.PanoramaFaceContext;
 import me.Azz_9.screenshot_overhaul.client.panorama.ScreenshotContext;
-import me.Azz_9.screenshot_overhaul.client.preview.ScreenshotPreview;
-import me.Azz_9.screenshot_overhaul.client.screenshot.FutureScreenshotState;
-import me.Azz_9.screenshot_overhaul.client.screenshot.ScreenshotFileNameParser;
-import me.Azz_9.screenshot_overhaul.client.screenshot.ScreenshotManager;
+import me.Azz_9.screenshot_overhaul.client.screenshot.ScreenshotCapture;
 
 @Mixin(Screenshot.class)
 public abstract class ScreenshotMixin {
 
 	@WrapMethod(method = "grab(Ljava/io/File;Ljava/lang/String;Lcom/mojang/blaze3d/pipeline/RenderTarget;ILjava/util/function/Consumer;)V")
 	private static void requestGrabIfNeeded(File workDir, @Nullable String forceName, RenderTarget target, int downscaleFactor, Consumer<Component> callback, Operation<Void> original) {
-		if (ScreenshotContext.PANORAMA.get() != null) {
-			original.call(workDir, forceName, target, downscaleFactor, callback);
-			return;
-		}
-
-		if (FutureScreenshotState.shouldRequestScreenshot()) {
-			FutureScreenshotState.suppressHud = Config.hideHudOnScreenshot.value();
-			FutureScreenshotState.suppressChat = !Config.hideHudOnScreenshot.value() && Config.hideChatOnScreenshot.value();
-			FutureScreenshotState.suppressHand = Config.hideHandOnScreenshot.value();
-			FutureScreenshotState.captureRequested = true;
-			String advancement = ScreenshotContext.ADVANCEMENT.get();
-			FutureScreenshotState.pendingCapture = () -> ScreenshotContext.runWithAdvancement(advancement,
-					() -> original.call(workDir, forceName, target, downscaleFactor, callback));
-		} else {
-			original.call(workDir, forceName, target, downscaleFactor, callback);
-		}
+		ScreenshotCapture.request(() -> original.call(workDir, forceName, target, downscaleFactor, callback));
 	}
 
 	@Definition(id = "File", type = File.class)
@@ -76,12 +52,7 @@ public abstract class ScreenshotMixin {
 			at = @At("MIXINEXTRAS:EXPRESSION")
 	)
 	private static File screenshotDir(File original) {
-		PanoramaFaceContext faceCtx = ScreenshotContext.PANORAMA_FACE.get();
-		if (faceCtx != null) {
-			return faceCtx.panoramaFolder();
-		}
-
-		return Config.getAbsoluteScreenshotsDir().toFile();
+		return ScreenshotCapture.directory();
 	}
 
 	@WrapOperation(
@@ -92,53 +63,43 @@ public abstract class ScreenshotMixin {
 			)
 	)
 	private static void wrapTakeScreenshot(RenderTarget target, int downscaleFactor, Consumer<NativeImage> callback, Operation<Void> original) {
-		PanoramaFaceContext faceCtx = ScreenshotContext.PANORAMA_FACE.get();
-
-		if (Config.screenshotSound.value() && (faceCtx == null || faceCtx.faceIndex() == 0)) {
+		if (ScreenshotCapture.shouldPlaySound()) {
 			// play shutter sound
 			MINECRAFT.getSoundManager().play(SimpleSoundInstance.forUI(Holder.direct(Sounds.SHUTTER), 1, 1));
 		}
 
-		if (faceCtx == null) {
-			CommonClass.lastScreenshotTime = System.currentTimeMillis();
+		// the callback runs later: carry over to it what is being taken
+		Consumer<NativeImage> callbackInContext = ScreenshotCapture.withCurrentContext(callback);
 
-			Window window = MINECRAFT.getWindow();
-			int originalWidth = window.getWidth();
-			int originalHeight = window.getHeight();
-
-			if (Config.allowCustomResolution()) {
-				Config.Resolution2D resolution = Config.screenshotResolution.value();
-				window.setWidth(resolution.width());
-				window.setHeight(resolution.height());
-				target.resize(resolution.width(), resolution.height());
-
-				MINECRAFT.gameRenderer.update(DeltaTracker.ONE);
-				MINECRAFT.gameRenderer.extract(DeltaTracker.ONE, true);
-				MINECRAFT.gameRenderer.renderLevel();
-			}
-
-			// the file name is resolved in the callback, which runs later: carry the advancement over to it
-			String advancement = ScreenshotContext.ADVANCEMENT.get();
-			original.call(target, downscaleFactor, (Consumer<NativeImage>) image ->
-					ScreenshotContext.runWithAdvancement(advancement, () -> callback.accept(image)));
-
-			if (Config.allowCustomResolution()) {
-				window.setWidth(originalWidth);
-				window.setHeight(originalHeight);
-				target.resize(originalWidth, originalHeight);
-			}
+		if (ScreenshotContext.PANORAMA_FACE.get() != null) {
+			original.call(target, downscaleFactor, callbackInContext);
 			return;
 		}
 
-		original.call(target, downscaleFactor, (Consumer<NativeImage>) image -> {
-			ScreenshotContext.PANORAMA_FACE.set(faceCtx);
+		CommonClass.SCREENSHOT_FLASH.start();
 
-			try {
-				callback.accept(image);
-			} finally {
-				ScreenshotContext.PANORAMA_FACE.remove();
-			}
-		});
+		Window window = MINECRAFT.getWindow();
+		int originalWidth = window.getWidth();
+		int originalHeight = window.getHeight();
+
+		if (Config.allowCustomResolution()) {
+			Config.Resolution2D resolution = Config.screenshotResolution.value();
+			window.setWidth(resolution.width());
+			window.setHeight(resolution.height());
+			target.resize(resolution.width(), resolution.height());
+
+			MINECRAFT.gameRenderer.update(DeltaTracker.ONE);
+			MINECRAFT.gameRenderer.extract(DeltaTracker.ONE, true);
+			MINECRAFT.gameRenderer.renderLevel();
+		}
+
+		original.call(target, downscaleFactor, callbackInContext);
+
+		if (Config.allowCustomResolution()) {
+			window.setWidth(originalWidth);
+			window.setHeight(originalHeight);
+			target.resize(originalWidth, originalHeight);
+		}
 	}
 
 	@WrapOperation(
@@ -149,27 +110,7 @@ public abstract class ScreenshotMixin {
 			)
 	)
 	private static void wrapIoTask(TracingExecutor instance, Runnable command, Operation<Void> original) {
-		PanoramaFaceContext faceCtx = ScreenshotContext.PANORAMA_FACE.get();
-
-		if (faceCtx == null) {
-			original.call(instance, command);
-			return;
-		}
-
-		original.call(instance, (Runnable) () -> {
-			ScreenshotContext.PANORAMA_FACE.set(faceCtx);
-
-			try {
-				command.run();
-			} finally {
-				if (faceCtx.pendingFaces().decrementAndGet() == 0) {
-					ScreenshotContext.capturingPanorama = false;
-					ScreenshotManager.save();
-				}
-
-				ScreenshotContext.PANORAMA_FACE.remove();
-			}
-		});
+		original.call(instance, ScreenshotCapture.wrapFileTask(command));
 	}
 
 	@WrapOperation(
@@ -180,39 +121,7 @@ public abstract class ScreenshotMixin {
 			)
 	)
 	private static void writeToFile(NativeImage instance, File file, Operation<Void> original) throws Exception {
-		PanoramaFaceContext faceCtx = ScreenshotContext.PANORAMA_FACE.get();
-
-		// adding metadata
-		ByteArrayOutputStream baos = new ByteArrayOutputStream();
-		try (WritableByteChannel channel = Channels.newChannel(baos)) {
-			instance.writeToChannel(channel);
-		}
-
-		byte[] pngWithMeta = MetadataUtils.injectIntoBytes(
-				baos.toByteArray(),
-				faceCtx != null ? MetadataUtils.collect(faceCtx.panoramaId(), faceCtx.faceIndex()) : MetadataUtils.collect()
-		);
-
-		Files.createDirectories(file.toPath().getParent());
-		Files.write(file.toPath(), pngWithMeta);
-
-		// preview
-		if (Config.showPreview.value()) {
-			if (faceCtx != null) {
-				if (faceCtx.faceIndex() == 0) {
-					ScreenshotPreview.setPanorama(file, faceCtx.panoramaId());
-				}
-			} else {
-				ScreenshotPreview.setScreenshot(file);
-			}
-		}
-
-		if (faceCtx != null) {
-			ScreenshotManager.setHiddenFromMap(
-					Config.getAbsoluteScreenshotsDir().relativize(file.toPath()).toString(),
-					true
-			);
-		}
+		ScreenshotCapture.write(instance, file);
 	}
 
 	@WrapWithCondition(
@@ -225,11 +134,6 @@ public abstract class ScreenshotMixin {
 
 	@Inject(method = "getFile", at = @At("HEAD"), cancellable = true)
 	private static void getFile(File picDir, CallbackInfoReturnable<File> cir) {
-		boolean useAdvancementPattern = ScreenshotContext.ADVANCEMENT.get() != null
-				&& Config.useAdvancementFileName.value();
-		String pattern = useAdvancementPattern
-				? Config.advancementFileName.value()
-				: Config.screenshotsFileName.value();
-		cir.setReturnValue(ScreenshotFileNameParser.resolve(picDir.toPath(), pattern).toFile());
+		cir.setReturnValue(ScreenshotCapture.resolveFile(picDir.toPath()).toFile());
 	}
 }

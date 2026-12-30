@@ -18,37 +18,11 @@ public final class ScreenshotDrawHelper {
 	}
 
 	public static void drawCover(final GuiGraphicsExtractor graphics, final ScreenshotTexture texture, int x, int y, int boxW, int boxH, int color) {
-		float imgRatio = texture.width() / (float) texture.height();
-		float boxRatio = boxW / (float) boxH;
-
-		int u = 0, v = 0;
-		int regionW = texture.width();
-		int regionH = texture.height();
-
-		if (imgRatio > boxRatio) {
-			regionW = (int) (texture.height() * boxRatio);
-			u = (texture.width() - regionW) / 2;
-		} else {
-			regionH = (int) (texture.width() / boxRatio);
-			v = (texture.height() - regionH) / 2;
-		}
-
-		TextureResources backedTexture = texture.getTexture();
-
-		if (backedTexture == null) return;
-
-		graphics.guiRenderState.addGuiElement(
-				new BlitRenderState(
-						GuiPipeline.TEXTURED,
-						TextureSetup.singleTexture(backedTexture.textureView(), backedTexture.sampler()),
-						new Matrix3x2f(graphics.pose()),
-						x, y, x + boxW, y + boxH,
-						(float) u / texture.width(), (float) (u + regionW) / texture.width(),
-						(float) v / texture.height(), (float) (v + regionH) / texture.height(),
-						color,
-						Services.PLATFORM.scissorStackPeek(graphics)
-				)
-		);
+		ImageFit region = ImageFit.cover(texture.width(), texture.height(), boxW, boxH);
+		blit(graphics, texture, x, y, boxW, boxH,
+				(float) region.x() / texture.width(), (float) (region.x() + region.width()) / texture.width(),
+				(float) region.y() / texture.height(), (float) (region.y() + region.height()) / texture.height(),
+				color);
 	}
 
 	public static void drawContain(final GuiGraphicsExtractor graphics, final ScreenshotTexture texture, int x, int y, int boxW, int boxH) {
@@ -56,40 +30,8 @@ public final class ScreenshotDrawHelper {
 	}
 
 	public static void drawContain(final GuiGraphicsExtractor graphics, final ScreenshotTexture texture, int x, int y, int boxW, int boxH, int color) {
-		float imgRatio = texture.width() / (float) texture.height();
-		float boxRatio = boxW / (float) boxH;
-
-		int drawW, drawH;
-
-		if (imgRatio > boxRatio) {
-			// Image plus large que la box → on limite par la largeur
-			drawW = boxW;
-			drawH = Math.round(boxW / imgRatio);
-		} else {
-			// Image plus haute que la box → on limite par la hauteur
-			drawH = boxH;
-			drawW = Math.round(boxH * imgRatio);
-		}
-
-		// Centrage dans la box
-		int drawX = x + (boxW - drawW) / 2;
-		int drawY = y + (boxH - drawH) / 2;
-
-		TextureResources backedTexture = texture.getTexture();
-		if (backedTexture == null) return;
-
-		graphics.guiRenderState.addGuiElement(
-				new BlitRenderState(
-						GuiPipeline.TEXTURED,
-						TextureSetup.singleTexture(backedTexture.textureView(), backedTexture.sampler()),
-						new Matrix3x2f(graphics.pose()),
-						drawX, drawY, drawX + drawW, drawY + drawH,
-						0.0f, 1.0f,   // U
-						0.0f, 1.0f,   // V
-						color,
-						Services.PLATFORM.scissorStackPeek(graphics)
-				)
-		);
+		ImageFit area = ImageFit.contain(texture.width(), texture.height(), boxW, boxH);
+		blit(graphics, texture, x + area.x(), y + area.y(), area.width(), area.height(), 0f, 1f, 0f, 1f, color);
 	}
 
 	public static void drawContainCenter(final GuiGraphicsExtractor graphics, final ScreenshotTexture texture, int x, int y, int boxW, int boxH, int color) {
@@ -98,6 +40,15 @@ public final class ScreenshotDrawHelper {
 
 	// Draw en conservant le ratio exact de l'image
 	public static void drawFit(final GuiGraphicsExtractor graphics, final ScreenshotTexture texture, int x, int y, int w, int h) {
+		blit(graphics, texture, x, y, w, h, 0f, 1f, 0f, 1f, Colors.WHITE);
+	}
+
+	private static void blit(
+			final GuiGraphicsExtractor graphics, final ScreenshotTexture texture,
+			int x, int y, int w, int h,
+			float u0, float u1, float v0, float v1,
+			int color
+	) {
 		TextureResources backedTexture = texture.getTexture();
 		if (backedTexture == null) return;
 
@@ -107,9 +58,9 @@ public final class ScreenshotDrawHelper {
 						TextureSetup.singleTexture(backedTexture.textureView(), backedTexture.sampler()),
 						new Matrix3x2f(graphics.pose()),
 						x, y, x + w, y + h,
-						0.0f, 1.0f,
-						0.0f, 1.0f,
-						Colors.WHITE,
+						u0, u1,
+						v0, v1,
+						color,
 						Services.PLATFORM.scissorStackPeek(graphics)
 				)
 		);

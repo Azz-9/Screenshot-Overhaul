@@ -14,19 +14,13 @@ import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
-import net.minecraft.util.Ease;
 
 import me.Azz_9.screenshot_overhaul.client.Colors;
 
 public class ScreenshotPreviewWidget extends AbstractWidget {
 
-	private static final int BUTTON_HOVER_DURATION = 150;
-	private float copyHoverProgress = 0f;
-	private float deleteHoverProgress = 0f;
-	private long copyHoverStart = -1;
-	private long deleteHoverStart = -1;
-	private boolean lastHoverCopy = false;
-	private boolean lastHoverDelete = false;
+	private final ButtonHover copyHover = new ButtonHover(System::currentTimeMillis);
+	private final ButtonHover deleteHover = new ButtonHover(System::currentTimeMillis);
 
 	public ScreenshotPreviewWidget(int screenW, int screenH) {
 		super(
@@ -68,57 +62,33 @@ public class ScreenshotPreviewWidget extends AbstractWidget {
 		}
 
 		// Délègue le rendu au HUD
-		ScreenshotPreview.render(graphics, mouseX, mouseY, graphics.partialTicks());
+		ScreenshotPreview.render(graphics);
 
 		float hoverProgress = ScreenshotPreview.getHoverProgress();
 		if (hoverProgress > 0f) {
 			updateButtonHovers(mouseX, mouseY);
-			renderButtons(graphics, mouseX, mouseY, hoverProgress);
+			renderButtons(graphics, hoverProgress);
 		} else {
 			// Reset quand l'overlay disparait
-			copyHoverProgress = 0f;
-			deleteHoverProgress = 0f;
-			copyHoverStart = -1;
-			deleteHoverStart = -1;
-			lastHoverCopy = false;
-			lastHoverDelete = false;
+			copyHover.reset();
+			deleteHover.reset();
 		}
 	}
 
 	private void updateButtonHovers(int mouseX, int mouseY) {
 		int halfW = this.width / 2;
 		int previewH = this.height - ScreenshotPreview.BAR_HEIGHT - 2;
-		long now = System.currentTimeMillis();
 
 		boolean hoverCopy = mouseX >= this.getX() && mouseX < this.getX() + halfW
 				&& mouseY >= this.getY() && mouseY < this.getY() + previewH;
 		boolean hoverDelete = mouseX >= this.getX() + halfW && mouseX < this.getX() + this.width
 				&& mouseY >= this.getY() && mouseY < this.getY() + previewH;
 
-		// Copy
-		if (hoverCopy != lastHoverCopy) {
-			copyHoverStart = now;
-			lastHoverCopy = hoverCopy;
-		}
-		if (copyHoverStart != -1) {
-			float t = Math.min(1f, (now - copyHoverStart) / (float) BUTTON_HOVER_DURATION);
-			copyHoverProgress = hoverCopy ? Ease.outQuad(t) : 1f - Ease.outQuad(t);
-			if (t >= 1f) copyHoverStart = -1;
-		}
-
-		// Delete
-		if (hoverDelete != lastHoverDelete) {
-			deleteHoverStart = now;
-			lastHoverDelete = hoverDelete;
-		}
-		if (deleteHoverStart != -1) {
-			float t = Math.min(1f, (now - deleteHoverStart) / (float) BUTTON_HOVER_DURATION);
-			deleteHoverProgress = hoverDelete ? Ease.outQuad(t) : 1f - Ease.outQuad(t);
-			if (t >= 1f) deleteHoverStart = -1;
-		}
+		copyHover.update(hoverCopy);
+		deleteHover.update(hoverDelete);
 	}
 
-	private void renderButtons(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float hoverProgress) {
+	private void renderButtons(GuiGraphicsExtractor graphics, float hoverProgress) {
 		int halfW = width / 2;
 
 		// Fond semi-transparent fadein
@@ -126,8 +96,8 @@ public class ScreenshotPreviewWidget extends AbstractWidget {
 		graphics.fill(getX(), getY(), getX() + width, getY() + height, (overlayAlpha << 24));
 
 		// Bouton Copier
-		if (copyHoverProgress > 0) {
-			int copyAlpha = (int) (0x44 * copyHoverProgress * hoverProgress);
+		if (copyHover.progress() > 0) {
+			int copyAlpha = (int) (0x44 * copyHover.progress() * hoverProgress);
 			graphics.fill(getX(), getY(), getX() + halfW, getY() + height, ARGB.color(copyAlpha, Colors.WHITE));
 		}
 		renderIcon(graphics, COPY_SPRITE, getX(), getY(), halfW, height, hoverProgress);
@@ -135,14 +105,14 @@ public class ScreenshotPreviewWidget extends AbstractWidget {
 
 		// Bouton Supprimer
 		int deleteX = getX() + halfW;
-		if (deleteHoverProgress > 0) {
-			int deleteAlpha = (int) (0x44 * deleteHoverProgress * hoverProgress);
+		if (deleteHover.progress() > 0) {
+			int deleteAlpha = (int) (0x44 * deleteHover.progress() * hoverProgress);
 			graphics.fill(deleteX, getY(), deleteX + halfW, getY() + height, ARGB.color(deleteAlpha, Colors.RED));
 		}
 		renderIcon(graphics, DELETE_SPRITE, deleteX, getY(), halfW, height, hoverProgress);
 		renderLabel(graphics, deleteX, getY(), halfW, height, Component.translatable("screenshot_overhaul.delete"), hoverProgress);
 
-		if (copyHoverProgress > 0 || deleteHoverProgress > 0) {
+		if (copyHover.progress() > 0 || deleteHover.progress() > 0) {
 			graphics.requestCursor(CursorTypes.POINTING_HAND);
 		}
 	}

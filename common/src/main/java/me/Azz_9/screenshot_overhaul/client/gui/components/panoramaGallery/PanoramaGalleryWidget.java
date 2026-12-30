@@ -16,7 +16,7 @@ import me.Azz_9.screenshot_overhaul.client.gui.components.gallery.ScrollableGall
 import me.Azz_9.screenshot_overhaul.client.gui.components.panoramaGallery.content.PanoramaEntryWidget;
 import me.Azz_9.screenshot_overhaul.client.panorama.Panorama;
 import me.Azz_9.screenshot_overhaul.client.screenshot.Screenshot;
-import me.Azz_9.screenshot_overhaul.client.screenshot.ScreenshotList;
+import me.Azz_9.screenshot_overhaul.client.screenshot.ScreenshotLibrary;
 import me.azz_9.flex_lib.client.component.button.FlexButton;
 import me.azz_9.flex_lib.client.config.gui.Clicks;
 import me.azz_9.flex_lib.client.screen.FlexScreen;
@@ -53,7 +53,7 @@ public class PanoramaGalleryWidget extends ScrollableGallery<PanoramaEntryWidget
 		}
 		getTopBar().add(createRecycleBinButton());
 
-		ScreenshotList.whenPanoramasLoaded(panoramas -> {
+		ScreenshotLibrary.list().whenPanoramasLoaded(panoramas -> {
 			// make sure the player didn't leave the screen before building entries
 			if (FlexScreen.isInFlexScreenClass(screenClass)) {
 				rebuild(panoramas);
@@ -127,8 +127,8 @@ public class PanoramaGalleryWidget extends ScrollableGallery<PanoramaEntryWidget
 
 		ScreenshotLogger.info("Refreshing panorama gallery entries");
 
-		ScreenshotList.reloadAsync();
-		ScreenshotList.whenPanoramasLoaded(panoramas -> {
+		ScreenshotLibrary.list().reloadAsync();
+		ScreenshotLibrary.list().whenPanoramasLoaded(panoramas -> {
 			if (clearCache) PanoramaTextureCache.clearCache();
 			rebuild(panoramas);
 			refreshing.set(false);

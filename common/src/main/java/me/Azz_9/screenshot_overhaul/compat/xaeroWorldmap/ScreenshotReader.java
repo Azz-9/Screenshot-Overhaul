@@ -9,7 +9,7 @@ import java.util.ArrayList;
 import me.Azz_9.screenshot_overhaul.client.Colors;
 import me.Azz_9.screenshot_overhaul.client.screenshot.CopyScreenshot;
 import me.Azz_9.screenshot_overhaul.client.screenshot.Screenshot;
-import me.Azz_9.screenshot_overhaul.client.screenshot.ScreenshotManager;
+import me.Azz_9.screenshot_overhaul.client.screenshot.ScreenshotLibrary;
 import xaero.map.element.render.ElementReader;
 import xaero.map.element.render.ElementRenderLocation;
 import xaero.map.gui.IRightClickableElement;
@@ -34,7 +34,7 @@ public class ScreenshotReader extends ElementReader<Screenshot, ScreenshotRender
 
 	@Override
 	public boolean isHidden(Screenshot screenshot, ScreenshotRenderContext ctx) {
-		return ScreenshotManager.isHiddenFromMap(screenshot.pathRelativeToScreenshotDir());
+		return ScreenshotLibrary.states().isHiddenFromMap(screenshot.pathRelativeToScreenshotDir());
 	}
 
 	@Override
@@ -127,7 +127,7 @@ public class ScreenshotReader extends ElementReader<Screenshot, ScreenshotRender
 		options.add(new RightClickOption(Component.translatable("screenshot_overhaul.hide_from_worldmap").getString(), 1, target) {
 			@Override
 			public void onAction(Screen screen) {
-				ScreenshotManager.setHiddenFromMap(screenshot.pathRelativeToScreenshotDir(), true);
+				ScreenshotLibrary.states().setHiddenFromMap(screenshot.pathRelativeToScreenshotDir(), true);
 			}
 		});
 
