@@ -52,7 +52,7 @@ class NullMarkedTest {
 	}
 
 	/** The sources of the mod on both loaders, without the tests. */
-	private static List<Path> sources() throws IOException {
+	private static List<Path> sources() {
 		Path tests = Path.of("src/test");
 		try (Stream<Path> files = PROJECTS.stream().filter(Files::isDirectory).flatMap(NullMarkedTest::walk)) {
 			return files.filter(file -> file.toString().endsWith(".java") && !file.startsWith(tests)).toList();
