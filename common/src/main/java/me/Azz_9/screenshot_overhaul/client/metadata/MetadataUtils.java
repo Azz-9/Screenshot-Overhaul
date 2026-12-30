@@ -42,6 +42,23 @@ public class MetadataUtils {
 	private static final String KEY_PANORAMA_ID = "PanoramaId";
 	private static final String KEY_PANORAMA_FACE = "PanoramaFace";
 
+	private static final Set<String> KEYS = Set.of(
+			KEY_X, KEY_Y, KEY_Z, KEY_DIMENSION, KEY_BIOME, KEY_SEED, KEY_WORLD, KEY_SERVER, KEY_WORLD_ID, KEY_VERSION,
+			KEY_RESOURCE_PACKS, KEY_SHADER, KEY_TIMESTAMP, KEY_PANORAMA_ID, KEY_PANORAMA_FACE
+	);
+
+	private static final byte[] PNG_SIGNATURE = {(byte) 0x89, 'P', 'N', 'G', '\r', '\n', 0x1A, '\n'};
+	/** Texte en Latin-1 : "clé \0 texte" */
+	private static final String LATIN_TEXT = "tEXt";
+	/** Texte en UTF-8 : "clé \0 compressé (1 byte) méthode (1 byte) langue \0 clé traduite \0 texte" */
+	private static final String UNICODE_TEXT = "iTXt";
+
+	private record Chunk(String type, byte[] data, byte[] crc) {
+	}
+
+	private record Text(String key, String value) {
+	}
+
 	public static void add(File imageFile, @Nullable Metadata meta) {
 		try {
 			byte[] originalBytes = Files.readAllBytes(imageFile.toPath());
@@ -54,26 +71,64 @@ public class MetadataUtils {
 	}
 
 	/**
-	 * Construit un chunk PNG tEXt valide :
-	 * [4 bytes longueur] [4 bytes type "tEXt"] [données] [4 bytes CRC]
+	 * Construit un chunk PNG de texte valide, tEXt ou iTXt si le texte a des caractères hors Latin-1 :
+	 * [4 bytes longueur] [4 bytes type] [données] [4 bytes CRC]
 	 */
 	private static byte[] buildTextChunk(String keyword, String value) throws Exception {
-		byte[] data = (keyword + "\0" + value).getBytes(StandardCharsets.ISO_8859_1);
+		boolean latin = StandardCharsets.ISO_8859_1.newEncoder().canEncode(value);
+		byte[] type = (latin ? LATIN_TEXT : UNICODE_TEXT).getBytes(StandardCharsets.US_ASCII);
+		byte[] data = latin
+				? (keyword + "\0" + value).getBytes(StandardCharsets.ISO_8859_1)
+				// non compressé, sans langue ni clé traduite
+				: (keyword + "\0\0\0\0\0" + value).getBytes(StandardCharsets.UTF_8);
 
 		ByteArrayOutputStream out = new ByteArrayOutputStream();
 		DataOutputStream dos = new DataOutputStream(out);
 
 		dos.writeInt(data.length);           // Longueur
-		dos.write("tEXt".getBytes());        // Type
+		dos.write(type);                     // Type
 		dos.write(data);                     // Contenu
 
 		// CRC sur type + contenu
 		CRC32 crc = new CRC32();
-		crc.update("tEXt".getBytes());
+		crc.update(type);
 		crc.update(data);
 		dos.writeInt((int) crc.getValue());
 
 		return out.toByteArray();
+	}
+
+	private static void readSignature(DataInputStream in) throws IOException {
+		if (!Arrays.equals(in.readNBytes(PNG_SIGNATURE.length), PNG_SIGNATURE)) throw new IOException("Not a PNG file");
+	}
+
+	private static Chunk readChunk(DataInputStream in) throws IOException {
+		int length = in.readInt();
+		byte[] type = new byte[4];
+		in.readFully(type);
+		// vérifié avant d'allouer : la longueur d'un fichier corrompu peut dépasser la mémoire
+		if (length < 0 || length > in.available()) throw new EOFException("Truncated or corrupted PNG file");
+
+		byte[] data = new byte[length];
+		in.readFully(data);
+		byte[] crc = new byte[4];
+		in.readFully(crc);
+		return new Chunk(new String(type, StandardCharsets.US_ASCII), data, crc);
+	}
+
+	/** Le texte d'un chunk, ou null si ce n'en est pas un, ou un iTXt que le mod n'a pas pu écrire. */
+	private static @Nullable Text parseText(Chunk chunk) {
+		boolean unicode = chunk.type().equals(UNICODE_TEXT);
+		if (!unicode && !chunk.type().equals(LATIN_TEXT)) return null;
+
+		String raw = new String(chunk.data(), unicode ? StandardCharsets.UTF_8 : StandardCharsets.ISO_8859_1);
+		int keyEnd = raw.indexOf('\0');
+		if (keyEnd == -1) return null;
+		String key = raw.substring(0, keyEnd);
+		if (!unicode) return new Text(key, raw.substring(keyEnd + 1));
+
+		String header = "\0\0\0\0\0";
+		return raw.startsWith(header, keyEnd) ? new Text(key, raw.substring(keyEnd + header.length())) : null;
 	}
 
 	/**
@@ -111,7 +166,7 @@ public class MetadataUtils {
 		if (meta.getWorldId() != null) textChunks.add(buildTextChunk(KEY_WORLD_ID, meta.getWorldId()));
 		if (meta.getVersion() != null) textChunks.add(buildTextChunk(KEY_VERSION, meta.getVersion()));
 		if (!meta.getResourcePacks().isEmpty())
-			textChunks.add(buildTextChunk(KEY_RESOURCE_PACKS, String.join(",", meta.getResourcePacks())));
+			textChunks.add(buildTextChunk(KEY_RESOURCE_PACKS, EscapedList.join(meta.getResourcePacks(), ",")));
 		if (meta.getShader() != null) textChunks.add(buildTextChunk(KEY_SHADER, meta.getShader()));
 		if (meta.getTimestamp() != null)
 			textChunks.add(buildTextChunk(KEY_TIMESTAMP, String.valueOf(meta.getTimestamp())));
@@ -124,31 +179,15 @@ public class MetadataUtils {
 
 	public static Metadata read(File imageFile) throws Exception {
 		Map<String, String> meta = new LinkedHashMap<>();
-		DataInputStream dis = new DataInputStream(new FileInputStream(imageFile));
-
-		dis.skipBytes(8); // Signature PNG
-
-		while (dis.available() > 0) {
-			int length = dis.readInt();
-			byte[] typeBytes = new byte[4];
-			dis.readFully(typeBytes);
-			String type = new String(typeBytes);
-
-			byte[] data = new byte[length];
-			dis.readFully(data);
-			dis.skipBytes(4); // CRC
-
-			if (type.equals("tEXt")) {
-				String raw = new String(data, StandardCharsets.ISO_8859_1);
-				int sep = raw.indexOf('\0');
-				if (sep != -1) {
-					meta.put(raw.substring(0, sep), raw.substring(sep + 1));
-				}
+		try (DataInputStream in = new DataInputStream(new FileInputStream(imageFile))) {
+			readSignature(in);
+			while (in.available() > 0) {
+				Chunk chunk = readChunk(in);
+				Text text = parseText(chunk);
+				if (text != null) meta.put(text.key(), text.value());
+				if (chunk.type().equals("IEND")) break;
 			}
-
-			if (type.equals("IEND")) break;
 		}
-		dis.close();
 
 		return new Metadata(
 				meta.containsKey(KEY_X) ? Integer.parseInt(meta.get(KEY_X)) : null,
@@ -161,7 +200,7 @@ public class MetadataUtils {
 				meta.get(KEY_SERVER),
 				meta.get(KEY_WORLD_ID),
 				meta.get(KEY_VERSION),
-				meta.containsKey(KEY_RESOURCE_PACKS) ? Arrays.asList(meta.get(KEY_RESOURCE_PACKS).split(",")) : List.of(),
+				meta.containsKey(KEY_RESOURCE_PACKS) ? EscapedList.split(meta.get(KEY_RESOURCE_PACKS)) : List.of(),
 				meta.get(KEY_SHADER),
 				meta.containsKey(KEY_TIMESTAMP) ? Long.parseLong(meta.get(KEY_TIMESTAMP)) : null,
 				meta.get(KEY_PANORAMA_ID),
@@ -244,36 +283,27 @@ public class MetadataUtils {
 	}
 
 	/**
-	 * Retourne les bytes PNG sans aucun chunk tEXt
+	 * Retourne les bytes PNG sans aucun chunk tEXt, ni les iTXt du mod : les autres logiciels y mettent autre chose (XMP)
 	 */
 	private static byte[] stripTextChunks(byte[] original) throws Exception {
 		ByteArrayOutputStream out = new ByteArrayOutputStream();
-		DataInputStream dis = new DataInputStream(new ByteArrayInputStream(original));
+		DataOutputStream dos = new DataOutputStream(out);
+		DataInputStream in = new DataInputStream(new ByteArrayInputStream(original));
 
-		// Signature PNG
-		byte[] signature = new byte[8];
-		dis.readFully(signature);
-		out.write(signature);
+		readSignature(in);
+		dos.write(PNG_SIGNATURE);
 
-		while (dis.available() > 0) {
-			int length = dis.readInt();
-			byte[] typeBytes = new byte[4];
-			dis.readFully(typeBytes);
-			String type = new String(typeBytes, StandardCharsets.US_ASCII);
-
-			byte[] data = new byte[length];
-			dis.readFully(data);
-			byte[] crc = new byte[4];
-			dis.readFully(crc);
-
-			if (type.equals("tEXt")) continue; // On saute les chunks existants
+		while (in.available() > 0) {
+			Chunk chunk = readChunk(in);
+			if (chunk.type().equals(LATIN_TEXT)) continue; // On saute les chunks existants
+			Text text = parseText(chunk);
+			if (text != null && KEYS.contains(text.key())) continue;
 
 			// On réécrit les autres chunks intacts
-			DataOutputStream dos = new DataOutputStream(out);
-			dos.writeInt(length);
-			out.write(typeBytes);
-			out.write(data);
-			out.write(crc);
+			dos.writeInt(chunk.data().length);
+			dos.writeBytes(chunk.type());
+			dos.write(chunk.data());
+			dos.write(chunk.crc());
 		}
 
 		return out.toByteArray();

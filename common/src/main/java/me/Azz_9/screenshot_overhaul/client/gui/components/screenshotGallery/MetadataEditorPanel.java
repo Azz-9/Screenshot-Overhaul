@@ -8,12 +8,12 @@ import java.time.Instant;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Objects;
 import java.util.function.*;
 
 import me.Azz_9.screenshot_overhaul.client.Colors;
 import me.Azz_9.screenshot_overhaul.client.CommonSprites;
+import me.Azz_9.screenshot_overhaul.client.metadata.EscapedList;
 import me.Azz_9.screenshot_overhaul.client.metadata.Metadata;
 import me.Azz_9.screenshot_overhaul.client.screenshot.Screenshot;
 import me.azz_9.flex_lib.client.FlexColors;
@@ -144,11 +144,11 @@ public class MetadataEditorPanel extends Div {
 		intField(meta::getZ, meta::setZ, "screenshot_overhaul.metadata.z");
 		stringField(
 				() -> meta.getDimension() == null ? null : meta.getDimension().toString(),
-				v -> meta.setDimension(v == null ? null : Identifier.tryParse(v)),
+				v -> meta.setDimension(v == null ? null : Identifier.parse(v)),
 				"screenshot_overhaul.metadata.dimension", null);
 		stringField(
 				() -> meta.getBiome() == null ? null : meta.getBiome().toString(),
-				v -> meta.setBiome(v == null ? null : Identifier.tryParse(v)),
+				v -> meta.setBiome(v == null ? null : Identifier.parse(v)),
 				"screenshot_overhaul.metadata.biome", null);
 		numberField(
 				meta.getSeed(), meta::setSeed, "screenshot_overhaul.metadata.seed",
@@ -158,10 +158,10 @@ public class MetadataEditorPanel extends Div {
 		stringField(meta::getWorldId, meta::setWorldId, "screenshot_overhaul.metadata.world_id", null);
 		stringField(meta::getVersion, meta::setVersion, "screenshot_overhaul.metadata.version", null);
 		stringField(
-				() -> String.join(", ", meta.getResourcePacks()),
+				() -> EscapedList.join(meta.getResourcePacks(), ", "),
 				v -> meta.setResourcePacks(v == null
 						? new ArrayList<>()
-						: Arrays.stream(v.split(",")).map(String::trim).toList()),
+						: EscapedList.split(v).stream().map(String::trim).toList()),
 				"screenshot_overhaul.metadata.resource_packs",
 				"screenshot_overhaul.metadata.resource_packs.placeholder");
 		stringField(meta::getShader, meta::setShader, "screenshot_overhaul.metadata.shader", null);
@@ -346,7 +346,6 @@ public class MetadataEditorPanel extends Div {
 					return;
 				}
 				apply(parsed, true);
-				//input.setInvalid(false);
 			} catch (NumberFormatException _) {
 				input.setInvalid(true);
 			}
