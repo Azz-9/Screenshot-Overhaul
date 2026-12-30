@@ -33,12 +33,12 @@ public final class ScreenshotFileNameParser {
 		map.put("datetime", Util::getFilenameFormattedDateTime);
 
 		Supplier<LocalDateTime> now = LocalDateTime::now;
-		map.put("year", () -> String.format("%04d", now.get().getYear()));
-		map.put("month", () -> String.format("%02d", now.get().getMonthValue()));
-		map.put("day", () -> String.format("%02d", now.get().getDayOfMonth()));
-		map.put("hour", () -> String.format("%02d", now.get().getHour()));
-		map.put("minute", () -> String.format("%02d", now.get().getMinute()));
-		map.put("second", () -> String.format("%02d", now.get().getSecond()));
+		map.put("year", () -> String.format(Locale.ROOT, "%04d", now.get().getYear()));
+		map.put("month", () -> String.format(Locale.ROOT, "%02d", now.get().getMonthValue()));
+		map.put("day", () -> String.format(Locale.ROOT, "%02d", now.get().getDayOfMonth()));
+		map.put("hour", () -> String.format(Locale.ROOT, "%02d", now.get().getHour()));
+		map.put("minute", () -> String.format(Locale.ROOT, "%02d", now.get().getMinute()));
+		map.put("second", () -> String.format(Locale.ROOT, "%02d", now.get().getSecond()));
 
 		map.put("worldname", () -> {
 			if (MINECRAFT.getSingleplayerServer() != null)
