@@ -2,6 +2,7 @@ package me.Azz_9.screenshot_overhaul.testing;
 
 import net.minecraft.SharedConstants;
 
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -53,6 +54,13 @@ public abstract class GameTestSupport {
 		ScreenshotLibraryReset.reset();
 	}
 
+	/** Windows does not delete a file that is still open: JUnit could not clean {@link #temp} while a list reads it. */
+	@AfterEach
+	void stopReadingTheFiles() {
+		ScreenshotLibraryReset.reset();
+		await("the threads of the lists to end", () -> threads("screenshot-").isEmpty());
+	}
+
 	// ---------------------------------------------------------------- waiting
 
 	protected static void await(final String what, final BooleanSupplier condition) {
@@ -75,18 +83,18 @@ public abstract class GameTestSupport {
 		});
 	}
 
-	private static Set<Thread> watchers() {
+	private static Set<Thread> threads(final String prefix) {
 		return Thread.getAllStackTraces().keySet().stream()
-				.filter(thread -> thread.getName().equals("screenshot-watcher"))
+				.filter(thread -> thread.getName().startsWith(prefix))
 				.collect(Collectors.toSet());
 	}
 
 	/** Makes {@code list} read its directory, then waits until it watches it. */
 	protected static void load(final ScreenshotList list) {
-		Set<Thread> previous = watchers();
+		Set<Thread> previous = threads("screenshot-watcher");
 		if (list.isLoaded()) list.onDirectoryChanged();
 		else list.loadAsync();
-		await("the watcher", () -> !previous.containsAll(watchers()));
+		await("the watcher", () -> !previous.containsAll(threads("screenshot-watcher")));
 	}
 
 	/** Makes the galleries know the files of the screenshots directory. */
