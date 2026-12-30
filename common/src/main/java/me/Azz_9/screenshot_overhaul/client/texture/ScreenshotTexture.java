@@ -18,7 +18,7 @@ import me.Azz_9.screenshot_overhaul.client.ImageScaler;
 
 public final class ScreenshotTexture implements AutoCloseable {
 
-	private final CompletableFuture<NativeImage> imageFuture;
+	private final CompletableFuture<NativeImage> imageFuture = new CompletableFuture<>();
 
 	private @Nullable TextureResources texture;
 	// Kept until close(), like the former DynamicTexture kept its pixels
@@ -37,21 +37,22 @@ public final class ScreenshotTexture implements AutoCloseable {
 		});
 	}
 
-	private ScreenshotTexture(Path file, NativeImage image, int maxSize) {
-		this(file, () -> ImageScaler.downscale(image, maxSize));
-	}
-
-	private ScreenshotTexture(Path file, Supplier<NativeImage> imageSupplier) {
+	/** @param loader called in the background */
+	ScreenshotTexture(Path file, Supplier<@Nullable NativeImage> loader) {
 		this.file = file;
 
-		this.imageFuture = CompletableFuture.supplyAsync(
-				imageSupplier,
-				Util.backgroundExecutor()
-		);
+		Util.backgroundExecutor().execute(() -> load(loader));
 	}
 
-	private ScreenshotTexture(Path file) {
-		this(file, 0);
+	private void load(Supplier<@Nullable NativeImage> loader) {
+		if (closed) return;
+		try {
+			NativeImage loadedImage = loader.get();
+			// closed in the meantime: nobody else will free it
+			if (!imageFuture.complete(loadedImage) && loadedImage != null) loadedImage.close();
+		} catch (Throwable t) {
+			imageFuture.completeExceptionally(t);
+		}
 	}
 
 	public static ScreenshotTexture loadSmallThumbnail(Path file) {
@@ -60,10 +61,6 @@ public final class ScreenshotTexture implements AutoCloseable {
 
 	public static ScreenshotTexture loadThumbnail(Path file) {
 		return new ScreenshotTexture(file, 512); // 512x288
-	}
-
-	public static ScreenshotTexture loadThumbnail(Path file, NativeImage image) {
-		return new ScreenshotTexture(file, image, 512); //512x288
 	}
 
 	public static ScreenshotTexture loadScreenshot(Path file) {
@@ -85,18 +82,18 @@ public final class ScreenshotTexture implements AutoCloseable {
 			return null;
 		}
 
-		NativeImage image;
+		NativeImage loadedImage;
 		try {
-			image = imageFuture.join();
+			loadedImage = imageFuture.join();
 		} catch (Exception e) {
 			return null;
 		}
 
-		if (image == null) return null;
+		if (loadedImage == null) return null;
 
 		// Same sampler as the former DynamicTexture (repeat, nearest)
-		texture = TextureResources.from2dImage(() -> "screenshot_texture", image);
-		this.image = image;
+		texture = TextureResources.from2dImage(() -> "screenshot_texture", loadedImage);
+		image = loadedImage;
 
 		return texture;
 	}
@@ -138,16 +135,10 @@ public final class ScreenshotTexture implements AutoCloseable {
 			image = null;
 		}
 
-		imageFuture.cancel(true);
-
-		if (imageFuture.isDone()) {
-			try {
-				NativeImage image = imageFuture.join();
-				if (image != null) {
-					image.close();
-				}
-			} catch (Exception ignored) {
-			}
+		// if it is still loading, the image is freed at the end of the loading
+		if (!imageFuture.cancel(true) && !imageFuture.isCompletedExceptionally()) {
+			NativeImage loadedImage = imageFuture.join();
+			if (loadedImage != null) loadedImage.close();
 		}
 	}
 }

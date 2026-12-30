@@ -15,6 +15,7 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.function.Supplier;
 
 import me.Azz_9.screenshot_overhaul.client.ImageScaler;
 import me.Azz_9.screenshot_overhaul.client.panorama.Panorama;
@@ -22,28 +23,25 @@ import me.Azz_9.screenshot_overhaul.client.panorama.Panorama;
 public class PanoramaTexture implements AutoCloseable {
 	private static final AtomicInteger ID_COUNTER = new AtomicInteger(0);
 
-	private final CompletableFuture<PanoramaCubeMap> cubeMapFuture;
+	private final CompletableFuture<PanoramaCubeMap> cubeMapFuture = new CompletableFuture<>();
 
 	private volatile boolean closed = false;
 
-	public PanoramaTexture(Panorama panorama, int size) {
-		this.cubeMapFuture = CompletableFuture.supplyAsync(
-				() -> loadData(panorama, size),
-				Util.backgroundExecutor()
-		).thenApplyAsync(
-				data -> {
-					if (data == null) return null;
-					return createCubeMap(data);
-				},
-				MINECRAFT
-		);
+	private PanoramaTexture(Panorama panorama, int size) {
+		this(() -> loadDownscaledImages(panorama, size));
+	}
+
+	/** @param loader called in the background, gives the six faces */
+	PanoramaTexture(Supplier<NativeImage @Nullable []> loader) {
+		CompletableFuture.supplyAsync(() -> closed ? null : loader.get(), Util.backgroundExecutor())
+				.whenCompleteAsync(this::upload, MINECRAFT);
 	}
 
 	public static PanoramaTexture loadThumbnail(Panorama panorama) {
 		return new PanoramaTexture(panorama, 512);
 	}
 
-	private static @Nullable LoadedPanoramaData loadData(Panorama panorama, int size) {
+	private static NativeImage @Nullable [] loadDownscaledImages(Panorama panorama, int size) {
 		NativeImage[] images = loadImages(panorama);
 		if (images == null) return null;
 
@@ -54,28 +52,42 @@ public class PanoramaTexture implements AutoCloseable {
 				))
 				.toList();
 
-		NativeImage[] downscaledImages = CompletableFuture.allOf(futures.toArray(new CompletableFuture[0]))
+		return CompletableFuture.allOf(futures.toArray(new CompletableFuture[0]))
 				.thenApply(v -> futures.stream()
 						.map(CompletableFuture::join)
 						.toArray(NativeImage[]::new)
 				)
 				.join();
-
-		return new LoadedPanoramaData(panorama, downscaledImages);
 	}
 
-	private static PanoramaCubeMap createCubeMap(LoadedPanoramaData data) {
+	/** Makes the cube map from the images, which are not needed afterward, even if the texture was closed in the meantime. */
+	private void upload(NativeImage @Nullable [] images, @Nullable Throwable error) {
+		if (error != null) {
+			cubeMapFuture.completeExceptionally(error);
+			return;
+		}
+		if (images == null) {
+			cubeMapFuture.complete(null);
+			return;
+		}
+
+		try {
+			if (closed) return;
+			PanoramaCubeMap cubeMap = createCubeMap(images);
+			if (!cubeMapFuture.complete(cubeMap)) cubeMap.close();
+		} catch (Throwable t) {
+			cubeMapFuture.completeExceptionally(t);
+		} finally {
+			for (NativeImage image : images) image.close();
+		}
+	}
+
+	private static PanoramaCubeMap createCubeMap(NativeImage[] images) {
 		PanoramaCubeMap cubeMap = new PanoramaCubeMap(
 				Identifier.fromNamespaceAndPath(MOD_ID,
 						"dynamic/panorama_widget_" + ID_COUNTER.getAndIncrement())
 		);
-
-		cubeMap.uploadTexture(data.images());
-
-		for (NativeImage image : data.images()) {
-			image.close();
-		}
-
+		cubeMap.uploadTexture(images);
 		return cubeMap;
 	}
 
@@ -96,19 +108,10 @@ public class PanoramaTexture implements AutoCloseable {
 		if (closed) return;
 		closed = true;
 
-		cubeMapFuture.cancel(true);
-
-		if (cubeMapFuture.isDone()) {
-			try {
-				PanoramaCubeMap cubeMap = cubeMapFuture.join();
-				if (cubeMap != null) {
-					cubeMap.close();
-				}
-			} catch (Exception ignored) {
-			}
+		// if it is still loading, the images are freed by upload
+		if (!cubeMapFuture.cancel(true) && !cubeMapFuture.isCompletedExceptionally()) {
+			PanoramaCubeMap cubeMap = cubeMapFuture.join();
+			if (cubeMap != null) cubeMap.close();
 		}
-	}
-
-	private record LoadedPanoramaData(Panorama panorama, NativeImage[] images) {
 	}
 }
