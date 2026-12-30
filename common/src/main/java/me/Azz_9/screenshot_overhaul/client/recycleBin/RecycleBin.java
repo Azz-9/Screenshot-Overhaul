@@ -5,9 +5,6 @@ import static me.Azz_9.screenshot_overhaul.CommonClass.MINECRAFT;
 import org.jspecify.annotations.Nullable;
 
 import java.io.File;
-import java.io.IOException;
-import java.nio.file.DirectoryNotEmptyException;
-import java.nio.file.Files;
 import java.nio.file.InvalidPathException;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -24,9 +21,9 @@ import me.Azz_9.screenshot_overhaul.client.recycleBin.RecycleBinStorage.Restored
 import me.Azz_9.screenshot_overhaul.client.recycleBin.RecycleBinStorage.Source;
 import me.Azz_9.screenshot_overhaul.client.recycleBin.RecycleBinStorage.StoredFile;
 import me.Azz_9.screenshot_overhaul.client.recycleBin.RecycleBinStorage.StoredItem;
+import me.Azz_9.screenshot_overhaul.client.screenshot.DeleteScreenshot;
 import me.Azz_9.screenshot_overhaul.client.screenshot.Screenshot;
-import me.Azz_9.screenshot_overhaul.client.screenshot.ScreenshotManager;
-import me.Azz_9.screenshot_overhaul.utils.PathUtils;
+import me.Azz_9.screenshot_overhaul.client.screenshot.ScreenshotLibrary;
 
 /**
  * The deleted screenshots and panoramas, kept until the user deletes them for good. Everything here reads or moves
@@ -43,7 +40,7 @@ public final class RecycleBin {
 
 	private static Source toSource(final Screenshot screenshot) {
 		String path = screenshot.pathRelativeToScreenshotDir();
-		return new Source(screenshot.file().toPath(), path, ScreenshotManager.isFavorite(path), ScreenshotManager.isHiddenFromMap(path));
+		return new Source(screenshot.file().toPath(), path, ScreenshotLibrary.states().isFavorite(path), ScreenshotLibrary.states().isHiddenFromMap(path));
 	}
 
 	/** Moves {@code screenshot} to the bin; false when it could not be moved, it is then still at its place. */
@@ -51,7 +48,7 @@ public final class RecycleBin {
 		String path = screenshot.pathRelativeToScreenshotDir();
 		try {
 			storage().recycle(Kind.SCREENSHOT, path, false, List.of(toSource(screenshot)));
-			ScreenshotManager.remove(path);
+			ScreenshotLibrary.states().remove(path);
 			ScreenshotLogger.info("Screenshot {} was moved to the recycle bin.", path);
 			return true;
 		} catch (Exception e) {
@@ -65,34 +62,23 @@ public final class RecycleBin {
 		String path = panorama.pathRelativeToScreenshotDir();
 		try {
 			List<Source> faces = panorama.presentFaces().stream().map(RecycleBin::toSource).toList();
-			storage().recycle(Kind.PANORAMA, path, ScreenshotManager.isFavorite(path), faces);
+			storage().recycle(Kind.PANORAMA, path, ScreenshotLibrary.states().isFavorite(path), faces);
 		} catch (Exception e) {
 			ScreenshotLogger.error("Could not move panorama {} to the recycle bin", path, e);
 			return false;
 		}
 
 		removeStates(panorama);
-		deleteFolderIfEmpty(panorama.folder().toPath());
+		DeleteScreenshot.deletePanoramaFolder(panorama);
 		ScreenshotLogger.info("Panorama {} was moved to the recycle bin.", path);
 		return true;
 	}
 
 	private static void removeStates(final Panorama panorama) {
 		for (Screenshot face : panorama.presentFaces()) {
-			ScreenshotManager.remove(face.pathRelativeToScreenshotDir());
+			ScreenshotLibrary.states().remove(face.pathRelativeToScreenshotDir());
 		}
-		ScreenshotManager.remove(panorama.pathRelativeToScreenshotDir());
-	}
-
-	private static void deleteFolderIfEmpty(final Path folder) {
-		if (PathUtils.isSameDirectory(folder, Config.getAbsoluteScreenshotsDir())) return;
-		try {
-			Files.delete(folder);
-		} catch (DirectoryNotEmptyException _) {
-			// the user keeps something else in it
-		} catch (IOException e) {
-			ScreenshotLogger.warn("Could not delete the folder of the panorama: {}", e.toString());
-		}
+		ScreenshotLibrary.states().remove(panorama.pathRelativeToScreenshotDir());
 	}
 
 	public static List<RecycleBinItem> load() {
@@ -149,10 +135,10 @@ public final class RecycleBin {
 		try {
 			Restored restored = storage().restore(item.stored());
 			MINECRAFT.execute(() -> {
-				if (item.stored().info().favorite()) ScreenshotManager.setFavorite(restored.path(), true);
+				if (item.stored().info().favorite()) ScreenshotLibrary.states().setFavorite(restored.path(), true);
 				restored.files().forEach((file, path) -> {
-					if (file.favorite()) ScreenshotManager.setFavorite(path, true);
-					if (file.hiddenFromMap()) ScreenshotManager.setHiddenFromMap(path, true);
+					if (file.favorite()) ScreenshotLibrary.states().setFavorite(path, true);
+					if (file.hiddenFromMap()) ScreenshotLibrary.states().setHiddenFromMap(path, true);
 				});
 			});
 			ScreenshotLogger.info("{} was restored from the recycle bin as {}.", item.originalPath(), restored.path());

@@ -14,7 +14,7 @@ import me.Azz_9.screenshot_overhaul.client.gui.components.gallery.content.NameWi
 import me.Azz_9.screenshot_overhaul.client.metadata.Metadata;
 import me.Azz_9.screenshot_overhaul.client.metadata.MetadataUtils;
 import me.Azz_9.screenshot_overhaul.client.screenshot.Screenshot;
-import me.Azz_9.screenshot_overhaul.client.screenshot.ScreenshotManager;
+import me.Azz_9.screenshot_overhaul.client.screenshot.ScreenshotLibrary;
 import me.Azz_9.screenshot_overhaul.utils.PathUtils;
 import me.azz_9.flex_lib.client.FlexColors;
 import me.azz_9.flex_lib.client.component.input.TextInput;
@@ -78,14 +78,14 @@ public class ScreenshotEntryWidget extends AbstractGalleryEntryWidget {
 
 		this.thumbnailWidget.setTopLeftButton(EntryToggleButton.createHideFromMap(
 				BUTTON_SIZE,
-				hidden -> ScreenshotManager.setHiddenFromMap(screenshot.pathRelativeToScreenshotDir(), hidden),
-				ScreenshotManager.isHiddenFromMap(screenshot.pathRelativeToScreenshotDir())
+				hidden -> ScreenshotLibrary.states().setHiddenFromMap(screenshot.pathRelativeToScreenshotDir(), hidden),
+				ScreenshotLibrary.states().isHiddenFromMap(screenshot.pathRelativeToScreenshotDir())
 		));
 
 		this.thumbnailWidget.setTopRightButton(EntryToggleButton.createFavorite(
 				BUTTON_SIZE,
-				favorite -> ScreenshotManager.setFavorite(screenshot.pathRelativeToScreenshotDir(), favorite),
-				ScreenshotManager.isFavorite(screenshot.pathRelativeToScreenshotDir())
+				favorite -> ScreenshotLibrary.states().setFavorite(screenshot.pathRelativeToScreenshotDir(), favorite),
+				ScreenshotLibrary.states().isFavorite(screenshot.pathRelativeToScreenshotDir())
 		));
 
 		add(thumbnailWidget);
@@ -147,7 +147,8 @@ public class ScreenshotEntryWidget extends AbstractGalleryEntryWidget {
 	@Override
 	public void revertChanges() {
 		nameWidget.setValue(initialName);
-		screenshot.setMetadata(initialMetadata);
+		// a copy: the editor changes the metadata of the screenshot in place
+		screenshot.setMetadata(Metadata.copyOf(initialMetadata));
 	}
 
 	@Override
@@ -164,7 +165,7 @@ public class ScreenshotEntryWidget extends AbstractGalleryEntryWidget {
 			Path newPath = screenshot.file().toPath().resolveSibling(getName());
 			try {
 				Files.move(oldPath, newPath);
-				ScreenshotManager.changeAbsoluteFilePath(oldPath, newPath);
+				ScreenshotLibrary.states().changeAbsoluteFilePath(oldPath, newPath);
 			} catch (IOException e) {
 				ScreenshotLogger.error("Failed to rename screenshot file : {}", e.getMessage());
 			}

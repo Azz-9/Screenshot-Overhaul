@@ -26,8 +26,7 @@ import me.Azz_9.screenshot_overhaul.client.config.Config;
 import me.Azz_9.screenshot_overhaul.client.metadata.Metadata;
 import me.Azz_9.screenshot_overhaul.client.screenshot.CopyScreenshot;
 import me.Azz_9.screenshot_overhaul.client.screenshot.Screenshot;
-import me.Azz_9.screenshot_overhaul.client.screenshot.ScreenshotList;
-import me.Azz_9.screenshot_overhaul.client.screenshot.ScreenshotManager;
+import me.Azz_9.screenshot_overhaul.client.screenshot.ScreenshotLibrary;
 
 @JourneyMapPlugin(apiVersion = "2.0.0")
 public class JourneyMapIntegration implements IClientPlugin {
@@ -50,12 +49,12 @@ public class JourneyMapIntegration implements IClientPlugin {
 	public static void init() {
 		if (!Config.showScreenshotsOnJourneyMap.value()) return;
 
-		ScreenshotList.whenScreenshotsLoaded(screenshots -> {
+		ScreenshotLibrary.list().whenScreenshotsLoaded(screenshots -> {
 			for (Screenshot screenshot : screenshots) {
 				Metadata metadata = screenshot.getMetadata();
 				Integer x = metadata.getX(), y = metadata.getY(), z = metadata.getZ();
 				Identifier dimension = metadata.getDimension();
-				if (ScreenshotManager.isHiddenFromMap(screenshot.pathRelativeToScreenshotDir())
+				if (ScreenshotLibrary.states().isHiddenFromMap(screenshot.pathRelativeToScreenshotDir())
 						|| !screenshot.hasBeenTakenInTheCurrentWorldOrServer()
 						|| x == null || y == null || z == null || dimension == null)
 					continue;
@@ -86,7 +85,7 @@ public class JourneyMapIntegration implements IClientPlugin {
 									modPopupMenu.addMenuItem(
 											"screenshot_overhaul.hide_from_worldmap",
 											_ -> {
-												ScreenshotManager.setHiddenFromMap(screenshot.pathRelativeToScreenshotDir(), true);
+												ScreenshotLibrary.states().setHiddenFromMap(screenshot.pathRelativeToScreenshotDir(), true);
 												try {
 													api.remove(marker);
 												} catch (Exception e) {

@@ -18,7 +18,7 @@ public abstract class GuiMixin {
 	// On hud render
 	@Inject(method = "extractRenderState", at = @At("HEAD"), cancellable = true)
 	private void extractRenderState(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker, CallbackInfo ci) {
-		if (FutureScreenshotState.suppressHud || CommonClass.hudRenderHook(graphics, deltaTracker)) {
+		if (FutureScreenshotState.suppressHud || CommonClass.hudRenderHook(graphics)) {
 			ci.cancel();
 		}
 	}

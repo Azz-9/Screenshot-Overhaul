@@ -84,7 +84,6 @@ public class FullViewWidget extends Div {
 	private int copyGeneration = 0;
 
 	private final Consumer<Screenshot> onScreenshotChanged;
-	private final Consumer<Screenshot> onDeleteRequested;
 	private final Runnable onClose;
 	private final Runnable onDropFocus;
 	private final Function<Screenshot, Optional<Screenshot>> nextSupplier;
@@ -111,7 +110,6 @@ public class FullViewWidget extends Div {
 	) {
 		this.currentScreenshot = screenshot;
 		this.onScreenshotChanged = onScreenshotChanged;
-		this.onDeleteRequested = onDeleteRequested;
 		this.onClose = onClose;
 		this.onDropFocus = onDropFocus;
 		this.nextSupplier = nextSupplier;

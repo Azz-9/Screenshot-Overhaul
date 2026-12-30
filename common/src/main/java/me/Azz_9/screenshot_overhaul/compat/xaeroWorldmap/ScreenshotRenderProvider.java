@@ -10,7 +10,7 @@ import java.util.Objects;
 
 import me.Azz_9.screenshot_overhaul.client.config.Config;
 import me.Azz_9.screenshot_overhaul.client.screenshot.Screenshot;
-import me.Azz_9.screenshot_overhaul.client.screenshot.ScreenshotList;
+import me.Azz_9.screenshot_overhaul.client.screenshot.ScreenshotLibrary;
 import xaero.map.WorldMapSession;
 import xaero.map.element.render.ElementRenderLocation;
 import xaero.map.element.render.ElementRenderProvider;
@@ -30,7 +30,7 @@ public class ScreenshotRenderProvider extends ElementRenderProvider<Screenshot, 
 		MapWorld mapWorld = WorldMapSession.getCurrentSession().getMapProcessor().getMapWorld();
 		ResourceKey<Level> currentDim = mapWorld.getCurrentDimension().getDimId();
 
-		iterator = ScreenshotList.getScreenshots().stream()
+		iterator = ScreenshotLibrary.list().getScreenshots().stream()
 				.filter(s -> s.hasBeenTakenInTheCurrentWorldOrServer() &&
 						Objects.equals(s.getMetadata().getDimension(), currentDim.identifier()))
 				.iterator();

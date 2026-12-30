@@ -13,7 +13,7 @@ import me.Azz_9.screenshot_overhaul.client.gui.components.gallery.EntryToggleBut
 import me.Azz_9.screenshot_overhaul.client.gui.components.gallery.content.NameWidget;
 import me.Azz_9.screenshot_overhaul.client.panorama.Panorama;
 import me.Azz_9.screenshot_overhaul.client.screenshot.Screenshot;
-import me.Azz_9.screenshot_overhaul.client.screenshot.ScreenshotManager;
+import me.Azz_9.screenshot_overhaul.client.screenshot.ScreenshotLibrary;
 import me.Azz_9.screenshot_overhaul.utils.PathUtils;
 import me.azz_9.flex_lib.client.FlexColors;
 import me.azz_9.flex_lib.client.component.input.TextInput;
@@ -49,8 +49,8 @@ public class PanoramaEntryWidget extends AbstractGalleryEntryWidget {
 
 		thumbnailWidget.setTopRightButton(EntryToggleButton.createFavorite(
 				BUTTON_SIZE,
-				favorite -> ScreenshotManager.setFavorite(panorama.pathRelativeToScreenshotDir(), favorite),
-				ScreenshotManager.isFavorite(panorama.pathRelativeToScreenshotDir())
+				favorite -> ScreenshotLibrary.states().setFavorite(panorama.pathRelativeToScreenshotDir(), favorite),
+				ScreenshotLibrary.states().isFavorite(panorama.pathRelativeToScreenshotDir())
 		));
 
 		add(thumbnailWidget);
@@ -135,8 +135,8 @@ public class PanoramaEntryWidget extends AbstractGalleryEntryWidget {
 		Path newPath = oldPath.resolveSibling(getName());
 		try {
 			Files.move(oldPath, newPath);
-			// keeps the favorite state, which is indexed by path
-			ScreenshotManager.changeAbsoluteFilePath(oldPath, newPath);
+			// keeps the states of the panorama and of its faces, which are indexed by path
+			ScreenshotLibrary.states().changeAbsoluteFilePath(oldPath, newPath);
 		} catch (IOException e) {
 			ScreenshotLogger.error("Failed to rename panorama folder : {}", e.getMessage());
 		}

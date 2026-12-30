@@ -4,30 +4,24 @@ import static me.Azz_9.screenshot_overhaul.Constants.MOD_ID;
 
 import com.mojang.blaze3d.platform.InputConstants;
 
-import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
-import net.minecraft.util.Ease;
 
 import org.jspecify.annotations.Nullable;
 
-import java.nio.file.Path;
-import java.util.ArrayList;
-import java.util.Iterator;
-import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
 import me.Azz_9.screenshot_overhaul.client.Colors;
+import me.Azz_9.screenshot_overhaul.client.ScreenshotFlash;
 import me.Azz_9.screenshot_overhaul.client.config.Config;
 import me.Azz_9.screenshot_overhaul.client.panorama.Panorama;
 import me.Azz_9.screenshot_overhaul.client.panorama.PanoramaHolder;
 import me.Azz_9.screenshot_overhaul.client.preview.ScreenshotPreview;
-import me.Azz_9.screenshot_overhaul.client.screenshot.ScreenshotList;
-import me.Azz_9.screenshot_overhaul.client.screenshot.ScreenshotManager;
+import me.Azz_9.screenshot_overhaul.client.screenshot.ScreenshotLibrary;
 import me.Azz_9.screenshot_overhaul.compat.journeyMap.JourneyMapIntegration;
 import me.Azz_9.screenshot_overhaul.platform.Services;
 import me.azz_9.flex_lib.client.FlexKeybinds;
@@ -47,10 +41,8 @@ public class CommonClass {
 
 	private static @Nullable KeyMapping panoramaScreenshot;
 
-	private static final List<RunnableState> runnableStates = new ArrayList<>();
-
-	public static final int FLASH_DURATION = 1000;
-	public static long lastScreenshotTime = -1;
+	public static final TickScheduler TICK_SCHEDULER = new TickScheduler();
+	public static final ScreenshotFlash SCREENSHOT_FLASH = new ScreenshotFlash(System::currentTimeMillis);
 
 	public static @Nullable KeyMapping getPanoramaScreenshotKeybind() {
 		return panoramaScreenshot;
@@ -70,9 +62,8 @@ public class CommonClass {
 		MINECRAFT = Minecraft.getInstance();
 
 		// the config is loaded when Config is first used
-		Config.screenshotsDir.addListener(CommonClass::onScreenshotDirectoryChanged);
-		// the list skips the recycle bin when it is inside the screenshots directory
-		Config.recycleBinDir.addListener(_ -> ScreenshotList.onScreenshotDirectoryChanged());
+		Config.screenshotsDir.addListener(_ -> ScreenshotLibrary.onScreenshotsDirectoryChanged());
+		Config.recycleBinDir.addListener(_ -> ScreenshotLibrary.onRecycleBinDirectoryChanged());
 		FlexConfigs.registerScreen(Constants.MOD_ID, Config::screen);
 
 		if (FlexMods.isJourneyMapLoaded()) {
@@ -80,11 +71,10 @@ public class CommonClass {
 		}
 
 		// load screenshots
-		ScreenshotList.loadAsync();
-		ScreenshotManager.load();
+		ScreenshotLibrary.load();
 		Optional<UUID> selectedPanoramaUUID = Config.selectedPanoramaUUID.value();
 		if (selectedPanoramaUUID.isPresent()) {
-			ScreenshotList.whenPanoramasLoaded(panoramas -> {
+			ScreenshotLibrary.list().whenPanoramasLoaded(panoramas -> {
 				Panorama selectedPanorama = null;
 				for (Panorama panorama : panoramas) {
 					if (selectedPanoramaUUID.get().equals(panorama.uuid())) {
@@ -95,16 +85,7 @@ public class CommonClass {
 			});
 		}
 
-		Services.PLATFORM.registerOnStartTickEvent(() -> {
-			Iterator<RunnableState> iterator = runnableStates.iterator();
-			while (iterator.hasNext()) {
-				RunnableState runnableState = iterator.next();
-				runnableState.tick();
-				if (runnableState.runIfEndOfCooldown()) {
-					iterator.remove();
-				}
-			}
-		});
+		Services.PLATFORM.registerOnStartTickEvent(TICK_SCHEDULER::tick);
 
 		Services.PLATFORM.registerOnJoinWorldEvent(() -> {
 			if (FlexMods.isJourneyMapLoaded()) {
@@ -118,14 +99,11 @@ public class CommonClass {
 		panoramaScreenshot = FlexKeybinds.register(new KeyMapping("screenshot_overhaul.controls.panorama_screenshot", InputConstants.Type.KEYSYM, InputConstants.KEY_F9, KEYBIND_CATEGORY));
 	}
 
-	public static void handleKeybindsHook() {
-	}
-
 	// return whether the base render method should be canceled
-	public static boolean hudRenderHook(final GuiGraphicsExtractor graphics, final DeltaTracker deltaTracker) {
+	public static boolean hudRenderHook(final GuiGraphicsExtractor graphics) {
 		// screenshot preview
 		if (MINECRAFT.screen == null && !MINECRAFT.options.hideGui)
-			ScreenshotPreview.render(graphics, 0, 0, deltaTracker.getGameTimeDeltaPartialTick(true));
+			ScreenshotPreview.render(graphics);
 
 		// screenshot flash
 		if (MINECRAFT.screen == null)
@@ -139,43 +117,14 @@ public class CommonClass {
 	}
 
 	private static void renderScreenshotFlash(GuiGraphicsExtractor graphics) {
-		long elapsed = System.currentTimeMillis() - lastScreenshotTime;
-		if (Config.screenshotFlash.value() && elapsed < FLASH_DURATION) {
-			graphics.fill(0, 0, graphics.guiWidth(), graphics.guiHeight(), ARGB.color(1 - Ease.outCubic((float) elapsed / FLASH_DURATION), Colors.WHITE));
+		float opacity = SCREENSHOT_FLASH.opacity();
+		if (Config.screenshotFlash.value() && opacity > 0) {
+			graphics.fill(0, 0, graphics.guiWidth(), graphics.guiHeight(), ARGB.color(opacity, Colors.WHITE));
 		}
 	}
 
-	private static void onScreenshotDirectoryChanged(Path path) {
-		ScreenshotList.onScreenshotDirectoryChanged();
-		ScreenshotManager.onScreenshotDirectoryChanged(path);
-	}
-
+	/** Can be called from any thread, unlike the scheduler. */
 	public static void runLater(Runnable runnable, int delayTicks) {
-		MINECRAFT.execute(() -> runnableStates.add(new RunnableState(runnable, delayTicks)));
-	}
-
-	private static class RunnableState {
-		private final Runnable runnable;
-		private int cooldownTicks;
-
-		private RunnableState(final Runnable runnable, int delayTicks) {
-			this.runnable = runnable;
-			this.cooldownTicks = delayTicks;
-		}
-
-		private void tick() {
-			if (cooldownTicks > 0) {
-				cooldownTicks--;
-			}
-		}
-
-		private boolean runIfEndOfCooldown() {
-			if (cooldownTicks <= 0) {
-				runnable.run();
-				return true;
-			}
-
-			return false;
-		}
+		MINECRAFT.execute(() -> TICK_SCHEDULER.schedule(runnable, delayTicks));
 	}
 }

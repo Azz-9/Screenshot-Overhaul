@@ -24,7 +24,7 @@ import me.Azz_9.screenshot_overhaul.client.gui.components.toasts.CustomToastId;
 import me.Azz_9.screenshot_overhaul.client.recycleBin.RecycleBin;
 import me.Azz_9.screenshot_overhaul.client.recycleBin.RecycleBinItem;
 import me.Azz_9.screenshot_overhaul.client.screenshot.DeleteScreenshot;
-import me.Azz_9.screenshot_overhaul.client.screenshot.ScreenshotManager;
+import me.Azz_9.screenshot_overhaul.client.screenshot.ScreenshotLibrary;
 import me.azz_9.flex_lib.client.component.Div;
 import me.azz_9.flex_lib.client.component.button.FlexButton;
 import me.azz_9.flex_lib.client.config.gui.Clicks;
@@ -191,7 +191,7 @@ public class RecycleBinScreen extends FlexScreen {
 	@Override
 	public void onClose() {
 		// the states of the restored screenshots, and the sort order
-		ScreenshotManager.save();
+		ScreenshotLibrary.states().save();
 		super.onClose();
 		Config.CONFIG.trySave();
 	}

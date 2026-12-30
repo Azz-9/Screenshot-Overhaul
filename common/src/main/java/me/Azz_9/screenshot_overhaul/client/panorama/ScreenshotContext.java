@@ -21,4 +21,13 @@ public class ScreenshotContext {
 			ADVANCEMENT.remove();
 		}
 	}
+
+	public static void runWithPanoramaFace(PanoramaFaceContext face, Runnable task) {
+		PANORAMA_FACE.set(face);
+		try {
+			task.run();
+		} finally {
+			PANORAMA_FACE.remove();
+		}
+	}
 }
