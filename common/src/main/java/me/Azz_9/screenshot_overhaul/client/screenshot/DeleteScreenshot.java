@@ -6,7 +6,10 @@ import net.minecraft.client.gui.components.toasts.SystemToast;
 import net.minecraft.network.chat.Component;
 
 import java.io.File;
+import java.io.IOException;
+import java.nio.file.DirectoryNotEmptyException;
 import java.nio.file.Files;
+import java.nio.file.Path;
 
 import me.Azz_9.screenshot_overhaul.ScreenshotLogger;
 import me.Azz_9.screenshot_overhaul.client.config.Config;
@@ -14,6 +17,7 @@ import me.Azz_9.screenshot_overhaul.client.gui.components.toasts.CustomToastId;
 import me.Azz_9.screenshot_overhaul.client.metadata.Metadata;
 import me.Azz_9.screenshot_overhaul.client.panorama.Panorama;
 import me.Azz_9.screenshot_overhaul.client.recycleBin.RecycleBin;
+import me.Azz_9.screenshot_overhaul.utils.PathUtils;
 
 /** Moves the screenshots to the {@link RecycleBin}, or deletes them for good when the user does not want it. */
 public class DeleteScreenshot {
@@ -24,7 +28,7 @@ public class DeleteScreenshot {
 	private static boolean deletePermanently(Screenshot screenshot) {
 		try {
 			Files.delete(screenshot.file().toPath());
-			ScreenshotManager.remove(screenshot.pathRelativeToScreenshotDir());
+			ScreenshotLibrary.states().remove(screenshot.pathRelativeToScreenshotDir());
 			ScreenshotLogger.info("Screenshot " + screenshot.pathRelativeToScreenshotDir() + " was deleted.");
 			return true;
 		} catch (Exception e) {
@@ -52,20 +56,28 @@ public class DeleteScreenshot {
 	}
 
 	private static boolean deletePanoramaPermanently(Panorama panorama) {
-		try {
-			// delete each faces
-			for (Screenshot face : panorama.presentFaces()) {
-				deletePermanently(face);
-			}
-			// try deleting the folder if it's empty
-			Files.delete(panorama.folder().toPath());
-			ScreenshotManager.remove(panorama.pathRelativeToScreenshotDir());
+		boolean allDeleted = true;
+		for (Screenshot face : panorama.presentFaces()) {
+			allDeleted &= deletePermanently(face) || !face.file().exists();
+		}
+		if (!allDeleted) return false;
 
-			ScreenshotLogger.info("Panorama " + panorama.pathRelativeToScreenshotDir() + " was deleted.");
-			return true;
-		} catch (Exception e) {
-			ScreenshotLogger.error("Could not delete panorama: " + panorama.pathRelativeToScreenshotDir() + " " + e);
-			return false;
+		deletePanoramaFolder(panorama);
+		ScreenshotLibrary.states().remove(panorama.pathRelativeToScreenshotDir());
+		ScreenshotLogger.info("Panorama " + panorama.pathRelativeToScreenshotDir() + " was deleted.");
+		return true;
+	}
+
+	/** Deletes the folder of {@code panorama}, whose faces are gone, unless it is still useful. */
+	public static void deletePanoramaFolder(Panorama panorama) {
+		Path folder = panorama.folder().toPath();
+		if (PathUtils.isSameDirectory(folder, Config.getAbsoluteScreenshotsDir())) return;
+		try {
+			Files.delete(folder);
+		} catch (DirectoryNotEmptyException _) {
+			// the user keeps something else in it
+		} catch (IOException e) {
+			ScreenshotLogger.warn("Could not delete the folder of the panorama: {}", e.toString());
 		}
 	}
 }
