@@ -1,6 +1,5 @@
 package me.Azz_9.screenshot_overhaul.client.screenshot;
 
-import static me.Azz_9.screenshot_overhaul.CommonClass.MINECRAFT;
 import static me.Azz_9.screenshot_overhaul.client.panorama.Panorama.firstFace;
 
 import org.jspecify.annotations.Nullable;
@@ -10,50 +9,73 @@ import java.io.IOException;
 import java.nio.file.*;
 import java.nio.file.attribute.BasicFileAttributes;
 import java.util.*;
+import java.util.concurrent.Executor;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
 
 import me.Azz_9.screenshot_overhaul.ScreenshotLogger;
-import me.Azz_9.screenshot_overhaul.client.config.Config;
 import me.Azz_9.screenshot_overhaul.client.metadata.Metadata;
 import me.Azz_9.screenshot_overhaul.client.metadata.MetadataUtils;
 import me.Azz_9.screenshot_overhaul.client.panorama.Panorama;
-import me.Azz_9.screenshot_overhaul.compat.journeyMap.JourneyMapIntegration;
 import me.Azz_9.screenshot_overhaul.utils.PathUtils;
-import me.azz_9.flex_lib.platform.FlexMods;
 
-public class ScreenshotList {
+/**
+ * The images of a directory and of its subdirectories, read in the background, then kept up to date by watching it. The
+ * panoramas are deduced from them.
+ */
+public final class ScreenshotList {
 	private static final List<String> ACCEPTED_SCREENSHOT_FILE_EXTENSIONS = List.of(".png");
 	private static final int MAX_READ_ATTEMPTS = 10;
 	private static final int READ_DELAY_MS = 50;
 
-	private static final List<Screenshot> screenshots = new ArrayList<>();
-	private static final Object lock = new Object();
+	private final Supplier<Path> directory;
+	private final Supplier<Path> recycleBinDirectory;
+	private final Executor renderThread;
+	private final Runnable onAnyChange;
 
-	private static volatile boolean loaded = false;
-	private static volatile boolean loading = false;
+	private final List<Screenshot> screenshots = new ArrayList<>();
+	private final Object lock = new Object();
 
-	private static final List<Runnable> pendingLoadCallbacks = new ArrayList<>();
-	private static @Nullable Consumer<List<Screenshot>> onChangeListener = null;
+	private volatile boolean loaded = false;
+	private volatile boolean loading = false;
 
-	private static final Map<WatchKey, Path> watchedDirs = new HashMap<>();
-	private static @Nullable WatchService currentWatcher;
-	private static @Nullable Thread currentWatchThread;
+	private final List<Runnable> pendingLoadCallbacks = new ArrayList<>();
+	private @Nullable Consumer<List<Screenshot>> onChangeListener = null;
 
+	private final Map<WatchKey, Path> watchedDirs = new HashMap<>();
+	private @Nullable WatchService currentWatcher;
+	private @Nullable Thread currentWatchThread;
+	private boolean stopped = false;
 
-	private ScreenshotList() {
+	/**
+	 * The directories are asked for each time they are read, call {@link #onDirectoryChanged} when one is another.
+	 *
+	 * @param recycleBinDirectory skipped if it is inside the directory
+	 * @param renderThread        runs what the list calls back from its own threads
+	 * @param onAnyChange         called when a file was added or removed, besides the listener
+	 */
+	public ScreenshotList(
+			final Supplier<Path> directory,
+			final Supplier<Path> recycleBinDirectory,
+			final Executor renderThread,
+			final Runnable onAnyChange
+	) {
+		this.directory = directory;
+		this.recycleBinDirectory = recycleBinDirectory;
+		this.renderThread = renderThread;
+		this.onAnyChange = onAnyChange;
 	}
 
-	public static void loadAsync() {
+	public void loadAsync() {
 		synchronized (lock) {
 			if (loading || loaded) return;
 			loading = true;
 		}
-		runAsync("screenshot-loader", ScreenshotList::startWatchService);
+		runAsync("screenshot-loader", this::startWatchService);
 	}
 
-	public static void reloadAsync() {
+	public void reloadAsync() {
 		synchronized (lock) {
 			if (!loaded) return;
 			loaded = false;
@@ -61,11 +83,11 @@ public class ScreenshotList {
 		runAsync("screenshot-reloader", null);
 	}
 
-	private static void runAsync(String threadName, @Nullable Runnable onComplete) {
+	private void runAsync(String threadName, @Nullable Runnable onComplete) {
 		Thread thread = new Thread(() -> {
 			List<Screenshot> result = new ArrayList<>();
 			try {
-				walkFollowingLinks(Config.getAbsoluteScreenshotsDir(), dir -> {
+				walkFollowingLinks(directory.get(), dir -> {
 				}, path -> {
 					if (!isScreenshot(path)) return;
 
@@ -95,15 +117,15 @@ public class ScreenshotList {
 		thread.start();
 	}
 
-	public static void whenScreenshotsLoaded(Consumer<List<Screenshot>> onLoaded) {
-		whenLoadedInternal(onLoaded, ScreenshotList::getScreenshots);
+	public void whenScreenshotsLoaded(Consumer<List<Screenshot>> onLoaded) {
+		whenLoadedInternal(onLoaded, this::getScreenshots);
 	}
 
-	public static void whenPanoramasLoaded(Consumer<List<Panorama>> onLoaded) {
-		whenLoadedInternal(onLoaded, ScreenshotList::getPanoramas);
+	public void whenPanoramasLoaded(Consumer<List<Panorama>> onLoaded) {
+		whenLoadedInternal(onLoaded, this::getPanoramas);
 	}
 
-	private static <T> void whenLoadedInternal(Consumer<T> onLoaded, Supplier<T> supplier) {
+	private <T> void whenLoadedInternal(Consumer<T> onLoaded, Supplier<T> supplier) {
 		synchronized (lock) {
 			if (loaded) {
 				onLoaded.accept(supplier.get());
@@ -113,7 +135,7 @@ public class ScreenshotList {
 		}
 	}
 
-	private static void runPendingCallbacks() {
+	private void runPendingCallbacks() {
 		List<Runnable> callbacks;
 
 		synchronized (lock) {
@@ -121,10 +143,10 @@ public class ScreenshotList {
 			pendingLoadCallbacks.clear();
 		}
 
-		MINECRAFT.execute(() -> callbacks.forEach(Runnable::run));
+		renderThread.execute(() -> callbacks.forEach(Runnable::run));
 	}
 
-	public static List<Screenshot> getScreenshots() {
+	public List<Screenshot> getScreenshots() {
 		synchronized (lock) {
 			if (!loaded) return Collections.emptyList();
 			return List.copyOf(screenshots);
@@ -135,7 +157,7 @@ public class ScreenshotList {
 	 * Retourne la liste des panoramas déduits des métadonnées, triés par date de la face 0
 	 * (ou à défaut la première face présente), du plus récent au plus ancien.
 	 */
-	public static List<Panorama> getPanoramas() {
+	public List<Panorama> getPanoramas() {
 		synchronized (lock) {
 			if (!loaded) return Collections.emptyList();
 
@@ -175,17 +197,17 @@ public class ScreenshotList {
 		}
 	}
 
-	public static void setOnChangeListener(Consumer<List<Screenshot>> listener) {
+	public void setOnChangeListener(Consumer<List<Screenshot>> listener) {
 		synchronized (lock) {
 			onChangeListener = listener;
 		}
 	}
 
-	public static boolean isLoaded() {
+	public boolean isLoaded() {
 		return loaded;
 	}
 
-	private static void notifyChange() {
+	private void notifyChange() {
 		Consumer<List<Screenshot>> listener;
 		List<Screenshot> snapshot;
 		synchronized (lock) {
@@ -193,26 +215,32 @@ public class ScreenshotList {
 			snapshot = List.copyOf(screenshots);
 		}
 		if (listener != null) {
-			MINECRAFT.execute(() -> {
+			renderThread.execute(() -> {
 				listener.accept(snapshot);
 			});
 		}
-		if (FlexMods.isJourneyMapLoaded()) {
-			MINECRAFT.execute(JourneyMapIntegration::onScreenshotListChange);
-		}
+		renderThread.execute(onAnyChange);
 	}
 
-	public static void onScreenshotDirectoryChanged() {
+	public void onDirectoryChanged() {
 		synchronized (lock) {
 			if (!loaded) return;
 			loaded = false;
 			stopWatchService();
 		}
 
-		runAsync("screenshot-loader", ScreenshotList::startWatchService);
+		runAsync("screenshot-loader", this::startWatchService);
 	}
 
-	private static void stopWatchService() {
+	/** The list does not change by itself anymore. */
+	void stopWatching() {
+		synchronized (lock) {
+			stopped = true;
+			stopWatchService();
+		}
+	}
+
+	private void stopWatchService() {
 		if (currentWatchThread != null) {
 			currentWatchThread.interrupt();
 			currentWatchThread = null;
@@ -227,80 +255,21 @@ public class ScreenshotList {
 		watchedDirs.clear();
 	}
 
-	private static void startWatchService() {
+	private void startWatchService() {
 		try {
 			// the thread keeps its own watcher: the field may already hold the one of the next directory
 			WatchService watcher = FileSystems.getDefault().newWatchService();
 			synchronized (lock) {
+				if (stopped) {
+					watcher.close();
+					return;
+				}
 				currentWatcher = watcher;
 			}
 
-			Path root = Config.getAbsoluteScreenshotsDir();
+			watchTree(watcher, directory.get());
 
-			walkFollowingLinks(root, dir -> {
-				try {
-					registerDirectory(watcher, dir);
-				} catch (IOException e) {
-					ScreenshotLogger.warn("Could not watch directory {}: {}", dir, e.getMessage());
-				}
-			}, file -> {
-			});
-
-			Thread watchThread = new Thread(() -> {
-				try {
-					while (true) {
-						WatchKey key = watcher.take();
-						Path dir;
-						synchronized (lock) {
-							dir = watchedDirs.get(key);
-						}
-						if (dir == null) {
-							boolean valid = key.reset();
-							if (!valid) {
-								synchronized (lock) {
-									watchedDirs.remove(key);
-								}
-							}
-							continue;
-						}
-
-						for (WatchEvent<?> event : key.pollEvents()) {
-							Path changed = (Path) event.context();
-							Path fullPath = dir.resolve(changed);
-
-							if (event.kind() == StandardWatchEventKinds.ENTRY_CREATE) {
-								if (Files.isDirectory(fullPath)) {
-									if (!watchNewDirectory(watcher, fullPath)) continue;
-								} else {
-									if (!isScreenshot(fullPath) || !addScreenshot(fullPath)) continue;
-								}
-							} else if (event.kind() == StandardWatchEventKinds.ENTRY_DELETE) {
-								synchronized (lock) {
-									watchedDirs.entrySet().removeIf(entry ->
-											entry.getValue().startsWith(fullPath)
-									);
-									screenshots.removeIf(screenshot ->
-											screenshot.file().toPath().startsWith(fullPath)
-									);
-								}
-							}
-
-							notifyChange();
-						}
-
-						key.reset();
-					}
-				} catch (InterruptedException e) {
-					Thread.currentThread().interrupt();
-				} catch (ClosedWatchServiceException ignored) {
-					// closed by stopWatchService
-				} finally {
-					try {
-						watcher.close();
-					} catch (IOException ignored) {
-					}
-				}
-			}, "screenshot-watcher");
+			Thread watchThread = new Thread(() -> watch(watcher), "screenshot-watcher");
 			watchThread.setDaemon(true);
 			synchronized (lock) {
 				currentWatchThread = watchThread;
@@ -312,14 +281,103 @@ public class ScreenshotList {
 		}
 	}
 
+	/** Follows the changes until {@code watcher} is closed. */
+	private void watch(WatchService watcher) {
+		try (watcher) {
+			while (true) handleKey(watcher, watcher.take());
+		} catch (InterruptedException e) {
+			Thread.currentThread().interrupt();
+		} catch (ClosedWatchServiceException _) {
+			// closed by stopWatchService
+		} catch (IOException e) {
+			ScreenshotLogger.warn("Could not close the watch service: {}", e.getMessage());
+		}
+	}
+
+	private void handleKey(WatchService watcher, WatchKey key) {
+		Path dir;
+		synchronized (lock) {
+			dir = watchedDirs.get(key);
+		}
+		// if it is not known yet, the reset gives its events again
+		if (dir != null) {
+			List<WatchEvent<?>> events = key.pollEvents();
+			if (events.stream().anyMatch(event -> event.kind() == StandardWatchEventKinds.OVERFLOW)) {
+				if (rescan(watcher, dir)) notifyChange();
+			} else {
+				for (WatchEvent<?> event : events) {
+					if (handleEvent(watcher, event.kind(), dir.resolve((Path) event.context()))) notifyChange();
+				}
+			}
+		}
+
+		if (!key.reset()) {
+			synchronized (lock) {
+				watchedDirs.remove(key);
+			}
+		}
+	}
+
+	/**
+	 * @return true if the list may have changed
+	 */
+	private boolean handleEvent(WatchService watcher, WatchEvent.Kind<?> kind, Path path) {
+		if (kind == StandardWatchEventKinds.ENTRY_CREATE) {
+			if (Files.isDirectory(path)) return watchNewDirectory(watcher, path);
+			return isScreenshot(path) && addScreenshot(watcher, path);
+		}
+
+		synchronized (lock) {
+			watchedDirs.values().removeIf(dir -> dir.startsWith(path));
+			screenshots.removeIf(screenshot -> screenshot.file().toPath().startsWith(path));
+		}
+		return true;
+	}
+
+	/**
+	 * Compares the list with what {@code directory} holds: when too many files change at once, the system gives up telling
+	 * which ones.
+	 *
+	 * @return true if the list changed
+	 */
+	private boolean rescan(WatchService watcher, Path directory) {
+		Set<Path> files = watchTree(watcher, directory);
+
+		boolean changed;
+		Set<File> known;
+		synchronized (lock) {
+			if (watcher != currentWatcher) return false;
+			changed = screenshots.removeIf(screenshot -> {
+				Path path = screenshot.file().toPath();
+				return path.startsWith(directory) && !files.contains(path) && !Files.exists(path);
+			});
+			known = screenshots.stream().map(Screenshot::file).collect(Collectors.toSet());
+		}
+
+		for (Path path : files) {
+			File file = path.toFile();
+			if (known.contains(file) || !isScreenshot(path)) continue;
+
+			Metadata metadata;
+			try {
+				// without the delay of the retries: there are many files, most of them fully written
+				metadata = MetadataUtils.read(file);
+			} catch (Exception e) {
+				metadata = readMetadataWithRetry(file);
+			}
+			changed |= add(watcher, new Screenshot(file, metadata));
+		}
+		return changed;
+	}
+
 	/**
 	 * Walks the tree under {@code root}, following symbolic links (including {@code root} itself).
 	 * The visited paths keep the link path as prefix, so they can be relativized against {@code root}.
 	 * Unreadable entries and link cycles are logged and skipped. So is the recycle bin, which the user may have put
 	 * inside the screenshots directory.
 	 */
-	private static void walkFollowingLinks(Path root, Consumer<Path> onDirectory, Consumer<Path> onFile) throws IOException {
-		Path recycleBin = Config.getAbsoluteRecycleBinDir();
+	private void walkFollowingLinks(Path root, Consumer<Path> onDirectory, Consumer<Path> onFile) throws IOException {
+		Path recycleBin = recycleBinDirectory.get();
 		Files.walkFileTree(root, EnumSet.of(FileVisitOption.FOLLOW_LINKS), Integer.MAX_VALUE, new SimpleFileVisitor<>() {
 			@Override
 			public FileVisitResult preVisitDirectory(Path dir, BasicFileAttributes attrs) {
@@ -354,7 +412,20 @@ public class ScreenshotList {
 	 *
 	 * @return true if at least one screenshot was added
 	 */
-	private static boolean watchNewDirectory(WatchService watcher, Path directory) {
+	private boolean watchNewDirectory(WatchService watcher, Path directory) {
+		boolean added = false;
+		for (Path file : watchTree(watcher, directory)) {
+			if (isScreenshot(file)) added |= addScreenshot(watcher, file);
+		}
+		return added;
+	}
+
+	/**
+	 * Watches {@code directory} and its subdirectories.
+	 *
+	 * @return the files in them
+	 */
+	private Set<Path> watchTree(WatchService watcher, Path directory) {
 		Set<Path> directories = new HashSet<>();
 		Set<Path> files = new LinkedHashSet<>();
 		try {
@@ -375,38 +446,42 @@ public class ScreenshotList {
 		} catch (IOException e) {
 			ScreenshotLogger.warn("Could not read directory {}: {}", directory, e.getMessage());
 		}
-
-		boolean added = false;
-		for (Path file : files) {
-			if (isScreenshot(file)) added |= addScreenshot(file);
-		}
-		return added;
+		return files;
 	}
 
 	/**
 	 * @return false if the screenshot was already in the list
 	 */
-	private static boolean addScreenshot(Path path) {
+	private boolean addScreenshot(WatchService watcher, Path path) {
 		File file = path.toFile();
 		// a file can be reported both by the directory walk and by its own creation event
 		synchronized (lock) {
-			if (screenshots.stream().anyMatch(screenshot -> screenshot.file().equals(file))) return false;
+			if (contains(file)) return false;
 		}
-
-		Screenshot screenshot = new Screenshot(file, readMetadataWithRetry(file));
-		synchronized (lock) {
-			screenshots.add(screenshot);
-		}
-		return true;
+		return add(watcher, new Screenshot(file, readMetadataWithRetry(file)));
 	}
 
-	private static void registerDirectory(WatchService watcher, Path dir) throws IOException {
+	/**
+	 * @return false if the screenshot was already in the list, or if the list is now the one of another directory
+	 */
+	private boolean add(WatchService watcher, Screenshot screenshot) {
+		synchronized (lock) {
+			if (watcher != currentWatcher || contains(screenshot.file())) return false;
+			return screenshots.add(screenshot);
+		}
+	}
+
+	private boolean contains(File file) {
+		return screenshots.stream().anyMatch(screenshot -> screenshot.file().equals(file));
+	}
+
+	private void registerDirectory(WatchService watcher, Path dir) throws IOException {
 		WatchKey key = dir.register(watcher,
 				StandardWatchEventKinds.ENTRY_CREATE,
 				StandardWatchEventKinds.ENTRY_DELETE
 		);
 		synchronized (lock) {
-		watchedDirs.put(key, dir);
+			watchedDirs.put(key, dir);
 		}
 	}
 

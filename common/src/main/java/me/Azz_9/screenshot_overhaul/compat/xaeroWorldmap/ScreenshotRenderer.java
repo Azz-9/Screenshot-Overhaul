@@ -29,23 +29,8 @@ public class ScreenshotRenderer extends ElementRenderer<Screenshot, ScreenshotRe
 	private static final double THUMBNAIL_ZOOM_THRESHOLD = 1.5;
 	public static final int THUMB_W = 128;
 	public static final int THUMB_H = 72;
-	private static final long ANIMATION_DURATION_MS = 150;
 
-	private static final class HoverState {
-		long timestampMs;
-		boolean hovering;
-
-		float getProgress() {
-			float p = (float) (System.currentTimeMillis() - timestampMs) / ANIMATION_DURATION_MS;
-			return hovering ? Math.min(1f, p) : Math.max(0f, 1f - p);
-		}
-
-		boolean isDone() {
-			return !hovering && getProgress() == 0f;
-		}
-	}
-
-	private final Map<Path, HoverState> hoverStates = new HashMap<>();
+	private final Map<Path, HoverAnimation> hoverAnimations = new HashMap<>();
 
 	public ScreenshotRenderer() {
 		super(new ScreenshotRenderContext(), new ScreenshotRenderProvider(), new ScreenshotReader());
@@ -83,33 +68,18 @@ public class ScreenshotRenderer extends ElementRenderer<Screenshot, ScreenshotRe
 
 		// --- Mise à jour de l'état hover ---
 		Path key = screenshot.file().toPath();
-		HoverState state = hoverStates.get(key);
-
-		if (hovered) {
-			if (state == null) {
-				state = new HoverState();
-				state.hovering = true;
-				state.timestampMs = System.currentTimeMillis();
-				hoverStates.put(key, state);
-			} else if (!state.hovering) {
-				// était en train de sortir, on repart depuis le progress actuel
-				float currentProgress = state.getProgress();
-				state.hovering = true;
-				state.timestampMs = System.currentTimeMillis() - (long) (currentProgress * ANIMATION_DURATION_MS);
-			}
-		} else {
-			if (state != null && state.hovering) {
-				float currentProgress = state.getProgress();
-				state.hovering = false;
-				state.timestampMs = System.currentTimeMillis() - (long) ((1f - currentProgress) * ANIMATION_DURATION_MS);
-			}
+		HoverAnimation animation = hoverAnimations.get(key);
+		if (hovered && animation == null) {
+			animation = new HoverAnimation(System::currentTimeMillis);
+			hoverAnimations.put(key, animation);
 		}
+		if (animation != null) animation.setHovered(hovered);
 
-		float hoverProgress = state != null ? state.getProgress() : 0f;
+		float hoverProgress = animation != null ? animation.progress() : 0f;
 
 		// Nettoyage des états terminés (pas à chaque frame, mais c'est négligeable)
-		if (state != null && state.isDone()) {
-			hoverStates.remove(key);
+		if (animation != null && animation.isDone()) {
+			hoverAnimations.remove(key);
 		}
 
 		matrixStack.translate(partialX, partialY, 0.0);

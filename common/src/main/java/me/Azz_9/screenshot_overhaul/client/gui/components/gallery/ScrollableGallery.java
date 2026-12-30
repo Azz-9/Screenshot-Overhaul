@@ -18,8 +18,7 @@ import me.Azz_9.screenshot_overhaul.client.Colors;
 import me.Azz_9.screenshot_overhaul.client.CommonSprites;
 import me.Azz_9.screenshot_overhaul.client.config.Config;
 import me.Azz_9.screenshot_overhaul.client.gui.screen.RecycleBinScreen;
-import me.Azz_9.screenshot_overhaul.client.screenshot.ScreenshotList;
-import me.Azz_9.screenshot_overhaul.client.screenshot.ScreenshotManager;
+import me.Azz_9.screenshot_overhaul.client.screenshot.ScreenshotLibrary;
 import me.azz_9.flex_lib.client.component.Div;
 import me.azz_9.flex_lib.client.component.FlexText;
 import me.azz_9.flex_lib.client.component.button.FlexCycleButton;
@@ -148,7 +147,7 @@ public abstract class ScrollableGallery<T extends AbstractGalleryEntryWidget> ex
 
 	/** Whether the content of the gallery is still being read from the disk. */
 	protected boolean isLoading() {
-		return !ScreenshotList.isLoaded();
+		return !ScreenshotLibrary.list().isLoaded();
 	}
 
 	/** The folder shown by the "open folder" button. */
@@ -369,7 +368,7 @@ public abstract class ScrollableGallery<T extends AbstractGalleryEntryWidget> ex
 
 	protected boolean isEntryVisible(T entry, FilterMode mode, String query) {
 		String q = normalize(query);
-		boolean visibleWithFilter = mode == FilterMode.ALL || mode == FilterMode.FAVORITES && ScreenshotManager.isFavorite(entry.getPathRelativeToScreenshotDir());
+		boolean visibleWithFilter = mode == FilterMode.ALL || mode == FilterMode.FAVORITES && ScreenshotLibrary.states().isFavorite(entry.getPathRelativeToScreenshotDir());
 		boolean queryContainsName = q.isEmpty() || normalize(entry.getName()).contains(q);
 		return visibleWithFilter && queryContainsName;
 	}
