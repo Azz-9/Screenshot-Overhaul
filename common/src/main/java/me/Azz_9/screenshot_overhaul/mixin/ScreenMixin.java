@@ -2,6 +2,7 @@ package me.Azz_9.screenshot_overhaul.mixin;
 
 import static me.Azz_9.screenshot_overhaul.CommonClass.MINECRAFT;
 
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.narration.NarratableEntry;
@@ -34,9 +35,12 @@ public abstract class ScreenMixin {
 	@Unique
 	private @Nullable ScreenshotPreviewWidget screenshot_overhaul$previewWidget;
 
-	// Add screenshot preview on init if
-	@Inject(method = "init(II)V", at = @At("TAIL"))
+	// a resize clears the widgets without going through init(II)V
+	@Inject(method = {"init(II)V", "resize(II)V"}, at = @At("TAIL"))
 	private void onInit(CallbackInfo ci) {
+		// the title screen holds another screen, the Realms notifications: a preview in it would never be drawn, but clicked
+		if ((Object) this != Minecraft.getInstance().gui.screen()) return;
+
 		// Add preview if it's already visible
 		if (ScreenshotPreview.isVisible()) {
 			screenshot_overhaul$addPreviewWidget();
@@ -68,6 +72,10 @@ public abstract class ScreenMixin {
 	private void screenshot_overhaul$addPreviewWidget() {
 		int screenW = MINECRAFT.getWindow().getGuiScaledWidth();
 		int screenH = MINECRAFT.getWindow().getGuiScaledHeight();
+		if (this.screenshot_overhaul$previewWidget != null) {
+			this.children.remove(this.screenshot_overhaul$previewWidget);
+			this.narratables.remove(this.screenshot_overhaul$previewWidget);
+		}
 		this.screenshot_overhaul$previewWidget = new ScreenshotPreviewWidget(screenW, screenH);
 		// the preview is added at the start of the list so the click events are sent to this widget first
 		this.children.addFirst(this.screenshot_overhaul$previewWidget);
