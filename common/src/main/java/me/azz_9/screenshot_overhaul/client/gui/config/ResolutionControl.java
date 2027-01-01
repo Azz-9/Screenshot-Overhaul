@@ -1,5 +1,7 @@
 package me.azz_9.screenshot_overhaul.client.gui.config;
 
+import com.demonwav.mcdev.annotations.Translatable;
+
 import org.jspecify.annotations.Nullable;
 
 import java.util.function.IntFunction;
@@ -70,7 +72,7 @@ public final class ResolutionControl extends AbstractOptionControl<Resolution2D>
 		showValue(option.workingValue());
 	}
 
-	private static TextInput dimensionInput(final String labelKey) {
+	private static TextInput dimensionInput(final @Translatable String labelKey) {
 		TextInput input = new TextInput();
 		input.setNarrationLabel(labelKey);
 		input.setMaxLength(DIMENSION_MAX_LENGTH);

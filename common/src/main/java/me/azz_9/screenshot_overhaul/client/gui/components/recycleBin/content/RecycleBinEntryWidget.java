@@ -1,5 +1,7 @@
 package me.azz_9.screenshot_overhaul.client.gui.components.recycleBin.content;
 
+import com.demonwav.mcdev.annotations.Translatable;
+
 import net.minecraft.network.chat.Component;
 
 import org.jspecify.annotations.Nullable;
@@ -100,7 +102,7 @@ public class RecycleBinEntryWidget extends AbstractGalleryEntryWidget {
 		return name;
 	}
 
-	private FlexButton createButton(final String translationKey, final @Nullable String tooltipKey, final Consumer<RecycleBinItem> action) {
+	private FlexButton createButton(final @Translatable String translationKey, final @Nullable @Translatable String tooltipKey, final Consumer<RecycleBinItem> action) {
 		FlexButton button = new FlexButton();
 		button.addText(translationKey);
 		button.setTooltip(tooltipKey);

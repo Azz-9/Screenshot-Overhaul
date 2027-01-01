@@ -1,5 +1,7 @@
 package me.azz_9.screenshot_overhaul.client.gui.config;
 
+import com.demonwav.mcdev.annotations.Translatable;
+
 import net.minecraft.network.chat.Component;
 
 import org.jspecify.annotations.Nullable;
@@ -27,7 +29,7 @@ public final class PathOption extends ConfigOption<Path> {
 
 		private final String defaultDialogTitleKey;
 
-		SelectionMode(final String defaultDialogTitleKey) {
+		SelectionMode(final @Translatable String defaultDialogTitleKey) {
 			this.defaultDialogTitleKey = defaultDialogTitleKey;
 		}
 
@@ -98,7 +100,7 @@ public final class PathOption extends ConfigOption<Path> {
 		}
 
 		/** Translation key of the title of the chooser, instead of the one of the selection mode. */
-		public Builder fileDialogTitle(final String translationKey) {
+		public Builder fileDialogTitle(final @Translatable String translationKey) {
 			this.dialogTitleKey = Objects.requireNonNull(translationKey, "translationKey");
 			return this;
 		}
