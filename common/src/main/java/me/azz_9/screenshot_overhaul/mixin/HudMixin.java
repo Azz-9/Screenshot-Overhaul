@@ -1,0 +1,31 @@
+package me.azz_9.screenshot_overhaul.mixin;
+
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.Hud;
+
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+
+import me.azz_9.screenshot_overhaul.CommonClass;
+import me.azz_9.screenshot_overhaul.client.screenshot.FutureScreenshotState;
+
+@Mixin(Hud.class)
+public abstract class HudMixin {
+
+	// On hud render
+	@Inject(method = "extractRenderState", at = @At("HEAD"), cancellable = true)
+	private void extractRenderState(GuiGraphicsExtractor graphics, CallbackInfo ci) {
+		if (FutureScreenshotState.suppressHud || CommonClass.hudRenderHook(graphics)) {
+			ci.cancel();
+		}
+	}
+
+	@Inject(method = "extractChat", at = @At("HEAD"), cancellable = true)
+	private void onExtractChat(GuiGraphicsExtractor graphics, CallbackInfo ci) {
+		if (FutureScreenshotState.suppressChat) {
+			ci.cancel();
+		}
+	}
+}

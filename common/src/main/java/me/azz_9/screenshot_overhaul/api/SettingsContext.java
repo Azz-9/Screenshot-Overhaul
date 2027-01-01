@@ -1,0 +1,17 @@
+package me.azz_9.screenshot_overhaul.api;
+
+
+import me.azz_9.flex_lib.client.config.ConfigSession;
+
+/**
+ * What an addon gets when its tab is built, each time the config screen of Screenshot Overhaul is opened.
+ */
+public interface SettingsContext {
+
+	/**
+	 * The session of the screen: the options of the tab are saved and cancelled with it. Use
+	 * {@link ConfigSession#addConfig} to save the {@code ModConfig} of the addon with the others, and
+	 * {@link ConfigSession#onSave} to run something once everything is saved.
+	 */
+	ConfigSession getSession();
+}

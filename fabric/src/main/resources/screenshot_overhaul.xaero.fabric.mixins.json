@@ -1,10 +1,10 @@
 {
 	"required": true,
 	"minVersion": "0.8",
-	"package": "me.Azz_9.screenshot_overhaul.compat.xaeroWorldmap.fabric.mixin",
+	"package": "me.azz_9.screenshot_overhaul.compat.xaeroWorldmap.fabric.mixin",
 	"compatibilityLevel": "JAVA_25",
 
-	"plugin": "me.Azz_9.screenshot_overhaul.compat.xaeroWorldmap.mixin.XaeroWorldmapMixinPlugin",
+	"plugin": "me.azz_9.screenshot_overhaul.compat.xaeroWorldmap.mixin.XaeroWorldmapMixinPlugin",
 
 	"client": [
 		"GuiMapMixin"
