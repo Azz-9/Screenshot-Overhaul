@@ -2,6 +2,8 @@ package me.azz_9.screenshot_overhaul.client.gui.components.gallery;
 
 
 
+import com.demonwav.mcdev.annotations.Translatable;
+
 import me.azz_9.flex_lib.client.ITranslatable;
 
 public enum SortMode implements ITranslatable {
@@ -16,7 +18,7 @@ public enum SortMode implements ITranslatable {
 
 	private final String translationKey;
 
-	SortMode(final String translationKey) {
+	SortMode(final @Translatable String translationKey) {
 		this.translationKey = translationKey;
 	}
 

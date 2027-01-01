@@ -1,5 +1,7 @@
 package me.azz_9.screenshot_overhaul.client.gui.components.screenshotGallery;
 
+import com.demonwav.mcdev.annotations.Translatable;
+
 import net.minecraft.resources.Identifier;
 
 import org.jspecify.annotations.Nullable;
@@ -176,7 +178,7 @@ public class MetadataEditorPanel extends Div {
 	private void intField(
 			final Supplier<@Nullable Integer> getter,
 			final Consumer<@Nullable Integer> setter,
-			final String labelKey
+			final @Translatable String labelKey
 	) {
 		numberField(
 				getter.get(), setter, labelKey,
@@ -186,7 +188,7 @@ public class MetadataEditorPanel extends Div {
 	private <N extends Number> void numberField(
 			final @Nullable N initialValue,
 			final Consumer<@Nullable N> setter,
-			final String labelKey,
+			final @Translatable String labelKey,
 			final Function<String, N> parser,
 			final Predicate<N> validator,
 			final UnaryOperator<N> increment,
@@ -205,8 +207,8 @@ public class MetadataEditorPanel extends Div {
 	private void stringField(
 			final Supplier<@Nullable String> getter,
 			final Consumer<@Nullable String> setter,
-			final String labelKey,
-			final @Nullable String hintKey
+			final @Translatable String labelKey,
+			final @Nullable @Translatable String hintKey
 	) {
 		fieldList.add(new StringField(
 				labelKey, getter.get(), hintKey,
@@ -222,7 +224,7 @@ public class MetadataEditorPanel extends Div {
 
 	// field widgets
 
-	private static Div createFieldContainer(final String labelKey, final Div row) {
+	private static Div createFieldContainer(final @Translatable String labelKey, final Div row) {
 		Div container = new Div();
 		container.declaredStyle()
 				.set(StyleProperties.DISPLAY, Display.FLEX)
@@ -255,7 +257,7 @@ public class MetadataEditorPanel extends Div {
 		return input;
 	}
 
-	private static FlexButton createSquareButton(final String literal, final String tooltipKey, final Runnable onPress) {
+	private static FlexButton createSquareButton(final String literal, final @Translatable String tooltipKey, final Runnable onPress) {
 		FlexButton button = new FlexButton();
 		button.addTextLiteral(literal);
 		button.setTooltip(tooltipKey);
@@ -295,7 +297,7 @@ public class MetadataEditorPanel extends Div {
 		private @Nullable N current;
 
 		NumberField(
-				final String labelKey,
+				final @Translatable String labelKey,
 				final @Nullable N initialValue,
 				final Function<String, N> parser,
 				final Predicate<N> validator,
@@ -381,9 +383,9 @@ public class MetadataEditorPanel extends Div {
 		private final FlexIconButton resetButton;
 
 		StringField(
-				final String labelKey,
+				final @Translatable String labelKey,
 				final @Nullable String initialValue,
-				final @Nullable String hintKey,
+				final @Nullable @Translatable String hintKey,
 				final Consumer<@Nullable String> setter
 		) {
 			input = createInput(initialValue == null ? "" : initialValue);
