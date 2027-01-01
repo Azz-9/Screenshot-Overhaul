@@ -85,7 +85,7 @@ processResources {
 publishing {
 	publications {
 		register('mavenJava', MavenPublication) {
-			groupId = "me.Azz_9"
+			groupId = "me.azz_9"
 			artifactId = "screenshot-overhaul-${project.name}"
 			version = project.mod_version
 

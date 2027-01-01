@@ -1,7 +1,7 @@
 {
 	"required": true,
 	"minVersion": "0.8",
-	"package": "me.Azz_9.screenshot_overhaul.mixin",
+	"package": "me.azz_9.screenshot_overhaul.mixin",
 	"compatibilityLevel": "JAVA_25",
 	"mixinextras": {
 		"minVersion": "0.5.4"
