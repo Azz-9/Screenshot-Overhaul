@@ -1,5 +1,7 @@
 package me.azz_9.screenshot_overhaul.client.gui.components.dialog;
 
+import com.demonwav.mcdev.annotations.Translatable;
+
 import net.minecraft.network.chat.Component;
 
 import me.azz_9.flex_lib.client.component.Div;
@@ -30,7 +32,7 @@ public class ConfirmDialog extends Div {
 	public ConfirmDialog(
 			final Component title,
 			final Component body,
-			final String confirmKey,
+			final @Translatable String confirmKey,
 			final Runnable onConfirm,
 			final Runnable onCancel
 	) {
@@ -84,7 +86,7 @@ public class ConfirmDialog extends Div {
 		add(popup);
 	}
 
-	private static FlexButton createButton(final String translationKey, final Runnable action) {
+	private static FlexButton createButton(final @Translatable String translationKey, final Runnable action) {
 		FlexButton button = new FlexButton();
 		button.addText(translationKey);
 		Clicks.onPress(button, action);

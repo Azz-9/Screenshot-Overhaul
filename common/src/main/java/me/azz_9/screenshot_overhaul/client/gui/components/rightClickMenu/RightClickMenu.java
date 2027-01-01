@@ -2,6 +2,8 @@ package me.azz_9.screenshot_overhaul.client.gui.components.rightClickMenu;
 
 import static me.azz_9.screenshot_overhaul.CommonClass.MINECRAFT;
 
+import com.demonwav.mcdev.annotations.Translatable;
+
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 
@@ -30,7 +32,7 @@ public class RightClickMenu extends Div {
 	private static final int ICON_SIZE = 16;
 	private static final int PADDING = 2;
 
-	public record Item(Identifier icon, String translationKey, Runnable action) {
+	public record Item(Identifier icon, @Translatable String translationKey, Runnable action) {
 	}
 
 	private RightClickMenu(final float x, final float y, final float screenWidth, final float screenHeight, final List<Item> items) {
