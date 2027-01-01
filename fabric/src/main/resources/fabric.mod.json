@@ -19,7 +19,7 @@
 	"environment": "client",
 	"entrypoints": {
 		"main": [
-			"me.Azz_9.screenshot_overhaul.ScreenshotOverhaul"
+			"me.azz_9.screenshot_overhaul.ScreenshotOverhaul"
 		]
 	},
 

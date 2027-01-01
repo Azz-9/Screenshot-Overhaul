@@ -1,0 +1,111 @@
+package me.azz_9.screenshot_overhaul.client.gui.config;
+
+import org.jspecify.annotations.Nullable;
+
+import java.util.function.IntFunction;
+import java.util.function.ToIntFunction;
+
+import me.azz_9.flex_lib.client.component.Div;
+import me.azz_9.flex_lib.client.component.button.FlexButton;
+import me.azz_9.flex_lib.client.component.input.TextInput;
+import me.azz_9.flex_lib.client.config.gui.AbstractOptionControl;
+import me.azz_9.flex_lib.client.config.gui.Clicks;
+import me.azz_9.flex_lib.client.event.focus.BlurEvent;
+import me.azz_9.flex_lib.client.event.input.InputEvent;
+import me.azz_9.flex_lib.client.style.StyleProperties;
+import me.azz_9.flex_lib.client.style.length.Length;
+import me.azz_9.screenshot_overhaul.client.config.Config.Resolution2D;
+
+/**
+ * The control of a {@link ResolutionOption}: a button for each preset, then the width and the height in two fields.
+ *
+ * <p>A field that is not a number yet (empty) leaves the option as it is; the field shows the number of the option
+ * again when it loses the focus. A side outside of the accepted range turns its field red.</p>
+ */
+public final class ResolutionControl extends AbstractOptionControl<Resolution2D> {
+
+	private static final int DIMENSION_WIDTH = 50;
+	/** 16 384 is 5 digits; more would not be accepted anyway. */
+	private static final int DIMENSION_MAX_LENGTH = 5;
+
+	private final ResolutionOption option;
+	private final TextInput widthInput;
+	private final TextInput heightInput;
+
+	public ResolutionControl(final ResolutionOption option) {
+		super(new ControlRow());
+		this.option = option;
+		ControlRow row = (ControlRow) element();
+
+		for (ResolutionOption.Preset preset : option.presets()) {
+			FlexButton button = new FlexButton();
+			button.addTextLiteral(preset.label());
+			// the presets share what the two fields leave
+			button.declaredStyle()
+					.set(StyleProperties.FLEX_GROW, 1f)
+					.set(StyleProperties.FLEX_BASIS, Length.zero())
+					.set(StyleProperties.MIN_WIDTH, Length.zero());
+			Clicks.onPress(button, () -> choose(preset.resolution()));
+			row.addPart(button);
+		}
+
+		widthInput = dimensionInput("screenshot_overhaul.width");
+		Div times = new Div();
+		times.addTextLiteral("×");
+		heightInput = dimensionInput("screenshot_overhaul.height");
+		row.addPart(widthInput);
+		row.add(times);
+		row.addPart(heightInput);
+
+		bindDimension(widthInput, Resolution2D::width, width -> new Resolution2D(width, option.workingValue().height()));
+		bindDimension(heightInput, Resolution2D::height, height -> new Resolution2D(option.workingValue().width(), height));
+
+		// only the side that is out of range is red, not both fields
+		row.onInvalidChanged(invalid -> {
+			Resolution2D current = option.workingValue();
+			widthInput.setInvalid(invalid && !ResolutionOption.isInRange(current.width()));
+			heightInput.setInvalid(invalid && !ResolutionOption.isInRange(current.height()));
+		});
+
+		showValue(option.workingValue());
+	}
+
+	private static TextInput dimensionInput(final String labelKey) {
+		TextInput input = new TextInput();
+		input.setNarrationLabel(labelKey);
+		input.setMaxLength(DIMENSION_MAX_LENGTH);
+		input.setValidator(text -> text.matches("\\d*"));
+		input.declaredStyle()
+				.set(StyleProperties.WIDTH, Length.px(DIMENSION_WIDTH))
+				.set(StyleProperties.FLEX_SHRINK, 0f);
+		return input;
+	}
+
+	/** Makes {@code input} edit one side of the resolution. */
+	private void bindDimension(
+			final TextInput input,
+			final ToIntFunction<Resolution2D> side,
+			final IntFunction<Resolution2D> withSide
+	) {
+		input.events().addEventListener(InputEvent.class, _ -> {
+			Integer number = parse(input.value());
+			// empty: the option keeps its last number until the field holds one
+			if (number != null) userInput(withSide.apply(number));
+		});
+		input.events().addEventListener(BlurEvent.class, _ -> input.setValue(Integer.toString(side.applyAsInt(option.workingValue()))));
+	}
+
+	private static @Nullable Integer parse(final String text) {
+		try {
+			return Integer.parseInt(text);
+		} catch (NumberFormatException e) {
+			return null;
+		}
+	}
+
+	@Override
+	public void showValue(final Resolution2D resolution) {
+		widthInput.setValue(Integer.toString(resolution.width()));
+		heightInput.setValue(Integer.toString(resolution.height()));
+	}
+}
