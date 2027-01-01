@@ -3,6 +3,7 @@ package me.azz_9.screenshot_overhaul.client.config;
 import static me.azz_9.screenshot_overhaul.CommonClass.MINECRAFT;
 import static me.azz_9.screenshot_overhaul.client.screenshot.ScreenshotFileNameParser.MAX_FILE_STEM_LENGTH;
 
+import com.demonwav.mcdev.annotations.Translatable;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
@@ -318,7 +319,7 @@ public class Config {
 
 		private final String translationKey;
 
-		ScreenButtonStyle(String translationKey) {
+		ScreenButtonStyle(@Translatable String translationKey) {
 			this.translationKey = translationKey;
 		}
 
@@ -338,7 +339,7 @@ public class Config {
 
 		private final String translationKey;
 
-		RotationDirection(String translationKey) {
+		RotationDirection(@Translatable String translationKey) {
 			this.translationKey = translationKey;
 		}
 
@@ -360,7 +361,7 @@ public class Config {
 
 		private final String translationKey;
 
-		PreviewPlacement(String translationKey) {
+		PreviewPlacement(@Translatable String translationKey) {
 			this.translationKey = translationKey;
 		}
 

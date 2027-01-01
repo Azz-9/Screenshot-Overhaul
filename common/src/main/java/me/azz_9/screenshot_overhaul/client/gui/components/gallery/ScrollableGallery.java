@@ -2,6 +2,7 @@ package me.azz_9.screenshot_overhaul.client.gui.components.gallery;
 
 import static me.azz_9.screenshot_overhaul.CommonClass.MINECRAFT;
 
+import com.demonwav.mcdev.annotations.Translatable;
 import com.mojang.blaze3d.Blaze3D;
 
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -64,7 +65,7 @@ public abstract class ScrollableGallery<T extends AbstractGalleryEntryWidget> ex
 			final ConfigEntry<SortMode> sortConfig,
 			final Length minThumbnailWidth,
 			final float aspectRatio,
-			final String emptyMessageKey
+			final @Translatable String emptyMessageKey
 	) {
 		this.aspectRatio = aspectRatio;
 		this.currentSortMode = sortConfig.value();
